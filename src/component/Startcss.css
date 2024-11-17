@@ -1,0 +1,62 @@
+/* General Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  /* Container for login */
+  .login-container {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f4f3; /* light green background */
+  }
+  
+  /* Login Box Styling */
+  .login-box {
+    height: 500px;
+    width: 1000px;
+    background-color: #4c867d; /* green box background */
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Logo Styling */
+  .logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 150px;
+    margin-left: 370px;
+    margin-bottom: 20px;
+  }
+  
+  /* University Name Styling */
+  .university-name {
+    font-size: 50px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 30px;
+  }
+  
+  /* Login Button Styling */
+  .login-button {
+    padding: 10px 20px;
+    background-color: #d3d3d3;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 30px;
+    
+    color: #000000;
+
+  }
+  
+  .login-button:hover {
+    background-color: #b0b0b0;
+  }
+  

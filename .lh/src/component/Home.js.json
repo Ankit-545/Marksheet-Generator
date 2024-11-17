@@ -1,0 +1,34 @@
+{
+    "sourceFile": "src/component/Home.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 4,
+            "patches": [
+                {
+                    "date": 1731204226786,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1731204245130,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,9 +34,9 @@\n               <Route path=\"/ShowCourse\" element={<ShowCourse/>} />\r\n               <Route path=\"/StudentData\" element={<StudentData />} />\r\n               <Route path=\"/MarkSheet\" element={<MarkSheet />} />\r\n             {/*<Route path=\"/\" element={<CourseData />} />*/}  \r\n-              <Route path=\"/AddSyllabus\" element={<AddSyllabus  value={filter}/>} />\r\n+              <Route path=\"/AddSyllabus\" element={<AddSyllabus/>} />\r\n               <Route path=\"/SyllabusDetails\" element={<SyllabusDetails/>}/>\r\n               <Route path=\"*\" element={<div>Page Not Found</div>} />\r\n             </Routes>\r\n           </main>\r\n"
+                },
+                {
+                    "date": 1731216059538,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -24,9 +24,9 @@\n \r\n   return (\r\n     <Router>\r\n       <div className=\"flex flex-col h-screen\">\r\n-        <Navbar />\r\n+        <Navbar selectedFilters={selectedFilters} setSelectedFilters={setSelectedFilters} />\r\n         <div className=\"flex flex-1 overflow-hidden\">\r\n           <Sidenav onSelect={handleSelect} />\r\n           <main className=\"flex-1 p-4\">\r\n             <Routes>\r\n"
+                },
+                {
+                    "date": 1731216076661,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -34,9 +34,9 @@\n               <Route path=\"/ShowCourse\" element={<ShowCourse/>} />\r\n               <Route path=\"/StudentData\" element={<StudentData />} />\r\n               <Route path=\"/MarkSheet\" element={<MarkSheet />} />\r\n             {/*<Route path=\"/\" element={<CourseData />} />*/}  \r\n-              <Route path=\"/AddSyllabus\" element={<AddSyllabus/>} />\r\n+              <Route path=\"/AddSyllabus\" element={<AddSyllabus selectedFilters={selectedFilters}/>} />\r\n               <Route path=\"/SyllabusDetails\" element={<SyllabusDetails/>}/>\r\n               <Route path=\"*\" element={<div>Page Not Found</div>} />\r\n             </Routes>\r\n           </main>\r\n"
+                },
+                {
+                    "date": 1731216100065,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -17,8 +17,15 @@\n   const handleSelect = (page) => {\r\n     setSelectedPage(page);\r\n   };\r\n \r\n+\r\n+  const [selectedFilters, setSelectedFilters] = useState({\r\n+    course: '',\r\n+    year: '',\r\n+    semester: '',\r\n+  });\r\n+\r\n   useEffect(() => {\r\n     document.title = selectedPage;\r\n   }, [selectedPage]);\r\n \r\n"
+                }
+            ],
+            "date": 1731204226786,
+            "name": "Commit-0",
+            "content": "import React from 'react';\r\nimport { Link } from 'react-router-dom';\r\nimport { useEffect , useState } from 'react';\r\nimport { BrowserRouter as Router, Route, Routes } from 'react-router-dom';\r\nimport Navbar from './Navbar';\r\nimport Sidenav from './Sidenav';\r\nimport ShowCourse from '../pages/ShowCourse'; \r\nimport MarkSheet from '../pages/MarkSheet';\r\nimport StudentData from '../pages/StudentData';\r\nimport CourseDataForm from '../pages/CourseDataForm';\r\nimport AddSyllabus from '../pages/AddSyllabus';\r\nimport SyllabusDetails from '../pages/SyllabusDetails'; \r\n\r\nfunction Home() {\r\n  const [selectedPage, setSelectedPage] = useState('CourseData'); // Default page\r\n\r\n  const handleSelect = (page) => {\r\n    setSelectedPage(page);\r\n  };\r\n\r\n  useEffect(() => {\r\n    document.title = selectedPage;\r\n  }, [selectedPage]);\r\n\r\n  return (\r\n    <Router>\r\n      <div className=\"flex flex-col h-screen\">\r\n        <Navbar />\r\n        <div className=\"flex flex-1 overflow-hidden\">\r\n          <Sidenav onSelect={handleSelect} />\r\n          <main className=\"flex-1 p-4\">\r\n            <Routes>\r\n              <Route path=\"/CourseDataForm\" element={<CourseDataForm />} />\r\n              <Route path=\"/ShowCourse\" element={<ShowCourse/>} />\r\n              <Route path=\"/StudentData\" element={<StudentData />} />\r\n              <Route path=\"/MarkSheet\" element={<MarkSheet />} />\r\n            {/*<Route path=\"/\" element={<CourseData />} />*/}  \r\n              <Route path=\"/AddSyllabus\" element={<AddSyllabus  value={filter}/>} />\r\n              <Route path=\"/SyllabusDetails\" element={<SyllabusDetails/>}/>\r\n              <Route path=\"*\" element={<div>Page Not Found</div>} />\r\n            </Routes>\r\n          </main>\r\n        </div>\r\n      </div>\r\n    </Router>\r\n  );\r\n}\r\n\r\nexport default Home;\r\n"
+        }
+    ]
+}
