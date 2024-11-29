@@ -1,0 +1,54 @@
+{
+    "sourceFile": "src/component/Startpage.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 9,
+            "patches": [
+                {
+                    "date": 1731943306774,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1731943349334,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,9 +7,9 @@\n     <div className=\"login-container\">\r\n       <div className=\"login-box\">\r\n         <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"Login\" className=\"login-button\">Login</Link>\r\n+        <Link to=\"/Login\" className=\"login-button\">Login</Link>\r\n        {/*  <button className=\"login-button\" >Login</button> */}\r\n       </div>\r\n     </div>\r\n   );\r\n"
+                },
+                {
+                    "date": 1731943361255,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,9 +7,9 @@\n     <div className=\"login-container\">\r\n       <div className=\"login-box\">\r\n         <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"/Login\" className=\"login-button\">Login</Link>\r\n+        <Link to=\"Start/Login\" className=\"login-button\">Login</Link>\r\n        {/*  <button className=\"login-button\" >Login</button> */}\r\n       </div>\r\n     </div>\r\n   );\r\n"
+                },
+                {
+                    "date": 1731944364844,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,9 +7,9 @@\n     <div className=\"login-container\">\r\n       <div className=\"login-box\">\r\n         <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"Start/Login\" className=\"login-button\">Login</Link>\r\n+        <Link to=\"login\" className=\"login-button\">Login</Link>\r\n        {/*  <button className=\"login-button\" >Login</button> */}\r\n       </div>\r\n     </div>\r\n   );\r\n"
+                },
+                {
+                    "date": 1731944518084,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,6 +1,5 @@\n import './Startcss.css';\r\n-import Login from './Login';\r\n import { Link } from 'react-router-dom';\r\n function Startpage() {\r\n \r\n   return (\r\n"
+                },
+                {
+                    "date": 1731945417163,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,9 +6,9 @@\n     <div className=\"login-container\">\r\n       <div className=\"login-box\">\r\n         <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"login\" className=\"login-button\">Login</Link>\r\n+        <Link to=\"Start/login\" className=\"login-button\">Login</Link>\r\n        {/*  <button className=\"login-button\" >Login</button> */}\r\n       </div>\r\n     </div>\r\n   );\r\n"
+                },
+                {
+                    "date": 1731945486581,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,9 +6,9 @@\n     <div className=\"login-container\">\r\n       <div className=\"login-box\">\r\n         <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"Start/login\" className=\"login-button\">Login</Link>\r\n+        <Link to=\"/login\" className=\"login-button\">Login</Link>\r\n        {/*  <button className=\"login-button\" >Login</button> */}\r\n       </div>\r\n     </div>\r\n   );\r\n"
+                },
+                {
+                    "date": 1731945513860,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,9 +6,9 @@\n     <div className=\"login-container\">\r\n       <div className=\"login-box\">\r\n         <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"/login\" className=\"login-button\">Login</Link>\r\n+        <Link to=\"login\" className=\"login-button\">Login</Link>\r\n        {/*  <button className=\"login-button\" >Login</button> */}\r\n       </div>\r\n     </div>\r\n   );\r\n"
+                },
+                {
+                    "date": 1731947612612,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -0,0 +1,23 @@\n+import './Startcss.css';\r\n+import { Link, Outlet } from 'react-router-dom';\r\n+\r\n+function Startpage() {\r\n+  return (\r\n+    <div className=\"login-container\">\r\n+      <div className=\"login-box\">\r\n+        <img\r\n+          src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\"\r\n+          alt=\"HSNC University Logo\"\r\n+          className=\"logo\"\r\n+        />\r\n+        <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n+        <Link to=\"login\" className=\"login-button\">Login</Link> {/* Navigates to /start/login */}\r\n+      </div>\r\n+\r\n+      {/* This is where nested routes will be rendered */}\r\n+      <Outlet />\r\n+    </div>\r\n+  );\r\n+}\r\n+\r\n+export default Startpage;\r\n"
+                },
+                {
+                    "date": 1731947730653,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,6 +1,6 @@\n import './Startcss.css';\r\n-import { Link, Outlet } from 'react-router-dom';\r\n+import { Link } from 'react-router-dom';\r\n \r\n function Startpage() {\r\n   return (\r\n     <div className=\"login-container\">\r\n@@ -10,31 +10,13 @@\n           alt=\"HSNC University Logo\"\r\n           className=\"logo\"\r\n         />\r\n         <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"login\" className=\"login-button\">Login</Link> {/* Navigates to /start/login */}\r\n+        \r\n+        {/* Link to navigate to the Login page */}\r\n+        <Link to=\"/login\" className=\"login-button\">Login</Link>\r\n       </div>\r\n-\r\n-      {/* This is where nested routes will be rendered */}\r\n-      <Outlet />\r\n     </div>\r\n   );\r\n }\r\n \r\n export default Startpage;\r\n-import './Startcss.css';\r\n-import { Link } from 'react-router-dom';\r\n-function Startpage() {\r\n-\r\n-  return (\r\n-    <div className=\"login-container\">\r\n-      <div className=\"login-box\">\r\n-        <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n-        <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n-        <Link to=\"login\" className=\"login-button\">Login</Link>\r\n-       {/*  <button className=\"login-button\" >Login</button> */}\r\n-      </div>\r\n-    </div>\r\n-  );\r\n-}\r\n-\r\n-export default Startpage;\r\n"
+                }
+            ],
+            "date": 1731943306774,
+            "name": "Commit-0",
+            "content": "import './Startcss.css';\r\nimport Login from './Login';\r\nimport { Link } from 'react-router-dom';\r\nfunction Startpage() {\r\n\r\n  return (\r\n    <div className=\"login-container\">\r\n      <div className=\"login-box\">\r\n        <img src=\"https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg\" alt=\"HSNC University Logo\" className=\"logo\" />\r\n        <h1 className=\"university-name\">HSNC UNIVERSITY</h1>\r\n        <Link to=\"Login\" className=\"login-button\">Login</Link>\r\n       {/*  <button className=\"login-button\" >Login</button> */}\r\n      </div>\r\n    </div>\r\n  );\r\n}\r\n\r\nexport default Startpage;\r\n"
+        }
+    ]
+}

@@ -1,0 +1,26 @@
+{
+    "sourceFile": "src/component/Context.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 2,
+            "patches": [
+                {
+                    "date": 1732022840629,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1732027203513,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -17,9 +17,9 @@\n   useEffect(() => {\r\n     // Call the API to fetch courses and years\r\n     const fetchData = async () => {\r\n       try {\r\n-        const courseResponse = await axios.get('/api/courses');  // Replace with your API endpoint\r\n+        const courseResponse = await axios.get('http://localhost:8090/api/courses');  // Replace with your API endpoint\r\n         const yearResponse = await axios.get('/api/years');  // Replace with your API endpoint\r\n         setCourses(courseResponse.data);\r\n         setYears(yearResponse.data);\r\n       } catch (error) {\r\n"
+                },
+                {
+                    "date": 1732027228682,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -18,9 +18,9 @@\n     // Call the API to fetch courses and years\r\n     const fetchData = async () => {\r\n       try {\r\n         const courseResponse = await axios.get('http://localhost:8090/api/courses');  // Replace with your API endpoint\r\n-        const yearResponse = await axios.get('/api/years');  // Replace with your API endpoint\r\n+        const yearResponse = await axios.get(`http://localhost:8090/api/courses/year`);  // Replace with your API endpoint\r\n         setCourses(courseResponse.data);\r\n         setYears(yearResponse.data);\r\n       } catch (error) {\r\n         console.error(\"Error fetching data\", error);\r\n"
+                }
+            ],
+            "date": 1732022840629,
+            "name": "Commit-0",
+            "content": "// src/context/DataContext.js\r\n\r\nimport React, { createContext, useState, useContext, useEffect } from 'react';\r\nimport axios from 'axios';  // For API calls (you can use fetch or any other library)\r\n\r\nconst DataContext = createContext();\r\n\r\nexport const useDataContext = () => useContext(DataContext);\r\n\r\nexport const DataProvider = ({ children }) => {\r\n  const [selectedCourse, setSelectedCourse] = useState('');\r\n  const [selectedYear, setSelectedYear] = useState('');\r\n  const [courses, setCourses] = useState([]);\r\n  const [years, setYears] = useState([]);\r\n  const [loading, setLoading] = useState(true);  // For loading state\r\n\r\n  useEffect(() => {\r\n    // Call the API to fetch courses and years\r\n    const fetchData = async () => {\r\n      try {\r\n        const courseResponse = await axios.get('/api/courses');  // Replace with your API endpoint\r\n        const yearResponse = await axios.get('/api/years');  // Replace with your API endpoint\r\n        setCourses(courseResponse.data);\r\n        setYears(yearResponse.data);\r\n      } catch (error) {\r\n        console.error(\"Error fetching data\", error);\r\n      } finally {\r\n        setLoading(false);\r\n      }\r\n    };\r\n\r\n    fetchData();\r\n  }, []);\r\n\r\n  const value = {\r\n    selectedCourse,\r\n    setSelectedCourse,\r\n    selectedYear,\r\n    setSelectedYear,\r\n    courses,\r\n    years,\r\n    loading,  // Include loading state to handle API calls\r\n  };\r\n\r\n  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;\r\n};\r\n"
+        }
+    ]
+}

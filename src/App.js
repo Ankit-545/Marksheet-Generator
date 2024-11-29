@@ -1,24 +1,12 @@
 import React from 'react';
 import './App.css';
-
-
-//import {BrowserRouter } from 'react-router-dom';
 import Home from './component/Home';
+import Direction from './component/Direction';
 
 function App() {
   return (
     <>
-    
-    
-    
-   
-     <Home/>
-  
-    
-      
-   
-    
-
+     <Direction/>
     </>
     
   );

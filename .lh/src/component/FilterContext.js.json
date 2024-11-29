@@ -1,0 +1,26 @@
+{
+    "sourceFile": "src/component/FilterContext.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 2,
+            "patches": [
+                {
+                    "date": 1731215737029,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1732035661262,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,18 +1,29 @@\n-// FilterContext.js\r\n-import React, { createContext, useState } from 'react';\r\n+import React, { createContext, useContext, useState } from 'react';\r\n \r\n-export const FilterContext = createContext();\r\n+// Create context\r\n+const FilterContext = createContext();\r\n \r\n+// Create provider to share data\r\n export const FilterProvider = ({ children }) => {\r\n   const [selectedFilters, setSelectedFilters] = useState({\r\n-    course: '',\r\n-    year: '',\r\n-    semester: '',\r\n+    course: 'Select Course',\r\n+    year: 'Select Year',\r\n+    semester: 'Select Semester',\r\n   });\r\n \r\n+  const updateSelectedFilters = (filterName, value) => {\r\n+    setSelectedFilters((prevFilters) => ({\r\n+      ...prevFilters,\r\n+      [filterName]: value,\r\n+    }));\r\n+  };\r\n+\r\n   return (\r\n-    <FilterContext.Provider value={{ selectedFilters, setSelectedFilters }}>\r\n+    <FilterContext.Provider value={{ selectedFilters, updateSelectedFilters }}>\r\n       {children}\r\n     </FilterContext.Provider>\r\n   );\r\n };\r\n+\r\n+// Custom hook to use context\r\n+export const useFilterContext = () => useContext(FilterContext);\r\n"
+                },
+                {
+                    "date": 1732040094235,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,10 +1,11 @@\n+// FilterContext.js\r\n import React, { createContext, useContext, useState } from 'react';\r\n \r\n-// Create context\r\n+// Create the Filter Context\r\n const FilterContext = createContext();\r\n \r\n-// Create provider to share data\r\n+// Filter Provider to provide the state across components\r\n export const FilterProvider = ({ children }) => {\r\n   const [selectedFilters, setSelectedFilters] = useState({\r\n     course: 'Select Course',\r\n     year: 'Select Year',\r\n@@ -24,6 +25,6 @@\n     </FilterContext.Provider>\r\n   );\r\n };\r\n \r\n-// Custom hook to use context\r\n+// Custom hook to use the Filter context\r\n export const useFilterContext = () => useContext(FilterContext);\r\n"
+                }
+            ],
+            "date": 1731215737028,
+            "name": "Commit-0",
+            "content": "// FilterContext.js\r\nimport React, { createContext, useState } from 'react';\r\n\r\nexport const FilterContext = createContext();\r\n\r\nexport const FilterProvider = ({ children }) => {\r\n  const [selectedFilters, setSelectedFilters] = useState({\r\n    course: '',\r\n    year: '',\r\n    semester: '',\r\n  });\r\n\r\n  return (\r\n    <FilterContext.Provider value={{ selectedFilters, setSelectedFilters }}>\r\n      {children}\r\n    </FilterContext.Provider>\r\n  );\r\n};\r\n"
+        }
+    ]
+}

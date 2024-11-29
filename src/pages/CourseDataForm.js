@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const CourseDataForm = () => {
@@ -9,9 +9,14 @@ const CourseDataForm = () => {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const api = process.env.REACT_APP_API;
+  const api = process.env.REACT_APP_API || 'http://localhost:8090';
 
-  const yearRegex = /^\d{4}-\d{2}$/;
+  // Set default year on component load
+  useEffect(() => {
+    const currentYear = new Date().getFullYear();
+    const nextYear = (currentYear + 1).toString().slice(-2); // Get last two digits of next year
+    setYear(`${currentYear}-${nextYear}`);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,12 +24,6 @@ const CourseDataForm = () => {
 
     setError('');
     setSuccess('');
-
-    if (!year || !yearRegex.test(year)) {
-      setError('Please enter a valid year in the format YYYY-YY (e.g., 2023-24).');
-      setLoading(false);
-      return;
-    }
 
     if (!courseName || !courseCode) {
       setError('Please fill out all fields correctly.');
@@ -34,12 +33,12 @@ const CourseDataForm = () => {
 
     const formData = {
       name: courseName,
-      courseCode: courseCode,
+      courseCode,
       academicYear: year,
     };
 
     try {
-      const response = await axios.post(`http://localhost:8090/api/courses/create`, formData, {
+      const response = await axios.post(`${api}/api/courses/create`, formData, {
         headers: {
           'Content-Type': 'application/json',
         },
@@ -48,7 +47,7 @@ const CourseDataForm = () => {
       setSuccess('Course created successfully!');
       console.log('Form submitted successfully:', response.data);
 
-      setYear('');
+      // Reset form
       setCourseName('');
       setCourseCode('');
     } catch (err) {
@@ -57,6 +56,12 @@ const CourseDataForm = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Reset error on input change
+  const handleInputChange = (setter) => (e) => {
+    setter(e.target.value);
+    if (error) setError('');
   };
 
   return (
@@ -77,10 +82,10 @@ const CourseDataForm = () => {
               id="year"
               type="text"
               value={year}
-              onChange={(e) => setYear(e.target.value)}
+              onChange={handleInputChange(setYear)}
               className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Enter Year (e.g., 2023-24)"
-              required
+              placeholder="Year"
+              disabled // Make the year field read-only
             />
           </div>
 
@@ -92,7 +97,7 @@ const CourseDataForm = () => {
               id="courseName"
               type="text"
               value={courseName}
-              onChange={(e) => setCourseName(e.target.value)}
+              onChange={handleInputChange(setCourseName)}
               className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Enter Course Name"
               required
@@ -107,7 +112,7 @@ const CourseDataForm = () => {
               id="courseCode"
               type="text"
               value={courseCode}
-              onChange={(e) => setCourseCode(e.target.value)}
+              onChange={handleInputChange(setCourseCode)}
               className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Enter Course Code"
               required

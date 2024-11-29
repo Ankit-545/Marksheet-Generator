@@ -1,0 +1,54 @@
+{
+    "sourceFile": "src/Context/Displaydata.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 9,
+            "patches": [
+                {
+                    "date": 1732030265147,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1732030460217,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,12 +1,13 @@\n-import React from 'react'\r\n+import React from 'react';\r\n \r\n function Displaydata(props) {\r\n   return (\r\n-\r\n-    <div>Course{props.data.course}\r\n-    this is the first name</div>\r\n-  \r\n-  )\r\n+    <div>\r\n+      {/* Access the data prop to display the course information */}\r\n\\ No newline at end of file\n+      <div>Course: {props.data.name}</div>\r\n+      <div>This is the first name: {props.data.name}</div>\r\n+    </div>\r\n+  );\r\n }\r\n \r\n-export default Displaydata\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732030539958,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,11 +3,11 @@\n function Displaydata(props) {\r\n   return (\r\n     <div>\r\n       {/* Access the data prop to display the course information */}\r\n-      <div>Course: {props.data.name}</div>\r\n+      <div>Course: {props.data.course}</div>\r\n       <div>This is the first name: {props.data.name}</div>\r\n     </div>\r\n   );\r\n }\r\n \r\n\\ No newline at end of file\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732030626007,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -4,10 +4,10 @@\n   return (\r\n     <div>\r\n       {/* Access the data prop to display the course information */}\r\n       <div>Course: {props.data.course}</div>\r\n-      <div>This is the first name: {props.data.name}</div>\r\n+      <div>This is the first name: {props.data.course}</div>\r\n     </div>\r\n   );\r\n }\r\n \r\n\\ No newline at end of file\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732031766311,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,12 +2,10 @@\n \r\n function Displaydata(props) {\r\n   return (\r\n     <div>\r\n-      {/* Access the data prop to display the course information */}\r\n-      <div>Course: {props.data.course}</div>\r\n-      <div>This is the first name: {props.data.course}</div>\r\n+     hrllo\r\n     </div>\r\n   );\r\n }\r\n \r\n\\ No newline at end of file\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732031827810,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,11 +1,12 @@\n import React from 'react';\r\n+import DataContext from './DataContext';\r\n \r\n-function Displaydata(props) {\r\n+function Displaydata() {\r\n   return (\r\n     <div>\r\n-     hrllo\r\n+     <DataContext data={course}/>\r\n     </div>\r\n   );\r\n\\ No newline at end of file\n }\r\n \r\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732032230948,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,10 +3,10 @@\n \r\n function Displaydata() {\r\n   return (\r\n     <div>\r\n-     <DataContext data={course}/>\r\n+     <DataContext data=\"course\"/> \r\n     </div>\r\n   );\r\n }\r\n \r\n\\ No newline at end of file\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732032545635,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,10 +3,10 @@\n \r\n function Displaydata() {\r\n   return (\r\n     <div>\r\n-     <DataContext data=\"course\"/> \r\n+     <DataContext /> \r\n     </div>\r\n   );\r\n }\r\n \r\n\\ No newline at end of file\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732033669660,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,12 +1,17 @@\n import React from 'react';\r\n import DataContext from './DataContext';\r\n \r\n function Displaydata() {\r\n-  return (\r\n-    <div>\r\n-     <DataContext /> \r\n-    </div>\r\n-  );\r\n+    const message = \"Hello from Parent!\";\r\n+\r\n+    return (\r\n\\ No newline at end of file\n+      <div>\r\n+        <h1>Welcome to React</h1>\r\n+        {/* Passing the message to ChildComponent as a prop */}\r\n+        <ChildComponent message={message} />\r\n+      </div>\r\n+    );\r\n+  \r\n }\r\n \r\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                },
+                {
+                    "date": 1732033710064,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,11 +7,11 @@\n     return (\r\n       <div>\r\n         <h1>Welcome to React</h1>\r\n         {/* Passing the message to ChildComponent as a prop */}\r\n-        <ChildComponent message={message} />\r\n+        <DataContext message={message} />\r\n       </div>\r\n     );\r\n   \r\n }\r\n \r\n\\ No newline at end of file\n-export default Displaydata;\n+export default Displaydata;\r\n"
+                }
+            ],
+            "date": 1732030265147,
+            "name": "Commit-0",
+            "content": "import React from 'react'\r\n\r\nfunction Displaydata(props) {\r\n  return (\r\n\r\n    <div>Course{props.data.course}\r\n    this is the first name</div>\r\n  \r\n  )\r\n}\r\n\r\nexport default Displaydata"
+        }
+    ]
+}
