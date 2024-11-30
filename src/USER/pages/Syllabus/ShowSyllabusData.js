@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFilterContext } from '../component/FilterContext'; 
+import { useFilterContext } from '../../component/FilterContext'; 
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 

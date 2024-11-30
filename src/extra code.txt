@@ -1,0 +1,855 @@
+---------------------------AddSyllabus-----------------------------------
+import React, { useState } from 'react';
+import * as XLSX from 'xlsx';
+import { useNavigate } from 'react-router-dom';
+
+function AddSyllabus() {
+  const [formData, setFormData] = useState({
+    courseName: '',
+    academicYear: '',
+    semester: '',
+    file: null,
+  });
+  const [excelData, setExcelData] = useState(null);
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    setFormData((prevState) => ({
+      ...prevState,
+      file: file,
+    }));
+  
+    if (file && file.type !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+      alert("Please upload a valid .xlsx file.");
+      return;
+    }
+  
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const binaryStr = e.target.result;
+        const workbook = XLSX.read(binaryStr, { type: 'binary' });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        const data = XLSX.utils.sheet_to_json(worksheet);
+        setExcelData(data);
+      } catch (error) {
+        console.error("Error reading the Excel file:", error);
+        alert("Error reading the file. Please try again.");
+      }
+    };
+  
+    reader.readAsBinaryString(file);
+  };
+  
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Navigate to the SyllabusDetails page and pass props (formData, excelData)
+    navigate('/SyllabusDetails', { state: { formData, excelData } });
+  };
+
+  return (
+    <div className="container mx-auto p-8 max-w-4xl">
+      <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Add Syllabus</h2>
+      <form onSubmit={handleSubmit} className="bg-white shadow-lg rounded-lg p-8 space-y-6">
+        {/* Course Name */}
+        <div className="mb-6">
+          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="courseName">Course Name</label>
+          <input
+            type="text"
+            id="courseName"
+            name="courseName"
+            value={formData.courseName}
+            onChange={handleChange}
+            required
+            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+          />
+        </div>
+
+        {/* Academic Year */}
+        <div className="mb-6">
+          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="academicYear">Academic Year</label>
+          <input
+            type="text"
+            id="academicYear"
+            name="academicYear"
+            value={formData.academicYear}
+            onChange={handleChange}
+            required
+            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+          />
+        </div>
+
+        {/* Semester */}
+        <div className="mb-6">
+          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="semester">Semester</label>
+          <select
+            id="semester"
+            name="semester"
+            value={formData.semester}
+            onChange={handleChange}
+            required
+            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+          >
+            <option value="">Select Semester</option>
+            <option value="1">1st Semester</option>
+            <option value="2">2nd Semester</option>
+            <option value="3">3rd Semester</option>
+            <option value="4">4th Semester</option>
+            <option value="5">5th Semester</option>
+            <option value="6">6th Semester</option>
+          </select>
+        </div>
+
+        {/* File Input */}
+        <div className="mb-6">
+          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="file">Upload Syllabus File (.xlsx)</label>
+          <input
+            type="file"
+            id="file"
+            accept=".xlsx"
+            onChange={handleFileChange}
+            required
+            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+          />
+        </div>
+
+        {/* Submit Button */}
+        <div className="flex justify-center">
+          <button
+            type="submit"
+            className="w-full py-3 px-4 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 text-lg"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default AddSyllabus;
+      
+
+-------------------------------------------select the course from the data base of Syllabus:-----------------------------------------
+import React, { useState, useEffect, useCallback } from 'react';
+import axios from 'axios';
+
+function AddSyllabus() {
+  const [selectedFilters, setSelectedFilters] = useState({
+    course: 'Select Course',
+    year: 'Select Year',
+    semester: 'Select Semester',
+  });
+
+  const [filters, setFilters] = useState({
+    courses: [],
+    years: [],
+    semesters: Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
+  });
+
+  const [dropdownOpen, setDropdownOpen] = useState({
+    course: false,
+    year: false,
+    semester: false,
+  });
+
+  // API base URL
+  const api = process.env.REACT_APP_API;
+
+  // Fetching course and year data
+  useEffect(() => {
+    const fetchFilters = async () => {
+      try {
+        const responses = await Promise.all([
+          axios.get(`${api}/courses`),
+          axios.get(`${api}/courses/year`),
+        ]);
+        const [coursesResponse, yearsResponse] = responses;
+        setFilters((prevFilters) => ({
+          ...prevFilters,
+          courses: coursesResponse.data,
+          years: yearsResponse.data,
+        }));
+      } catch (error) {
+        console.error('Error fetching filters:', error);
+      }
+    };
+
+    fetchFilters();
+  }, [api]);
+
+  // Handle toggle dropdown visibility (open/close)
+  const toggleDropdown = (dropdown) => {
+    setDropdownOpen((prevDropdownOpen) => ({
+      ...prevDropdownOpen,
+      [dropdown]: !prevDropdownOpen[dropdown], // Only toggle visibility
+    }));
+  };
+
+  // Select an option from the dropdown
+  const selectOption = (dropdown, value) => {
+    setSelectedFilters((prevSelectedFilters) => ({
+      ...prevSelectedFilters,
+      [dropdown]: value,
+    }));
+    setDropdownOpen((prevDropdownOpen) => ({
+      ...prevDropdownOpen,
+      [dropdown]: false, // Close dropdown after selecting an option
+    }));
+  };
+
+  // Handle form submission (search action)
+  const handleSearch = () => {
+    const { course, year, semester } = selectedFilters;
+
+    // Check if any of the filters are still set to the default 'Select' option
+    if (course === 'Select Course' || year === 'Select Year' || semester === 'Select Semester') {
+      alert('Please select all fields before submitting.');
+      return;
+    }
+
+    const query = `Course: ${course}, Year: ${year}, Semester: ${semester}`;
+    console.log('Submitted Filters:', query);
+
+    // Here, you can send the query to the backend or process it further
+  };    
+
+  // Fetch options for each dropdown
+  const getFilterOptions = (filter) => {
+    switch (filter) {
+      case 'course':
+        return filters.courses;
+      case 'year':
+        return filters.years;
+      case 'semester':
+        return filters.semesters;
+      default:
+        return [];
+    }
+  };
+
+  // Close dropdown when clicking outside
+  const closeDropdowns = useCallback((event) => {
+    if (!event.target.closest('.dropdown-container')) {
+      setDropdownOpen({
+        course: false,
+        year: false,
+        semester: false,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    document.addEventListener('click', closeDropdowns);
+
+    return () => {
+      document.removeEventListener('click', closeDropdowns);
+    };
+  }, [closeDropdowns]);
+
+  return (
+    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-lg">
+        <h2 className="text-2xl font-semibold text-center text-green-600 mb-6">Add Syllabus</h2>
+
+        <form className="space-y-6">
+          {/* Dropdown for Course */}
+          <div className="relative dropdown-container">
+            <label className="block text-sm font-medium text-gray-700">Course</label>
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent immediate close of dropdown
+                toggleDropdown('course');
+              }}
+              className={`w-full rounded-md px-4 py-2 text-left text-base font-medium text-black hover:bg-gray-200 mt-2 flex items-center justify-between ${dropdownOpen['course'] ? 'rounded-b-none' : ''}`}
+            >
+              <span>{selectedFilters.course}</span>
+              <svg
+                className={`w-4 h-4 transform ${dropdownOpen['course'] ? 'rotate-180' : 'rotate-0'}`}
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            {dropdownOpen['course'] && (
+              <div className="absolute mt-2 w-full rounded-md shadow-lg bg-white ring-1 ring-gray-300 ring-opacity-5">
+                <div className="py-1">
+                  {getFilterOptions('course').map((option, index) => (
+                    <a
+                      key={index}
+                      onClick={() => selectOption('course', option.name || option)}
+                      className="block px-4 py-2 text-base text-black hover:bg-gray-200"
+                    >
+                      {option.name || option}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Dropdown for Year */}
+          <div className="relative dropdown-container">
+            <label className="block text-sm font-medium text-gray-700">Year</label>
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent immediate close of dropdown
+                toggleDropdown('year');
+              }}
+              className={`w-full rounded-md px-4 py-2 text-left text-base font-medium text-black hover:bg-gray-200 mt-2 flex items-center justify-between ${dropdownOpen['year'] ? 'rounded-b-none' : ''}`}
+            >
+              <span>{selectedFilters.year}</span>
+              <svg
+                className={`w-4 h-4 transform ${dropdownOpen['year'] }`}
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            {dropdownOpen['year'] && (
+              <div className="absolute mt-2 w-full rounded-md shadow-lg bg-white ring-1 ring-gray-300 ring-opacity-5">
+                <div className="py-1">
+                  {getFilterOptions('year').map((option, index) => (
+                    <a
+                      key={index}
+                      onClick={() => selectOption('year', option.name || option)}
+                      className="block px-4 py-2 text-base text-black hover:bg-gray-200"
+                    >
+                      {option.name || option}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Dropdown for Semester */}
+          <div className="relative dropdown-container">
+            <label className="block text-sm font-medium text-gray-700">Semester</label>
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent immediate close of dropdown
+                toggleDropdown('semester');
+              }}
+              className={`w-full rounded-md px-4 py-2 text-left text-base font-medium text-black hover:bg-gray-200 mt-2 flex items-center justify-between ${dropdownOpen['semester'] ? 'rounded-b-none' : ''}`}
+            >
+              <span>{selectedFilters.semester}</span>
+              <svg
+                className={`w-4 h-4 transform ${dropdownOpen['semester'] ? 'rotate-180' : 'rotate-0'}`}
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            {dropdownOpen['semester'] && (
+              <div className="absolute mt-2 w-full rounded-md shadow-lg bg-white ring-1 ring-gray-300 ring-opacity-5">
+                <div className="py-1">
+                  {getFilterOptions('semester').map((option, index) => (
+                    <a
+                      key={index}
+                      onClick={() => selectOption('semester', option.name || option)}
+                      className="block px-4 py-2 text-base text-black hover:bg-gray-200"
+                    >
+                      {option.name || option}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="button"
+            onClick={handleSearch}
+            className="w-full bg-green-600 text-white px-4 py-2 rounded-md text-center font-medium hover:bg-green-700 transition"
+          >
+            Submit
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default AddSyllabus;
+
+
+
+-------------------------------------------------------Nav bar code --------------------------------------------------------------------
+import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
+import axios from 'axios';
+
+function Navbar() {
+  const [selectedFilters, setSelectedFilters] = useState({
+    course: 'Select Course',
+    year: 'Select Year',
+    semester: 'Select Semester',
+  });
+
+  const api= process.env.REACT_APP_API;
+  
+  const getFilterOptions = (filter) => {
+    switch (filter) {
+      case 'course':
+        return filters.courses;
+      case 'year':
+        return filters.years;
+      case 'semester':
+        return filters.semesters;
+      default:
+        return [];
+    }
+  };
+
+ const [filters, setFilters] = useState({
+  courses: [],
+  years: [],
+  semesters: Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
+});
+
+const [dropdownOpen, setDropdownOpen] = useState({
+  course: false,
+  year: false,
+  semester: false,
+});
+
+useEffect(() => {
+  const fetchFilters = async () => {
+    try {
+      const responses = await Promise.all([
+        axios.get('http://localhost:8090/api/courses'),
+        axios.get(`http://localhost:8090/api/courses/year`),
+      ]);
+      const [coursesResponse, yearsResponse] = responses;
+      setFilters((prevFilters) => ({
+        courses: coursesResponse.data,
+        years: yearsResponse.data,
+        semesters: prevFilters.semesters,
+      }));
+    } catch (error) {
+      console.error('Error fetching filters:', error);
+    }
+  };
+
+  fetchFilters();
+}, [api]);
+
+const toggleDropdown = (dropdown) => {
+  setDropdownOpen((prevDropdownOpen) => ({
+    ...prevDropdownOpen,
+    [dropdown]: !prevDropdownOpen[dropdown],
+  }));
+};
+
+const selectOption = (dropdown, value) => {
+  setSelectedFilters((prevSelectedFilters) => ({
+    ...prevSelectedFilters,
+    [dropdown]: value,
+  }));
+  toggleDropdown(dropdown);
+};
+
+  const handleSearch = () => {
+    const query = Object.values(selectedFilters).join(' ');
+    // Add search functionality here
+    console.log(query);
+  };
+
+  return (
+    <nav className="bg-green-600">
+      <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-center space-x-6">
+          {/* Centralized Buttons and Dropdowns Section */}
+          <div className="flex space-x-6">
+            {/* Create Course Button */}
+            <NavLink
+              to="/CourseDataForm"
+              className="rounded-md px-4 py-2 text-base font-medium text-black hover:bg-gray-300"
+              activeClassName="bg-gray-700"
+            >
+              Create Course
+            </NavLink>
+
+            {/* Add Syllabus Button */}
+            <NavLink
+              to="/AddSyllabus"
+              className="rounded-md px-4 py-2 text-base font-medium text-black hover:bg-gray-700"
+              activeClassName="bg-gray-700"
+            >
+              Add Syllabus
+            </NavLink>
+
+            {/* Dropdowns for Course, Year, and Semester */}
+            {['course', 'year', 'semester'].map((filter) => (
+              <div key={filter} className="relative">
+                <button
+                  onClick={() => toggleDropdown(filter)}
+                  className={`rounded-md px-4 py-2 text-base font-medium text-black hover:bg-gray-300 flex items-center space-x-2 ${dropdownOpen[filter] ? 'rounded-b-none' : ''}`}
+                >
+                  <span>{selectedFilters[filter]}</span>
+                  {/* Dropdown Indicator */}
+                  <svg
+                    className={`w-4 h-4 transform ${dropdownOpen[filter] ? 'rotate-180' : 'rotate-0'}`}
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+
+                {dropdownOpen[filter] && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5">
+                    <div className="py-1" role="menu" aria-orientation="vertical">
+                      {getFilterOptions(filter).map((option, index) => (
+                        <a
+                          key={index}
+                          href="#"
+                          onClick={() => selectOption(filter, option.name || option)}
+                          className="block px-4 py-2 text-base text-black hover:bg-gray-700"
+                          role="menuitem"
+                        >
+                          {option.name || option}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Search Button */}
+            <div className="flex items-center">
+              <button
+                className="rounded-md px-4 py-2 text-base font-medium text-black hover:bg-gray-300"
+                onClick={handleSearch}
+              >
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+
+export default Navbar;
+
+
+
+
+---------------------------------------CourseDataForm-----------------------------------------------------------------------
+import React, { useState } from 'react';
+import axios from 'axios';
+
+const CourseDataForm = () => {
+  const [year, setYear] = useState('');
+  const [courseName, setCourseName] = useState('');
+  const [courseCode, setCourseCode] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const api = process.env.REACT_APP_API;
+
+  const yearRegex = /^\d{4}-\d{2}$/;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    setError('');
+    setSuccess('');
+
+    if (!year || !yearRegex.test(year)) {
+      setError('Please enter a valid year in the format YYYY-YY (e.g., 2023-24).');
+      setLoading(false);
+      return;
+    }
+
+    if (!courseName || !courseCode) {
+      setError('Please fill out all fields correctly.');
+      setLoading(false);
+      return;
+    }
+
+    const formData = {
+      name: courseName,
+      courseCode: courseCode,
+      academicYear: year,
+    };
+
+    try {
+      const response = await axios.post(`http://localhost:8090/api/courses/create`, formData, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      setSuccess('Course created successfully!');
+      console.log('Form submitted successfully:', response.data);
+
+      setYear('');
+      setCourseName('');
+      setCourseCode('');
+    } catch (err) {
+      console.error('Error submitting form:', err);
+      setError(err.response?.data || 'There was an issue with the request. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 py-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8 space-y-6">
+        <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Create Course</h2>
+
+        {success && <p className="text-green-500 text-sm text-center mb-4">{success}</p>}
+
+        {error && <p className="text-red-500 text-sm text-center mb-4">{error}</p>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="mb-6">
+            <label htmlFor="year" className="block text-lg font-medium text-gray-700 mb-2">
+              Year
+            </label>
+            <input
+              id="year"
+              type="text"
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Enter Year (e.g., 2023-24)"
+              required
+            />
+          </div>
+
+          <div className="mb-6">
+            <label htmlFor="courseName" className="block text-lg font-medium text-gray-700 mb-2">
+              Course Name
+            </label>
+            <input
+              id="courseName"
+              type="text"
+              value={courseName}
+              onChange={(e) => setCourseName(e.target.value)}
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Enter Course Name"
+              required
+            />
+          </div>
+
+          <div className="mb-6">
+            <label htmlFor="courseCode" className="block text-lg font-medium text-gray-700 mb-2">
+              Course Code
+            </label>
+            <input
+              id="courseCode"
+              type="text"
+              value={courseCode}
+              onChange={(e) => setCourseCode(e.target.value)}
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Enter Course Code"
+              required
+            />
+          </div>
+
+          <div className="flex justify-center">
+            <button
+              type="submit"
+              disabled={loading}
+              className={`w-full py-3 px-6 bg-green-600 text-white font-semibold rounded-md hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 text-lg ${
+                loading ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
+            >
+              {loading ? 'Submitting...' : 'Submit'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default CourseDataForm;
+
+
+// View Excel Data // 26/11 9:31pm
+import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
+
+const ViewExcelData = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const api = process.env.REACT_APP_API;
+
+  const { excelData, courseName, academicYear, semester, subjectName } = location.state || {};
+
+  console.log("Subject Name in ViewExcelData:", subjectName); // Log to verify
+
+  // Format data for submission
+  const formatDataForSubmission = () => {
+    // Assuming the first row in excelData contains headers
+    const headers = excelData[0];
+    const formattedData = excelData.slice(1).map((row) => {
+      const [pnr , name, theory, practical, internal,seatNo] = row;
+
+      return {
+        pnr: pnr || "-", // Fallback to "-" if value is missing
+        seatNo: seatNo || "-",
+        name: name || "-",
+        academicYear: academicYear || "-",
+        sem: semester || "-",
+        marks: [
+          {
+            subject: subjectName || "Unknown",
+            theory: theory || "-",
+            practical: practical || "-",
+            internal: internal || "-",
+          },
+        ],
+      };
+    });
+
+    return formattedData;
+  };
+
+  // Handle submit functionality
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        courseName,
+        academicYear,
+        semester,
+        students: formatDataForSubmission(),
+      };
+
+      console.log("Submitting data for:", payload);
+
+     const response = await axios.post(`${api}/student/save/${courseName}/${academicYear}/${semester}/${subjectName}`, payload);
+      if (response.status === 200) {
+        alert("Data has been submitted successfully!");
+        console.log("Server Response:", response.data);
+      } else {
+        alert("Something went wrong. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error submitting data:", error);
+      alert("Failed to submit data. Please check your server connection.");
+    }
+  };
+
+  // Handle back navigation
+  const handleBack = () => {
+    navigate(-1); // Navigate to the previous page
+  };
+
+  if (!excelData) {
+    return (
+      <div className="container mx-auto p-6 max-w-4xl">
+        <h2 className="text-3xl font-extrabold text-center text-red-600 mb-8">No Data Available</h2>
+        <p className="text-center text-lg text-gray-600 mb-6">
+          Please upload valid Excel data from the previous page.
+        </p>
+        <button
+          onClick={handleBack}
+          className="block mx-auto px-6 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700"
+        >
+          Go Back
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-6 max-w-4xl">
+      <h2 className="text-3xl font-extrabold text-center text-blue-600 mb-6">View Excel Data</h2>
+
+      {/* Display Metadata */}
+      <div className="mb-6 bg-white shadow p-6 rounded-lg text-lg leading-relaxed">
+        <p><strong>Course:</strong> {courseName}</p>
+        <p><strong>Academic Year:</strong> {academicYear}</p>
+        <p><strong>Semester:</strong> {semester}</p>
+        <p><strong>Subject:</strong> {subjectName ? subjectName : "Subject not available"}</p>
+      </div>
+
+      {/* Render Excel Data */}
+      <div className="relative bg-white shadow-lg rounded-lg p-4 mb-6 max-h-[400px] overflow-y-auto">
+        <table className="table-auto w-full border-collapse border border-gray-300 text-base">
+          <thead>
+            <tr className="bg-gray-200">
+              {excelData[0].map((header, index) => (
+                <th
+                  key={index}
+                  className="border border-gray-400 p-2 text-left font-semibold text-sm"
+                >
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {excelData.slice(1).map((row, rowIndex) => (
+              <tr key={rowIndex} className="even:bg-gray-50">
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex} className="border border-gray-400 p-2 text-sm">
+                    {cell || "-"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Buttons Section */}
+      <div className="flex justify-between mt-6">
+        <button
+          onClick={handleBack}
+          className="px-6 py-2 bg-gray-600 text-white rounded-md shadow hover:bg-gray-700"
+        >
+          Back
+        </button>
+        <button
+          onClick={handleSubmit}
+          className="px-6 py-2 bg-green-600 text-white rounded-md shadow hover:bg-green-700"
+        >
+          Submit
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default ViewExcelData;
+
