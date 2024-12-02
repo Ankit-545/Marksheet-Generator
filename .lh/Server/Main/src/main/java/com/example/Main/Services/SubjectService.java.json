@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/Services/SubjectService.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733042393401,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733042393401,
+            "name": "Commit-0",
+            "content": "package com.example.Main.Services;\r\n\r\nimport com.example.Main.Model.Subject;\r\nimport java.util.List;\r\nimport java.util.Optional;\r\nimport org.springframework.stereotype.Service;\r\n\r\n@Service\r\npublic interface SubjectService {\r\n\r\n   public Subject saveSubject(Subject subject);\r\n\r\n   public List<Subject> getAllSubjects();\r\n\r\n   public Optional<Subject> getSubjectById(Long id);\r\n\r\n   public void deleteSubject(Long id);\r\n\r\n   List<Subject> getSubjectsByCourseAndAcademicYearAndSemester(String courseName, String academicYear, String Name);\r\n\r\n   public String getNameBySubjectCode(String subjectCode);\r\n\r\n}\r\n"
+        }
+    ]
+}

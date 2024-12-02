@@ -7,8 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SubjectRepository extends JpaRepository<Subject,Long>{
-      List<Subject> findAllBySemester_Syllabus_Course_NameAndSemester_Syllabus_Course_AcademicYearAndSemester_Name(
-        String courseName, String academicYear, String semesterName);
+public interface SubjectRepository extends JpaRepository<Subject, Long> {
+  List<Subject> findAllBySemester_Syllabus_Course_NameAndSemester_Syllabus_Course_AcademicYearAndSemester_Name(
+      String courseName, String academicYear, String semesterName);
+
+  String findNameBySubjectCode(String subjectCode);
 
 }

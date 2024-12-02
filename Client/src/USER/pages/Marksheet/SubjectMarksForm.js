@@ -10,9 +10,10 @@ const ShowSyllabusData = () => {
 
   // State variables
   const [formData, setFormData] = useState({
-    courseName: "",
-    academicYear: "",
-    semester: "",
+    courseName: selectedFilters.course || '',  // Initialize with course from context
+    academicYear: selectedFilters.year || '',  // Initialize with year from context
+    semester: selectedFilters.semester || '',  // Initialize with semester from context
+    file: null,
   });
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -83,14 +84,14 @@ const ShowSyllabusData = () => {
   // Navigate to the ViewExcelData page
   const handleViewData = () => {
     console.log("Viewing data for subject:", {
-      subjectName: selectedSubjectName,
+      subjectCode: selectedSubjectName,
       excelData: excelData[selectedSubjectName],
       ...formData,
     });
 
     navigate("/ViewExcelData", {
       state: {
-        subjectName: selectedSubjectName,
+        subjectCode: selectedSubjectName,
         excelData: excelData[selectedSubjectName],
         ...formData,
       },
@@ -136,8 +137,8 @@ const ShowSyllabusData = () => {
                 Choose a Subject
               </option>
               {subjects.map((subject) => (
-                <option key={subject.name} value={subject.name}>
-                  {subject.name}
+                <option key={subject.subjectCode} value={subject.subjectCode}>
+                  {subject.subjectCode}
                 </option>
               ))}
             </select>

@@ -23,7 +23,7 @@ function Nav() {
     const fetchFilters = async () => {
       try {
         const responses = await Promise.all([
-          axios.get('http://localhost:8090/api/courses'),
+          axios.get('http://localhost:8090/api/courses/name'),
           axios.get('http://localhost:8090/api/courses/year'),
         ]);
         

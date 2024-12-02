@@ -9,13 +9,12 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 @Service
-public class StudentServiceImpl implements StudentService{
-    
-   @Autowired
-   private StudentRepository studentRepository;
-    
+public class StudentServiceImpl implements StudentService {
+
+    @Autowired
+    private StudentRepository studentRepository;
+
     @Override
     public List<Student> getAllStudentsOf(Course course) {
         return studentRepository.getStudentByCourse(course);
@@ -23,14 +22,13 @@ public class StudentServiceImpl implements StudentService{
 
     @Override
     public List<Student> saveStudent(List<Student> students) {
-       
+
         return studentRepository.saveAll(students);
     }
 
-
     @Override
-    public Student findByPnr(String pnr) {
-       return studentRepository.findByPnr(pnr);
+    public Student findByPnrAndSem(String pnr, String Sem) {
+        return studentRepository.findByPnrAndSem(pnr, Sem);
     }
-    
+
 }

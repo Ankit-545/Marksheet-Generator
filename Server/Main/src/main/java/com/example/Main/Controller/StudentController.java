@@ -2,10 +2,14 @@
 package com.example.Main.Controller;
 
 import com.example.Main.Model.Course;
+import com.example.Main.Model.Semester;
 import com.example.Main.Model.Student;
 import com.example.Main.Model.StudentMarks;
+import com.example.Main.Model.Syllabus;
 import com.example.Main.Services.CourseService;
 import com.example.Main.Services.StudentService;
+import com.example.Main.Services.SubjectService;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,45 +27,65 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/student")
 public class StudentController {
-    
-      @Autowired
-    private final CourseService courseService;
-      
-      @Autowired
-      private final StudentService studentService;
 
-    public StudentController(CourseService courseService, StudentService studentService) {
+    @Autowired
+    private final CourseService courseService;
+
+    @Autowired
+    private final StudentService studentService;
+
+    @Autowired
+    private final SubjectService subjectService;
+
+    public StudentController(CourseService courseService, StudentService studentService,
+            SubjectService subjectService) {
         this.courseService = courseService;
         this.studentService = studentService;
+        this.subjectService = subjectService;
     }
-      
-     
 
-    
-      // Endpoint to create a new course
- @PostMapping("/save/{courseName}/{academicYear}")
-public ResponseEntity<?> addStudentToCourse(
-        @PathVariable String courseName,
-        @PathVariable String academicYear,
-        @RequestBody List<Student> students) {
+    // Endpoint to create a new Student
+    @PostMapping("/save/{courseName}/{academicYear}")
+    public ResponseEntity<?> addStudentToCourse(
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @RequestBody List<Student> students) {
 
-    // Check if the course exists
-    Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        // Check if the course exists
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
 
-    if (existingCourse == null) {
-        return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest()
+                    .body("A course with the specified name and academic year does not exist.");
+        }
+        // for (Syllabus syllabus : existingCourse.getSyllabus()) {
+        // for (Semester semester : syllabus.getSemesters()) {
+        // for (Student stud : students) {
+        // if (semester.getName().equals(stud.getSem())) {
+        // return ResponseEntity.badRequest()
+        // .body("Semester already have students");
+        // }
+        // }
+        // }
+        // break;
+        // }
+
+        Student ssss;
+        for (Student student : students) {
+            ssss = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
+            if (ssss != null) {
+                return ResponseEntity.badRequest()
+                        .body("Sem already have student");
+            }
+            student.setCourse(existingCourse);
+        }
+
+        studentService.saveStudent(students);
+
+        return ResponseEntity.ok("Student Saved Sucessfully" + students);
     }
-    for(Student student : students){
-     student.setCourse(existingCourse);
-    }
-    studentService.saveStudent(students);
-    
-     return ResponseEntity.ok("Student Saved Sucessfully"+ students);
-    }
-    
 
-
-@GetMapping("/get/{courseName}/{academicYear}/{sem}")
+    @GetMapping("/get/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> getSyllabusByCourse(
             @PathVariable String courseName,
             @PathVariable String academicYear,
@@ -73,20 +97,17 @@ public ResponseEntity<?> addStudentToCourse(
         }
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
-         List<Student> students = student.stream()
-                                    .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
-                                      .collect(Collectors.toList());
-         for(Student s : students){
-             s.setCourse(existingCourse);
-         }
-         
-         
+        List<Student> students = student.stream()
+                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .collect(Collectors.toList());
+        for (Student s : students) {
+            s.setCourse(existingCourse);
+        }
+
         return ResponseEntity.ok(students);
     }
- 
 
-      
-     @PostMapping("/save/{courseName}/{academicYear}/{sem}/{subjectCode}")
+    @PostMapping("/save/{courseName}/{academicYear}/{sem}/{subjectCode}")
     public ResponseEntity<?> saveMarks(@RequestBody List<Student> studentmarks,
             @PathVariable String courseName,
             @PathVariable String academicYear,
@@ -97,60 +118,60 @@ public ResponseEntity<?> addStudentToCourse(
         if (existingCourse == null) {
             return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
         }
-        
-       
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
-         List<Student> students =  student.stream()
-                                    .filter(stud -> stud.getSem().equalsIgnoreCase(sem) )
-                                    .collect(Collectors.toList());
+        List<Student> students = student.stream()
+                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .collect(Collectors.toList());
 
-       for(Student s : students){
-          for( StudentMarks sm : s.getMarks()){
-             if(sm.getSubjectCode().equals(subjectCode)){
-                 return ResponseEntity.badRequest().body("Subject Marks Already exists."); 
-             }
-             
-          }
-          break;
-       }
-       
-       Student st;
-      
-       List<Student> lsm = new ArrayList<>();
-       for(Student s : students){
-         for(Student ss : studentmarks){
-             if(s.getPnr().equals(ss.getPnr())){
-                st=  studentService.findByPnr(s.getPnr());  
+        for (Student s : students) {
+            for (StudentMarks sm : s.getMarks()) {
+                if (sm.getSubjectCode().equals(subjectCode)) {
+                    return ResponseEntity.badRequest().body("Subject Marks Already exists.");
+                }
 
-                // Update marks for the student
-                for (StudentMarks sm : ss.getMarks()) {
-                   
+            }
+            break;
+        }
+
+        Student st;
+
+        List<Student> lsm = new ArrayList<>();
+        for (Student s : students) {
+            for (Student ss : studentmarks) {
+                if (s.getPnr().equals(ss.getPnr())) {
+                    st = studentService.findByPnrAndSem(s.getPnr(), s.getSem());
+
+                    // Update marks for the student
+                    for (StudentMarks sm : ss.getMarks()) {
+
                         StudentMarks newMarks = new StudentMarks();
-                        newMarks.setSubject(sm.getSubject());
+                        newMarks.setSubject(subjectService.getNameBySubjectCode(subjectCode));
+                        System.out.println("Subject Name with " + subjectCode + " : "
+                                + subjectService.getNameBySubjectCode(subjectCode));
                         newMarks.setTheory(sm.getTheory());
                         newMarks.setInternal(sm.getInternal());
                         newMarks.setPractical(sm.getPractical());
                         newMarks.setSubjectCode(subjectCode);
                         newMarks.setStudent(st);
                         st.getMarks().add(newMarks); // Add marks to the student
-                      
+
+                    }
+
+                    st.setCourse(existingCourse); // Set course for the student
+                    lsm.add(st); // Add the student with updated marks to the list
+
+                    break;
                 }
-                
-                st.setCourse(existingCourse); // Set course for the student
-                lsm.add(st); // Add the student with updated marks to the list
 
-                 break;
-             }
-                 
-                 }
+            }
 
-       }
-       
-        System.out.println("Student Data : "+lsm);
-       studentService.saveStudent(lsm);
-         
+        }
+
+        System.out.println("Student Data : " + lsm);
+        studentService.saveStudent(lsm);
+
         return ResponseEntity.ok(lsm);
     }
-    
+
 }

@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import { FilterProvider } from './component/FilterContext';
+import { FilterProvider } from './USER/component/FilterContext';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 

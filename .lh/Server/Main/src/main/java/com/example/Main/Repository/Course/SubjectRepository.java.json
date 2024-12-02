@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/Repository/Course/SubjectRepository.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733042393487,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733042393487,
+            "name": "Commit-0",
+            "content": "\r\npackage com.example.Main.Repository.Course;\r\n\r\nimport com.example.Main.Model.Subject;\r\nimport java.util.List;\r\nimport org.springframework.data.jpa.repository.JpaRepository;\r\nimport org.springframework.stereotype.Repository;\r\n\r\n@Repository\r\npublic interface SubjectRepository extends JpaRepository<Subject, Long> {\r\n  List<Subject> findAllBySemester_Syllabus_Course_NameAndSemester_Syllabus_Course_AcademicYearAndSemester_Name(\r\n      String courseName, String academicYear, String semesterName);\r\n\r\n  String findNameBySubjectCode(String subjectCode);\r\n\r\n}\r\n"
+        }
+    ]
+}

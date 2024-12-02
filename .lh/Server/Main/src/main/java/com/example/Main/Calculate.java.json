@@ -1,0 +1,22 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/Calculate.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 1,
+            "patches": [
+                {
+                    "date": 1733036169700,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1733036256925,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -39,9 +39,9 @@\n         } else {\r\n             grade = \"F\";\r\n         }\r\n \r\n-        gradePoint = assignGradePoint(grade);\r\n+        // gradePoint = assignGradePoint(grade);\r\n \r\n         return \"\";\r\n \r\n     }\r\n"
+                }
+            ],
+            "date": 1733036169700,
+            "name": "Commit-0",
+            "content": "\r\npackage com.example.Main;\r\n\r\nimport org.springframework.stereotype.Service;\r\n\r\n@Service\r\npublic class Calculate {\r\n\r\n    public String grade(String maxInternal, String minInternal, String Internal, String maxTheory, String minTheory,\r\n            String Theory) {\r\n        String grade = \"\";\r\n        float gradePoint = 0.0f;\r\n        String result = \"pass\";\r\n        int maxTotal = 0;\r\n        int minTotal = 0;\r\n        float Total = 0;\r\n\r\n        if (Integer.parseInt(Internal) < Integer.parseInt(minInternal)) {\r\n            Internal = Internal + \"F\";\r\n            result = \"fail\";\r\n        }\r\n        if (Integer.parseInt(Theory) < Integer.parseInt(minTheory)) {\r\n            if (Integer.parseInt(Theory) < (Integer.parseInt(minTheory) - 3)) {\r\n                Theory += \"F\";\r\n                result = \"fail\";\r\n            } else {\r\n                Theory = minTheory;\r\n            }\r\n        }\r\n\r\n        maxTotal = Integer.parseInt(maxInternal) + Integer.parseInt(maxTheory);\r\n        minTotal = Integer.parseInt(minInternal) + Integer.parseInt(minTheory);\r\n        Total = Float.parseFloat(Internal) + Float.parseFloat(Theory);\r\n\r\n        if (result.equals(\"pass\")) {\r\n\r\n            grade = assignGrade(maxTotal, Total);\r\n\r\n        } else {\r\n            grade = \"F\";\r\n        }\r\n\r\n        gradePoint = assignGradePoint(grade);\r\n\r\n        return \"\";\r\n\r\n    }\r\n\r\n    private String assignGrade(int maxTotal, float Total) {\r\n\r\n        int value = Math.round((float) (Total / maxTotal) * 100);\r\n\r\n        if (value >= 80) {\r\n            return \"O\";\r\n        } else if (value >= 70) {\r\n            return \"A+\";\r\n        } else if (value >= 60) {\r\n            return \"A\";\r\n        } else if (value >= 55) {\r\n            return \"B+\";\r\n        } else if (value >= 50) {\r\n            return \"B\";\r\n        } else if (value >= 45) {\r\n            return \"C\";\r\n        } else if (value >= 40) {\r\n            return \"D\";\r\n        }\r\n        return \"F\";\r\n    }\r\n\r\n    private String assignGradePoint(String grade) {\r\n        return \"\";\r\n    }\r\n\r\n}\r\n"
+        }
+    ]
+}

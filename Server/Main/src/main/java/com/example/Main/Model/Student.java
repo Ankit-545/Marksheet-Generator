@@ -26,36 +26,29 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Student {
-    
-    @Id     
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long studentId;
-    
-    @Column(unique = true)
-    private String pnr ;
-    
-    private String seatNo ;
-    
-    private String name ;
-    
-    private String academicYear ;
-    
+
+    private String pnr;
+
+    private String seatNo;
+
+    private String name;
+
+    private String academicYear;
+
     private String sem;
-    
+
     @ManyToOne // Many student can belong to one course
     @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
     @JsonBackReference
     private Course course;
-    
+
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonManagedReference
     @ToString.Exclude // Prevents circular reference in toString
     private List<StudentMarks> marks = new ArrayList<>();
-    
-    
-       
-    
-    
-    
-    
+
 }

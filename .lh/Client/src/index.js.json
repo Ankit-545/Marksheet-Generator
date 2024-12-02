@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Client/src/index.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733035462752,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733035462752,
+            "name": "Commit-0",
+            "content": "import React from 'react';\r\nimport ReactDOM from 'react-dom/client';\r\nimport './index.css';\r\nimport App from './App';\r\nimport reportWebVitals from './reportWebVitals';\r\nimport { FilterProvider } from './USER/component/FilterContext';\r\n\r\nconst root = ReactDOM.createRoot(document.getElementById('root'));\r\n\r\nroot.render(\r\n  <React.StrictMode>\r\n    <FilterProvider>\r\n      <App />\r\n    </FilterProvider>\r\n  </React.StrictMode>\r\n);\r\n\r\nreportWebVitals();"
+        }
+    ]
+}

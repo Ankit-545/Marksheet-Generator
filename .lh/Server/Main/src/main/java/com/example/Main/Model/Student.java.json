@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/Model/Student.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733039359385,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733039359385,
+            "name": "Commit-0",
+            "content": "package com.example.Main.Model;\r\n\r\nimport com.fasterxml.jackson.annotation.JsonBackReference;\r\nimport com.fasterxml.jackson.annotation.JsonManagedReference;\r\nimport jakarta.persistence.CascadeType;\r\nimport jakarta.persistence.Column;\r\nimport jakarta.persistence.Entity;\r\nimport jakarta.persistence.FetchType;\r\nimport jakarta.persistence.GeneratedValue;\r\nimport jakarta.persistence.GenerationType;\r\nimport jakarta.persistence.Id;\r\nimport jakarta.persistence.JoinColumn;\r\nimport jakarta.persistence.ManyToOne;\r\nimport jakarta.persistence.OneToMany;\r\nimport jakarta.persistence.Table;\r\nimport java.util.ArrayList;\r\nimport java.util.List;\r\nimport lombok.AllArgsConstructor;\r\nimport lombok.Data;\r\nimport lombok.NoArgsConstructor;\r\nimport lombok.ToString;\r\n\r\n@Entity\r\n@Table(name = \"student\")\r\n@Data\r\n@NoArgsConstructor\r\n@AllArgsConstructor\r\npublic class Student {\r\n\r\n    @Id\r\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\r\n    private Long studentId;\r\n\r\n    private String pnr;\r\n\r\n    private String seatNo;\r\n\r\n    private String name;\r\n\r\n    private String academicYear;\r\n\r\n    private String sem;\r\n\r\n    @ManyToOne // Many student can belong to one course\r\n    @JoinColumn(name = \"course_id\", nullable = false) // Foreign key to Course\r\n    @JsonBackReference\r\n    private Course course;\r\n\r\n    @OneToMany(mappedBy = \"student\", cascade = CascadeType.ALL, fetch = FetchType.EAGER)\r\n    @JsonManagedReference\r\n    @ToString.Exclude // Prevents circular reference in toString\r\n    private List<StudentMarks> marks = new ArrayList<>();\r\n\r\n}\r\n"
+        }
+    ]
+}

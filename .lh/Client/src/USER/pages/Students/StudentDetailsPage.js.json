@@ -1,0 +1,22 @@
+{
+    "sourceFile": "Client/src/USER/pages/Students/StudentDetailsPage.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 1,
+            "patches": [
+                {
+                    "date": 1733058823323,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1733058829500,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -13,9 +13,9 @@\n           className=\"overflow-auto\"\r\n           style={{ maxHeight: '75vh', border: '1px solid #ddd', borderRadius: '8px' }}\r\n         >\r\n           <table className=\"min-w-full border-collapse border border-gray-300\">\r\n-            <thead className=\" top-0 bg-gray-100\">\r\n+            <thead className=\"sticky top-0 bg-gray-100\">\r\n               <tr>\r\n                 {Object.keys(studentData[0]).map((key) => (\r\n                   <th key={key} className=\"border px-4 py-2 text-left\">{key}</th>\r\n                 ))}\r\n"
+                }
+            ],
+            "date": 1733058823323,
+            "name": "Commit-0",
+            "content": "import React from 'react';\r\nimport { useLocation } from 'react-router-dom';\r\n\r\nfunction StudentDetailsPage() {\r\n  const location = useLocation();\r\n  const { studentData } = location.state || {};\r\n\r\n  return (\r\n    <div className=\"container mx-auto p-8 max-w-6xl\">\r\n      <h2 className=\"text-3xl font-semibold text-center text-green-600 mb-8\">Student Details</h2>\r\n      {studentData && studentData.length > 0 ? (\r\n        <div\r\n          className=\"overflow-auto\"\r\n          style={{ maxHeight: '75vh', border: '1px solid #ddd', borderRadius: '8px' }}\r\n        >\r\n          <table className=\"min-w-full border-collapse border border-gray-300\">\r\n            <thead className=\" top-0 bg-gray-100\">\r\n              <tr>\r\n                {Object.keys(studentData[0]).map((key) => (\r\n                  <th key={key} className=\"border px-4 py-2 text-left\">{key}</th>\r\n                ))}\r\n              </tr>\r\n            </thead>\r\n            <tbody>\r\n              {studentData.map((student, index) => (\r\n                <tr key={index} className=\"even:bg-gray-50\">\r\n                  {Object.values(student).map((value, idx) => (\r\n                    <td key={idx} className=\"border px-4 py-2\">{value}</td>\r\n                  ))}\r\n                </tr>\r\n              ))}\r\n            </tbody>\r\n          </table>\r\n        </div>\r\n      ) : (\r\n        <p>No student data available.</p>\r\n      )}\r\n    </div>\r\n  );\r\n}\r\n\r\nexport default StudentDetailsPage;\r\n"
+        }
+    ]
+}

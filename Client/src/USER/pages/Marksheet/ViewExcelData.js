@@ -7,7 +7,7 @@ const ViewExcelData = () => {
   const navigate = useNavigate();
   const api = process.env.REACT_APP_API;
 
-  const { excelData, courseName, academicYear, semester, subjectName } = location.state || {};
+  const { excelData, courseName, academicYear, semester, subjectCode } = location.state || {};
 
   // State for loading and errors
   const [loading, setLoading] = useState(false);
@@ -15,9 +15,15 @@ const ViewExcelData = () => {
 
   // Format data for submission
   const formatDataForSubmission = () => {
-    const formattedData = excelData.slice(1).map((row) => {
+    if (!excelData) return [];
+
+    const headers = excelData[0];
+    const data = excelData.slice(1);
+
+    const formattedData = data.map((row) => {
       const [pnr, name, theory, practical, internal, seatNo] = row;
 
+      // Return the desired format
       return {
         pnr: pnr || "-", // Fallback to "-" if value is missing
         seatNo: seatNo || "-",
@@ -26,8 +32,7 @@ const ViewExcelData = () => {
         sem: semester || "-",
         marks: [
           {
-            subject: subjectName || "Unknown",
-            theory: theory || "-",
+            theory: theory || "-", // Fallback to "-" if value is missing
             practical: practical || "-",
             internal: internal || "-",
           },
@@ -44,29 +49,26 @@ const ViewExcelData = () => {
     setError(null);
 
     try {
-      const payload = {
-        courseName,
-        academicYear,
-        semester,
-        students: formatDataForSubmission(),
-      };
+      const payload = formatDataForSubmission();
 
-      console.log("Submitting data for:", payload);
+      // Log the payload to console before submitting
+      console.log("Formatted Payload:", JSON.stringify(payload, null, 2));
 
       const response = await axios.post(
-        `${api}/student/save/${courseName}/${academicYear}/${semester}/${subjectName}`,
+        `${api}/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
         payload
       );
 
       if (response.status === 200) {
         alert("Data has been submitted successfully!");
         console.log("Server Response:", response.data);
+        navigate(-1); // Navigate to the previous page after successful submission
       } else {
         alert("Something went wrong. Please try again.");
       }
     } catch (error) {
       console.error("Error submitting data:", error);
-      alert("Failed to submit data. Please check your server connection.");
+      setError("Failed to submit data. Please check your server connection.");
     } finally {
       setLoading(false);
     }
@@ -100,10 +102,18 @@ const ViewExcelData = () => {
 
       {/* Metadata Section */}
       <div className="mb-6 bg-white shadow p-6 rounded-lg text-lg leading-relaxed">
-        <p><strong>Course:</strong> {courseName}</p>
-        <p><strong>Academic Year:</strong> {academicYear}</p>
-        <p><strong>Semester:</strong> {semester}</p>
-        <p><strong>Subject:</strong> {subjectName ? subjectName : "Subject not available"}</p>
+        <p>
+          <strong>Course:</strong> {courseName}
+        </p>
+        <p>
+          <strong>Academic Year:</strong> {academicYear}
+        </p>
+        <p>
+          <strong>Semester:</strong> {semester}
+        </p>
+        <p>
+          <strong>Subject Code:</strong> {subjectCode ? subjectCode : "Subject not available"}
+        </p>
       </div>
 
       {/* Render Excel Data */}

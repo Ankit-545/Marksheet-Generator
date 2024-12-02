@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/ServiceImplementation/SubjectServiceImpl.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733042393218,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733042393218,
+            "name": "Commit-0",
+            "content": "package com.example.Main.ServiceImplementation;\r\n\r\nimport com.example.Main.Model.Subject;\r\nimport com.example.Main.Repository.Course.SubjectRepository;\r\nimport com.example.Main.Services.SubjectService;\r\nimport org.springframework.beans.factory.annotation.Autowired;\r\nimport org.springframework.stereotype.Service;\r\n\r\nimport java.util.List;\r\nimport java.util.Optional;\r\n\r\n@Service\r\npublic class SubjectServiceImpl implements SubjectService {\r\n\r\n    @Autowired\r\n    private SubjectRepository subjectRepository;\r\n\r\n    @Override\r\n    public Subject saveSubject(Subject subject) {\r\n        return subjectRepository.save(subject);\r\n    }\r\n\r\n    @Override\r\n    public List<Subject> getAllSubjects() {\r\n        return subjectRepository.findAll();\r\n    }\r\n\r\n    @Override\r\n    public Optional<Subject> getSubjectById(Long id) {\r\n        return subjectRepository.findById(id);\r\n    }\r\n\r\n    @Override\r\n    public void deleteSubject(Long id) {\r\n        subjectRepository.deleteById(id);\r\n    }\r\n\r\n    @Override\r\n    public List<Subject> getSubjectsByCourseAndAcademicYearAndSemester(String courseName, String academicYear,\r\n            String Name) {\r\n        return subjectRepository\r\n                .findAllBySemester_Syllabus_Course_NameAndSemester_Syllabus_Course_AcademicYearAndSemester_Name(\r\n                        courseName, academicYear, Name);\r\n    }\r\n\r\n    @Override\r\n    public String getNameBySubjectCode(String subjectCode) {\r\n        return subjectRepository.findNameBySubjectCode(subjectCode);\r\n    }\r\n\r\n}\r\n"
+        }
+    ]
+}

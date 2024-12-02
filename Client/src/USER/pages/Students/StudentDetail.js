@@ -88,7 +88,7 @@ function StudentDetail() {
                       <td key={idx} className="border px-4 py-2">{value}</td>
                     ))}
                   </tr>
-                ))}
+                ))} 
               </tbody>
             </table>
           </div>

@@ -8,12 +8,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface StudentRepository extends JpaRepository<Student,Long>{
+public interface StudentRepository extends JpaRepository<Student, Long> {
 
     public List<Student> getStudentByCourse(Course course);
-    
- //   public List<Student> saveByPnr(List<Student> student);
-    
-    public Student findByPnr(String pnr); 
-    
+
+    // public List<Student> saveByPnr(List<Student> student);
+
+    public Student findByPnrAndSem(String pnr, String Sem);
+
 }

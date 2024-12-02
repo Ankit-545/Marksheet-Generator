@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/ServiceImplementation/StudentServiceImpl.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733160207150,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733160207150,
+            "name": "Commit-0",
+            "content": "\r\npackage com.example.Main.ServiceImplementation;\r\n\r\nimport com.example.Main.Model.Course;\r\nimport com.example.Main.Model.Student;\r\nimport com.example.Main.Repository.Course.StudentRepository;\r\nimport com.example.Main.Services.StudentService;\r\nimport java.util.List;\r\nimport org.springframework.beans.factory.annotation.Autowired;\r\nimport org.springframework.stereotype.Service;\r\n\r\n\r\n@Service\r\npublic class StudentServiceImpl implements StudentService{\r\n    \r\n   @Autowired\r\n   private StudentRepository studentRepository;\r\n    \r\n    @Override\r\n    public List<Student> getAllStudentsOf(Course course) {\r\n        return studentRepository.getStudentByCourse(course);\r\n    }\r\n\r\n    @Override\r\n    public List<Student> saveStudent(List<Student> students) {\r\n       \r\n        return studentRepository.saveAll(students);\r\n    }\r\n\r\n\r\n    @Override\r\n    public Student findByPnrAndSem(String pnr, String Sem) {\r\n       return studentRepository.findByPnrAndSem(pnr , Sem);\r\n    }\r\n    \r\n}\r\n"
+        }
+    ]
+}

@@ -36,10 +36,16 @@ public class SubjectServiceImpl implements SubjectService {
     }
 
     @Override
-    public List<Subject> getSubjectsByCourseAndAcademicYearAndSemester(String courseName, String academicYear, String Name) {
-       return subjectRepository.findAllBySemester_Syllabus_Course_NameAndSemester_Syllabus_Course_AcademicYearAndSemester_Name(
-            courseName, academicYear, Name);
+    public List<Subject> getSubjectsByCourseAndAcademicYearAndSemester(String courseName, String academicYear,
+            String Name) {
+        return subjectRepository
+                .findAllBySemester_Syllabus_Course_NameAndSemester_Syllabus_Course_AcademicYearAndSemester_Name(
+                        courseName, academicYear, Name);
     }
 
-   
+    @Override
+    public String getNameBySubjectCode(String subjectCode) {
+        return subjectRepository.findNameBySubjectCode(subjectCode);
+    }
+
 }

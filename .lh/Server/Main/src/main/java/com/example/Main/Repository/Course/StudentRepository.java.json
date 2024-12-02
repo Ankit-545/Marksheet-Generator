@@ -1,0 +1,22 @@
+{
+    "sourceFile": "Server/Main/src/main/java/com/example/Main/Repository/Course/StudentRepository.java",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 1,
+            "patches": [
+                {
+                    "date": 1733160205103,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1733161863373,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -7,13 +7,13 @@\n import org.springframework.data.jpa.repository.JpaRepository;\r\n import org.springframework.stereotype.Repository;\r\n \r\n @Repository\r\n-public interface StudentRepository extends JpaRepository<Student,Long>{\r\n+public interface StudentRepository extends JpaRepository<Student, Long> {\r\n \r\n     public List<Student> getStudentByCourse(Course course);\r\n-    \r\n- //   public List<Student> saveByPnr(List<Student> student);\r\n-    \r\n-    public Student findByPnrAndSem(String pnr , String Sem); \r\n-    \r\n+\r\n+    // public List<Student> saveByPnr(List<Student> student);\r\n+\r\n+    public Student findByPnrAndSem(String pnr, String Sem);\r\n+\r\n }\r\n"
+                }
+            ],
+            "date": 1733160205103,
+            "name": "Commit-0",
+            "content": "\r\npackage com.example.Main.Repository.Course;\r\n\r\nimport com.example.Main.Model.Course;\r\nimport com.example.Main.Model.Student;\r\nimport java.util.List;\r\nimport org.springframework.data.jpa.repository.JpaRepository;\r\nimport org.springframework.stereotype.Repository;\r\n\r\n@Repository\r\npublic interface StudentRepository extends JpaRepository<Student,Long>{\r\n\r\n    public List<Student> getStudentByCourse(Course course);\r\n    \r\n //   public List<Student> saveByPnr(List<Student> student);\r\n    \r\n    public Student findByPnrAndSem(String pnr , String Sem); \r\n    \r\n}\r\n"
+        }
+    ]
+}
