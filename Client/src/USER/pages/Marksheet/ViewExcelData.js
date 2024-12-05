@@ -20,7 +20,9 @@ const ViewExcelData = () => {
     const headers = excelData[0];
     const data = excelData.slice(1);
 
-    const formattedData = data.map((row) => {
+    const formattedData = data
+    .filter(row => row.some(cell => cell !== null && cell !== "")) // Filter out empty rows
+    .map((row) => {
       const [pnr, name, theory, practical, internal, seatNo] = row;
 
       // Return the desired format
@@ -55,7 +57,7 @@ const ViewExcelData = () => {
       console.log("Formatted Payload:", JSON.stringify(payload, null, 2));
 
       const response = await axios.post(
-        `${api}/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
+        `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
         payload
       );
 
@@ -67,7 +69,7 @@ const ViewExcelData = () => {
         alert("Something went wrong. Please try again.");
       }
     } catch (error) {
-      console.error("Error submitting data:", error);
+      console.error("Error submitting data:", error.response || error.message || error);
       setError("Failed to submit data. Please check your server connection.");
     } finally {
       setLoading(false);

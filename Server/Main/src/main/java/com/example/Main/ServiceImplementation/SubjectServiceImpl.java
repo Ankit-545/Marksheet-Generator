@@ -45,7 +45,8 @@ public class SubjectServiceImpl implements SubjectService {
 
     @Override
     public String getNameBySubjectCode(String subjectCode) {
-        return subjectRepository.findNameBySubjectCode(subjectCode);
+           Optional<Subject> subject = subjectRepository.findFirstBySubjectCode(subjectCode);
+    return subject.map(Subject::getName).orElse(null);
     }
 
 }
