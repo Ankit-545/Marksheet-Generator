@@ -1,0 +1,18 @@
+{
+    "sourceFile": "Client/src/USER/component/Direction.js",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1733554834256,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1733554834256,
+            "name": "Commit-0",
+            "content": "import React from 'react'\r\nimport { BrowserRouter as Router, Route, Routes } from 'react-router-dom'\r\nimport Home from './Home'\r\nimport CourseDataForm from '../pages/Course/CourseDataForm'\r\nimport ShowCourse from '../pages/Course/ShowCourse'\r\nimport StudentData from '../pages/Students/StudentData'\r\nimport MarkSheet from '../pages/Marksheet/ViewExcelData'\r\nimport AddSyllabus from '../pages/Syllabus/AddSyllabus'\r\nimport SyllabusDetails from '../pages/Syllabus/SyllabusDetails'\r\nimport StudentDetail from '../pages/Students/StudentDetail';\r\nimport Startpage from './Startpage';\r\nimport Login  from './Login';\r\nimport AddStudent from '../pages/Students/AddStudent'\r\nimport ShowStudentData from '../pages/Students/ShowStudentData'\r\nimport StudentDetailsPage from '../pages/Students/StudentDetailsPage'\r\nimport ShowSyllabusData from '../pages/Syllabus/ShowSyllabusData'\r\nimport SyllabusDetailsPage from '../pages/Syllabus/SyllabusDetailsPage'\r\nimport SubjectMarksForm from '../pages/Marksheet/SubjectMarksForm'\r\nimport ViewExcelData from '../pages/Marksheet/ViewExcelData'\r\nimport StudentProfile from '../pages/Students/StudentProfile'\r\n\r\nfunction Direction() {\r\n  return (\r\n    <Router>\r\n      <Routes>\r\n      <Route path=\"/start\" element={<Startpage />} />\r\n      \r\n      {/* Route for Login page */}\r\n      <Route path=\"/login\" element={<Login />} />\r\n\r\n\r\n        <Route path='/' element={<Home />}>\r\n          <Route path=\"CourseDataForm\" element={<CourseDataForm />} />\r\n          <Route path=\"ShowSyllabusData\" element={<ShowSyllabusData/>} /> \r\n          <Route path='SyllabusDetailsPage' element={<SyllabusDetailsPage/>}/>\r\n          <Route path='StudentProfile' element={<StudentProfile/>}/>  \r\n          <Route path=\"ShowCourse\" element={<ShowCourse />} />\r\n          <Route path=\"StudentData\" element={<AddStudent />} />\r\n          <Route path=\"ViewExcelData\" element={<ViewExcelData />} />\r\n          <Route path='SubjectMarksForm' element={<SubjectMarksForm/>}/>    \r\n          <Route path=\"AddSyllabus\" element={<AddSyllabus />} />\r\n          <Route path=\"StudentDetail\" element={<StudentDetail/>}/>\r\n          <Route path=\"syllabus-details\" element={<SyllabusDetails />} />\r\n          <Route path=\"ShowStudentData\" element={<ShowStudentData/>} />\r\n          <Route path=\"StudentDetailsPage\" element={<StudentDetailsPage/>} />\r\n          <Route path=\"*\" element={<div>Page Not Found</div>} />\r\n        </Route>\r\n      </Routes>\r\n    </Router>\r\n  )\r\n}\r\n\r\nexport default Direction"
+        }
+    ]
+}

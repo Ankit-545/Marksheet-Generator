@@ -71,6 +71,7 @@ function SyllabusDetailsPage() {
         </tbody>
       </table>
 
+
       <div className="text-center mt-6">
         <button
           onClick={() => navigate(-1)}

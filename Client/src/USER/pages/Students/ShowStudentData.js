@@ -37,7 +37,22 @@ function ShowStudentData() {
 
     try {
       const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}/${semester}`);
-      navigate('/StudentDetailsPage', { state: { studentData: response.data } });
+      console.log(response);
+      const filteredData = response.data.map(student => ({
+        ID : student.studentId,
+        name: student.name,
+        prnNumber: student.pnr,
+        SeatNo : student.seatNo,
+        academicYear : student.academicYear,
+        Sem  : student.sem,
+       
+      
+        
+
+
+      }));
+      navigate('/StudentDetailsPage', { state: { studentData: filteredData  , formData : formData} });
+      
     } catch (err) {
       console.error('Error fetching student data:', err);
       setError('Failed to fetch student data. Please try again.');

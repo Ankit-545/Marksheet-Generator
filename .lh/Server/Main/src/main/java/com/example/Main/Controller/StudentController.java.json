@@ -3,7 +3,7 @@
     "activeCommit": 0,
     "commits": [
         {
-            "activePatchIndex": 4,
+            "activePatchIndex": 5,
             "patches": [
                 {
                     "date": 1733042393400,
@@ -24,6 +24,10 @@
                 {
                     "date": 1733161863185,
                     "content": "Index: \n===================================================================\n--- \n+++ \n@@ -57,22 +57,31 @@\n         if (existingCourse == null) {\r\n             return ResponseEntity.badRequest()\r\n                     .body(\"A course with the specified name and academic year does not exist.\");\r\n         }\r\n-        for (Syllabus syllabus : existingCourse.getSyllabus()) {\r\n-            for (Semester semester : syllabus.getSemesters()) {\r\n-                for (Student stud : students) {\r\n-                    if (semester.getName().equals(stud.getSem())) {\r\n-                        return ResponseEntity.badRequest()\r\n-                                .body(\"Semester already have students\");\r\n-                    }\r\n-                }\r\n-            }\r\n-            break;\r\n-        }\r\n+        // for (Syllabus syllabus : existingCourse.getSyllabus()) {\r\n+        //     for (Semester semester : syllabus.getSemesters()) {\r\n+        //         for (Student stud : students) {\r\n+        //             if (semester.getName().equals(stud.getSem())) {\r\n+        //                 return ResponseEntity.badRequest()\r\n+        //                         .body(\"Semester already have students\");\r\n+        //             }\r\n+        //         }\r\n+        //     }\r\n+        //     break;\r\n+        // }\r\n+    \r\n+     Student ssss;\r\n         for (Student student : students) {\r\n-            student.setCourse(existingCourse);\r\n+        ssss =    studentService.findByPnrAndSem(student.getPnr(), student.getSem());\r\n+        if(ssss != null ){\r\n+            return ResponseEntity.badRequest()\r\n+            .body(\"Sem already have student\");\r\n         }\r\n+        student.setCourse(existingCourse);\r\n+            }\r\n+        \r\n+        \r\n         studentService.saveStudent(students);\r\n \r\n         return ResponseEntity.ok(\"Student Saved Sucessfully\" + students);\r\n     }\r\n"
+                },
+                {
+                    "date": 1733554389660,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -134,9 +134,9 @@\n             break;\r\n         }\r\n \r\n         Student st;\r\n-\r\n+ \r\n         List<Student> lsm = new ArrayList<>();\r\n         for (Student s : students) {\r\n             for (Student ss : studentmarks) {\r\n                 if (s.getPnr().equals(ss.getPnr())) {\r\n"
                 }
             ],
             "date": 1733042393400,

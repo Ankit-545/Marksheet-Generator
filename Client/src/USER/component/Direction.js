@@ -17,6 +17,7 @@ import ShowSyllabusData from '../pages/Syllabus/ShowSyllabusData'
 import SyllabusDetailsPage from '../pages/Syllabus/SyllabusDetailsPage'
 import SubjectMarksForm from '../pages/Marksheet/SubjectMarksForm'
 import ViewExcelData from '../pages/Marksheet/ViewExcelData'
+import StudentProfile from '../pages/Students/StudentProfile'
 
 function Direction() {
   return (
@@ -32,6 +33,7 @@ function Direction() {
           <Route path="CourseDataForm" element={<CourseDataForm />} />
           <Route path="ShowSyllabusData" element={<ShowSyllabusData/>} /> 
           <Route path='SyllabusDetailsPage' element={<SyllabusDetailsPage/>}/>
+          <Route path='StudentProfile' element={<StudentProfile/>}/>  
           <Route path="ShowCourse" element={<ShowCourse />} />
           <Route path="StudentData" element={<AddStudent />} />
           <Route path="ViewExcelData" element={<ViewExcelData />} />
