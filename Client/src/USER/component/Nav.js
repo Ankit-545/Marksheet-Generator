@@ -75,13 +75,7 @@ function Nav() {
       <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-center space-x-6">
           <div className="flex space-x-6">
-            <NavLink
-              to="/CourseDataForm"
-              className="rounded-md px-4 py-2 text-base font-medium text-black hover:bg-gray-300"
-              activeClassName="bg-gray-700"
-            >
-              Create Course
-            </NavLink>
+           
 
             <NavLink
               to="/StudentData"

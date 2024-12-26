@@ -39,38 +39,39 @@ function SyllabusDetailsPage() {
         </p>
       </div>
 
-      {/* Syllabus Table */}
-      <table className="table-auto w-full border-collapse border border-gray-300">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="border border-gray-300 px-4 py-2">ID</th>
-            <th className="border border-gray-300 px-4 py-2">Name</th>
-            <th className="border border-gray-300 px-4 py-2">Subject Code</th>
-            <th className="border border-gray-300 px-4 py-2">Internal Marks</th>
-            <th className="border border-gray-300 px-4 py-2">Theory Marks</th>
-            <th className="border border-gray-300 px-4 py-2">Practical Marks</th>
-            <th className="border border-gray-300 px-4 py-2">Minimum Internal</th>
-            <th className="border border-gray-300 px-4 py-2">Minimum Theory</th>
-            <th className="border border-gray-300 px-4 py-2">Minimum Practical</th>
-          </tr>
-        </thead>
-        <tbody>
-          {syllabusData.map((subject) => (
-            <tr key={subject.id}>
-              <td className="border border-gray-300 px-4 py-2">{subject.id}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.name}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectCode}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.internal || 'N/A'}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.theory || 'N/A'}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.practical || 'N/A'}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_internal || 'N/A'}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_theory || 'N/A'}</td>
-              <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_practical || 'N/A'}</td>
+      {/* Syllabus Table with Scroll */}
+      <div className="overflow-auto" style={{ maxHeight: '300px', border: '1px solid #ddd', borderRadius: '8px' }}>
+        <table className="table-auto w-full border-collapse border border-gray-300">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border border-gray-300 px-4 py-2">ID</th>
+              <th className="border border-gray-300 px-4 py-2">Name</th>
+              <th className="border border-gray-300 px-4 py-2">Subject Code</th>
+              <th className="border border-gray-300 px-4 py-2">Internal Marks</th>
+              <th className="border border-gray-300 px-4 py-2">Theory Marks</th>
+              <th className="border border-gray-300 px-4 py-2">Practical Marks</th>
+              <th className="border border-gray-300 px-4 py-2">Minimum Internal</th>
+              <th className="border border-gray-300 px-4 py-2">Minimum Theory</th>
+              <th className="border border-gray-300 px-4 py-2">Minimum Practical</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-
+          </thead>
+          <tbody>
+            {syllabusData.map((subject) => (
+              <tr key={subject.id}>
+                <td className="border border-gray-300 px-4 py-2">{subject.id}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.name}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectCode}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.internal || 'N/A'}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.theory || 'N/A'}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.practical || 'N/A'}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_internal || 'N/A'}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_theory || 'N/A'}</td>
+                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_practical || 'N/A'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="text-center mt-6">
         <button

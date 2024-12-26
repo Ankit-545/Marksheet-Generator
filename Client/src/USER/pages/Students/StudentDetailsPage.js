@@ -77,14 +77,14 @@ function StudentDetailsPage() {
 
       {/* Display Course Information */}
       <div className="bg-white p-6 shadow rounded mb-8">
-        <h3 className="text-2xl font-semibold mb-4">Course Information</h3>
+        <h3 className="text-xl font-semibold mb-4">Course Information</h3>
         <p><strong>Course Name:</strong> {formData.courseName}</p>
         <p><strong>Semester:</strong> {formData.semester}</p>
         <p><strong>Academic Year:</strong> {formData.academicYear}</p>
       </div>
 
       {/* List of Students */}
-      <div className="overflow-auto" style={{ maxHeight: '50vh', border: '1px solid #ddd', borderRadius: '8px' }}>
+      <div className="overflow-auto" style={{ maxHeight: '40vh', border: '1px solid #ddd', borderRadius: '8px' }}>
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>

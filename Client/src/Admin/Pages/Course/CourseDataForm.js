@@ -67,7 +67,7 @@ const CourseDataForm = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100 py-6 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8 space-y-6">
-        <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Create Course</h2>
+        <h2 className="text-2xl font-semibold text-center text-green-600 mb-8">Create Course</h2>
 
         {success && <p className="text-green-500 text-sm text-center mb-4">{success}</p>}
 
