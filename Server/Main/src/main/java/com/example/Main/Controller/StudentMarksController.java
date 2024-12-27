@@ -65,24 +65,26 @@ public class StudentMarksController {
     List<Subject> sub  = new ArrayList<>();
    for ( Syllabus s: existingCourse.getSyllabus()){
        for (Semester ss : s.getSemesters()){
+           System.out.println("ss.getName() : "+ss.getName());
            if (ss.getName().equals(sem)){
               sub.addAll(ss.getSubjects());
+              System.out.println("sub : "+sub);
+               break;
            }
        }
-       break;
+      
    }
     
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
          List<Student> students =  student.stream()
-                                    .filter(stud -> stud.getSem().equalsIgnoreCase(sem) )
+                                    .filter(stud -> stud.getSem().equals(sem) )
                                     .collect(Collectors.toList());
          
        List<SubjectMarks> subjectMarks = new ArrayList<>();
-      
-       
-
-       
-       
+     
+     
+       System.out.println("variable students : "+ students);
+        
        
        
        for(Student s : students){
@@ -102,13 +104,16 @@ public class StudentMarksController {
                          sm.setCredit(str.getCredit());
           
                       }
-                      if(sm.getPractical().equals("0") || sm.getPractical().equals(null)){
+                      if(sm.getPractical().equals("0")){
                       String grade = calculate.grade(sm.getMax_internal(),sm.getMin_internal(),sm.getInternal(),sm.getMax_theory(),sm.getMin_theory(),sm.getTheory());
+                      sm.setGrade(grade);
+                      String gp = calculate.assignGradePoint(grade);
+                      sm.setGradePoints(gp);
                       }
                       System.out.println(sm.getSubject()+" : "+sm.getStudent());
                       System.out.println("SM : "+ sm);
                       
-                        
+                        studentMarksService.save(sm);
                   }
                       
                       

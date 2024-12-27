@@ -25,14 +25,17 @@ function SyllabusDetails() {
           subjects: excelData.map((subject) => ({
             name: subject.name,
             subjectCode: subject.SubjectCode,
+            credit: subject.credit,
             subjectMarks: [
               {
+                subjectCode: subject.SubjectCode,
                 internal: subject.InternalMarks || '0',
                 practical: subject.PracticalMarks || '0',
                 theory: subject.TheoryMarks || '0',
                 min_internal: subject.MinInternalMarks || '0',
                 min_practical: subject.MinPracticalMarks || '0',
                 min_theory: subject.MinTheoryMarks || '0',
+                credit: subject.credit,
               },
             ],
           })),

@@ -153,6 +153,7 @@ public class StudentController {
                         newMarks.setInternal(sm.getInternal());
                         newMarks.setPractical(sm.getPractical());
                         newMarks.setSubjectCode(subjectCode);
+                        newMarks.setCredit(sm.getCredit());
                         newMarks.setStudent(st);
                         st.getMarks().add(newMarks); // Add marks to the student
 

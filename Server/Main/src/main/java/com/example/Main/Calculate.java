@@ -9,7 +9,6 @@ public class Calculate {
     public String grade(String maxInternal, String minInternal, String Internal, String maxTheory, String minTheory,
             String Theory) {
         String grade = "";
-        float gradePoint = 0.0f;
         String result = "pass";
         int maxTotal = 0;
         int minTotal = 0;
@@ -40,9 +39,7 @@ public class Calculate {
             grade = "F";
         }
 
-        // gradePoint = assignGradePoint(grade);
-
-        return "";
+        return grade;
 
     }
 
@@ -68,8 +65,26 @@ public class Calculate {
         return "F";
     }
 
-    private String assignGradePoint(String grade) {
-        return "";
+    public String assignGradePoint(String grade) {
+        switch (grade) {
+            case "O":
+                return "10";
+            case "A+":
+                return "9";
+            case "A":
+                return "8";
+            case "B+":
+                return "7";
+            case "B":
+                return "6";
+            case "C":
+                return "5";
+            case "D":
+                return "4";
+            default:
+                return "0";  
+        }
+      
     }
 
 }

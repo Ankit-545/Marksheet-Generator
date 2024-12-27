@@ -31,5 +31,5 @@ public class Subject {
 
     private String subjectCode;
     
-
+    private String credit ;
 }

@@ -32,7 +32,7 @@ function StudentProfile() {
 
       {/* Marks Table */}
       <div className="overflow-auto" style={{ maxHeight: '70vh', border: '1px solid #ddd', borderRadius: '8px' }}>
-        <h3 className="text-2xl font-semibold text-center mb-4">Marks Details</h3>
+        <h3 className="text-2xl font-semibold text-center mb-4">Marksheet</h3>
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>
@@ -62,14 +62,14 @@ function StudentProfile() {
                 <td className="border p-3">{getValueOrZero(mark.theory)}</td>
                 <td className="border p-3">{getValueOrZero(mark.internal)}</td>
                 <td className="border p-3">{getValueOrZero(mark.practical)}</td>
-                <td className="border p-3">{getValueOrZero(mark.minTheory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.minInternal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.minPractical)}</td>
-                <td className="border p-3">{getValueOrZero(mark.maxTheory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.maxInternal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.maxPractical)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_practical)}</td>
+                <td className="border p-3">{getValueOrZero(mark.max_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.max_internal)}</td>
+                <td className="border p-3">{getValueOrZero(mark.max_practical)}</td>
                 <td className="border p-3">{getValueOrZero(mark.grade)}</td>
-                <td className="border p-3">{getValueOrZero(mark.gradePoint)}</td>
+                <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
                 <td className="border p-3">{getValueOrZero(mark.cg)}</td>
               </tr>
             ))}

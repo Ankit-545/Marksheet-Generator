@@ -34,9 +34,9 @@ const ViewExcelData = () => {
         sem: semester || "-",
         marks: [
           {
-            theory: theory || "-", // Fallback to "-" if value is missing
-            practical: practical || "-",
-            internal: internal || "-",
+            theory: theory || "0", // Fallback to "-" if value is missing
+            practical: practical || "0",
+            internal: internal || "0",
           },
         ],
       };
@@ -52,7 +52,7 @@ const ViewExcelData = () => {
 
     try {
       const payload = formatDataForSubmission();
-
+      console.log("Payload : "+payload)
       // Log the payload to console before submitting
       console.log("Formatted Payload:", JSON.stringify(payload, null, 2));
 
@@ -138,7 +138,7 @@ const ViewExcelData = () => {
               <tr key={rowIndex} className="even:bg-gray-50">
                 {row.map((cell, cellIndex) => (
                   <td key={cellIndex} className="border border-gray-400 p-2 text-sm">
-                    {cell || "-"}
+                    {cell || "0"}
                   </td>
                 ))}
               </tr>

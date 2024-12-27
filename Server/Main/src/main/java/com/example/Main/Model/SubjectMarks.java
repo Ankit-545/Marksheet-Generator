@@ -18,7 +18,7 @@ public class SubjectMarks {
     @JsonBackReference
     private Subject subject;
     
-        private String credit ;
+    private String credit ;
         
     private String subjectCode ;
 
