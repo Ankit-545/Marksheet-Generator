@@ -36,40 +36,42 @@ function StudentProfile() {
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>
-              <th className="border p-3">Subject</th>
-              <th className="border p-3">Credit</th>
-              <th className="border p-3">Subject Code</th>
-              <th className="border p-3">Theory</th>
-              <th className="border p-3">Internal</th>
-              <th className="border p-3">Practical</th>
-              <th className="border p-3">Min Theory</th>
-              <th className="border p-3">Min Internal</th>
-              <th className="border p-3">Min Practical</th>
-              <th className="border p-3">Max Theory</th>
-              <th className="border p-3">Max Internal</th>
-              <th className="border p-3">Max Practical</th>
-              <th className="border p-3">Grade</th>
-              <th className="border p-3">Grade Point</th>
-              <th className="border p-3">CG</th>
+              <th className="border p-3" rowSpan="2">Subject Code</th>
+              <th className="border p-3" rowSpan="2">Subject Name</th>
+              <th className="border p-3" rowSpan="2">Applied in MM/YY</th>
+              <th className="border p-3" colSpan="3">Internal Examination</th>
+              <th className="border p-3" colSpan="3">Semester End Examination</th>
+              <th className="border p-3" rowSpan="2">Total Marks</th>
+              <th className="border p-3" rowSpan="2">Grade</th>
+              <th className="border p-3" rowSpan="2">Grade Point (G)</th>
+              <th className="border p-3" rowSpan="2">Total Credit (C)</th>
+              <th className="border p-3" rowSpan="2">CG = C*G</th>
+            </tr>
+            <tr>
+              <th className="border p-3">Max</th>
+              <th className="border p-3">Min</th>
+              <th className="border p-3">Obtained</th>
+              <th className="border p-3">Max</th>
+              <th className="border p-3">Min</th>
+              <th className="border p-3">Obtained</th>
             </tr>
           </thead>
           <tbody>
             {student.marks?.map((mark, index) => (
               <tr key={index}>
-                <td className="border p-3">{getValueOrZero(mark.subject)}</td>
-                <td className="border p-3">{getValueOrZero(mark.credit)}</td>
                 <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
-                <td className="border p-3">{getValueOrZero(mark.theory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.internal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.practical)}</td>
-                <td className="border p-3">{getValueOrZero(mark.min_theory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.min_practical)}</td>
-                <td className="border p-3">{getValueOrZero(mark.max_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.subject)}</td>
+                <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
                 <td className="border p-3">{getValueOrZero(mark.max_internal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.max_practical)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
+                <td className="border p-3">{getValueOrZero(mark.internal)}</td>
+                <td className="border p-3">{getValueOrZero(mark.max_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.total)}</td>
                 <td className="border p-3">{getValueOrZero(mark.grade)}</td>
                 <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
+                <td className="border p-3">{getValueOrZero(mark.credit)}</td>
                 <td className="border p-3">{getValueOrZero(mark.cg)}</td>
               </tr>
             ))}
