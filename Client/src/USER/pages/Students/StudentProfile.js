@@ -8,7 +8,7 @@ function StudentProfile() {
 
   if (!student) {
     return <p>No student data provided.</p>;
-  }
+  } 
 
   // Function to handle empty or undefined values and show '0'
   const getValueOrZero = (value) => {
@@ -16,23 +16,39 @@ function StudentProfile() {
   };
 
   return (
-    <div className="container mx-auto p-8 max-w-6xl">
+    <div className="container mx-auto p-5 max-w-6xl">
       <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Student Profile</h2>
 
-      {/* Student Info Section */}
-      <div className="bg-white p-6 shadow rounded mb-8">
-        <h3 className="text-2xl font-semibold mb-4">Student Info</h3>
-        <p><strong>Name:</strong> {getValueOrZero(student.name)}</p>
-        <p><strong>PRN Number:</strong> {getValueOrZero(student.pnr)}</p>
-        <p><strong>Seat No:</strong> {getValueOrZero(student.seatNo)}</p>
-        <p><strong>Course Name:</strong> {getValueOrZero(formData.courseName)}</p>
-        <p><strong>Semester:</strong> {getValueOrZero(formData.semester)}</p>
-        <p><strong>Academic Year:</strong> {getValueOrZero(formData.academicYear)}</p>
+      {/* Student Info Section in Table Format */}
+      <div className="bg-white p-2 shadow rounded mb-8" >
+        <h3 className="text-xl font-semibold mb-4">Student Info</h3>
+        <table className="min-w-full border-collapse border border-gray-300" >
+          <tbody>
+            <tr>
+              <td className="border p-2 font-semibold">Programme</td>
+              <td className="border p-2">B.Sc. (Information Technology)</td>
+              <td className="border p-2 font-semibold">Semester</td>
+              <td className="border p-2">{getValueOrZero(formData.semester)}</td>
+            </tr>
+            <tr>
+              <td className="border p-2 font-semibold">PRN</td>
+              <td className="border p-2">{getValueOrZero(student.pnr)}</td>
+              <td className="border p-2 font-semibold">Academic Year</td>
+              <td className="border p-2">{getValueOrZero(formData.academicYear)}</td>
+            </tr>
+            <tr>
+              <td className="border p-2 font-semibold">Examination Seat No.</td>
+              <td className="border p-2">{getValueOrZero(student.seatNo)}</td>
+              <td className="border p-2 font-semibold">Name of the Student</td>
+              <td className="border p-2">{getValueOrZero(student.name)}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {/* Marks Table */}
-      <div className="overflow-auto" style={{ maxHeight: '70vh', border: '1px solid #ddd', borderRadius: '8px' }}>
-        <h3 className="text-2xl font-semibold text-center mb-4">Marksheet</h3>
+      <div className="overflow-auto" style={{ maxHeight: '40vh', border: '1px solid #ddd', borderRadius: '8px' }}>
+       {/* <h3 className="text-xl font-semibold text-center mb-4">Marksheet</h3>*/}
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>

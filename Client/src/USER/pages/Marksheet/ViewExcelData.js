@@ -21,26 +21,26 @@ const ViewExcelData = () => {
     const data = excelData.slice(1);
 
     const formattedData = data
-    .filter(row => row.some(cell => cell !== null && cell !== "")) // Filter out empty rows
-    .map((row) => {
-      const [pnr, name, theory, practical, internal, seatNo] = row;
+      .filter(row => row.some(cell => cell !== null && cell !== "")) // Filter out empty rows
+      .map((row) => {
+        const [pnr, name, theory, practical, internal, seatNo] = row;
 
-      // Return the desired format
-      return {
-        pnr: pnr || "-", // Fallback to "-" if value is missing
-        seatNo: seatNo || "-",
-        name: name || "-",
-        academicYear: academicYear || "-",
-        sem: semester || "-",
-        marks: [
-          {
-            theory: theory || "0", // Fallback to "-" if value is missing
-            practical: practical || "0",
-            internal: internal || "0",
-          },
-        ],
-      };
-    });
+        // Return the desired format
+        return {
+          pnr: pnr || "-", // Fallback to "-" if value is missing
+          seatNo: seatNo || "-",
+          name: name || "-",
+          academicYear: academicYear || "-",
+          sem: semester || "-",
+          marks: [
+            {
+              theory: theory || "0", // Fallback to "-" if value is missing
+              practical: practical || "0",
+              internal: internal || "0",
+            },
+          ],
+        };
+      });
 
     return formattedData;
   };
@@ -83,7 +83,7 @@ const ViewExcelData = () => {
 
   if (!excelData) {
     return (
-      <div className="container mx-auto p-6 max-w-4xl">
+      <div className="container mx-auto p-6 max-w-5xl">
         <h2 className="text-3xl font-extrabold text-center text-red-600 mb-8">No Data Available</h2>
         <p className="text-center text-lg text-gray-600 mb-6">
           Please upload valid Excel data from the previous page.
@@ -98,53 +98,73 @@ const ViewExcelData = () => {
     );
   }
 
+  // Calculate the total number of students
+  const totalStudents = excelData ? excelData.length - 1 : 0; // Exclude header row
+
   return (
-    <div className="container mx-auto p-6 max-w-4xl h-screen overflow-y-auto">
+    <div className="container mx-auto p-6 max-w-5xl bg-gray-50">
       <h2 className="text-3xl font-extrabold text-center text-blue-600 mb-6">View Syllabus Data</h2>
 
-      {/* Metadata Section */}
-      <div className="mb-6 bg-white shadow p-6 rounded-lg text-lg leading-relaxed">
-        <p>
-          <strong>Course:</strong> {courseName}
-        </p>
-        <p>
-          <strong>Academic Year:</strong> {academicYear}
-        </p>
-        <p>
-          <strong>Semester:</strong> {semester}
-        </p>
-        <p>
-          <strong>Subject Code:</strong> {subjectCode ? subjectCode : "Subject not available"}
-        </p>
-      </div>
-
-      {/* Render Excel Data */}
-      <div className="relative bg-white shadow-lg rounded-lg p-4 mb-6 max-h-[400px] overflow-y-auto">
-        <table className="table-auto w-full border-collapse border border-gray-300 text-base">
-          <thead>
-            <tr className="bg-gray-200 sticky top-0">
-              {excelData[0].map((header, index) => (
-                <th
-                  key={index}
-                  className="border border-gray-400 p-2 text-left font-semibold text-sm"
-                >
-                  {header}
-                </th>
-              ))}
-            </tr>
-          </thead>
+      {/* Course Information Section (Table format) */}
+      <div className="mb-6 bg-white shadow-md rounded-lg p-6 text-lg leading-relaxed">
+        <h3 className="text-2xl font-semibold text-gray-800 mb-4">Course Information</h3>
+        <table className="min-w-full table-auto border-collapse">
           <tbody>
-            {excelData.slice(1).map((row, rowIndex) => (
-              <tr key={rowIndex} className="even:bg-gray-50">
-                {row.map((cell, cellIndex) => (
-                  <td key={cellIndex} className="border border-gray-400 p-2 text-sm">
-                    {cell || "0"}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            <tr>
+              <td className="border px-4 py-2 font-medium text-gray-600">Course Name</td>
+              <td className="border px-4 py-2">{courseName}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-medium text-gray-600">Academic Year</td>
+              <td className="border px-4 py-2">{academicYear}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-medium text-gray-600">Semester</td>
+              <td className="border px-4 py-2">{semester}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-medium text-gray-600">Subject Code</td>
+              <td className="border px-4 py-2">{subjectCode || "Subject not available"}</td>
+            </tr>
           </tbody>
         </table>
+      </div>
+
+      {/* Total Students Section */}
+      <div className="mb-6 bg-white shadow-md rounded-lg p-6 text-lg leading-relaxed">
+        <h3 className="text-2xl font-semibold text-gray-800 mb-4">Total Number of Students</h3>
+        <p className="text-lg font-medium text-gray-700">{totalStudents} students</p>
+      </div>
+
+      {/* Render Excel Data Section */}
+      <div className="relative bg-white shadow-lg rounded-lg p-4 mb-6">
+        <div className="overflow-x-auto">
+          <table className="min-w-full table-auto border-collapse border border-gray-300 text-base">
+            <thead>
+              <tr className="bg-gray-200 sticky top-0">
+                {excelData[0].map((header, index) => (
+                  <th
+                    key={index}
+                    className="border border-gray-400 p-3 text-left font-semibold text-sm"
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {excelData.slice(1).map((row, rowIndex) => (
+                <tr key={rowIndex} className="even:bg-gray-50">
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex} className="border border-gray-400 p-3 text-sm">
+                      {cell || "0"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Buttons Section */}
@@ -158,9 +178,7 @@ const ViewExcelData = () => {
         <button
           onClick={handleSubmit}
           disabled={loading}
-          className={`px-6 py-2 text-white rounded-md shadow ${
-            loading ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"
-          }`}
+          className={`px-6 py-2 text-white rounded-md shadow ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"}`}
         >
           {loading ? "Submitting..." : "Submit"}
         </button>

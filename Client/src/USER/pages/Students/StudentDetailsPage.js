@@ -72,15 +72,28 @@ function StudentDetailsPage() {
   }
 
   return (
-    <div className="container mx-auto p-8 max-w-6xl">
-      <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Student Details</h2>
+    <div className="container mx-auto p-6 max-w-6xl space-y-6">
+      <h2 className="text-3xl font-semibold text-center text-green-600">Student Details</h2>
 
-      {/* Display Course Information */}
-      <div className="bg-white p-6 shadow rounded mb-8">
+      {/* Course Information in Table Format */}
+      <div className="bg-white p-4 shadow rounded-md mb-6">
         <h3 className="text-xl font-semibold mb-4">Course Information</h3>
-        <p><strong>Course Name:</strong> {formData.courseName}</p>
-        <p><strong>Semester:</strong> {formData.semester}</p>
-        <p><strong>Academic Year:</strong> {formData.academicYear}</p>
+        <table className="min-w-full border-collapse border border-gray-300">
+          <thead className="bg-gray-100">
+            <tr>
+              <th className="border px-4 py-2">Course Name</th>
+              <th className="border px-4 py-2">Semester</th>
+              <th className="border px-4 py-2">Academic Year</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="border px-4 py-2">{formData.courseName}</td>
+              <td className="border px-4 py-2">{formData.semester}</td>
+              <td className="border px-4 py-2">{formData.academicYear}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {/* List of Students */}
@@ -109,25 +122,29 @@ function StudentDetailsPage() {
         </table>
       </div>
 
-      {/* Buttons */}
-      <div className="text-center mt-4">
-        {/* Back Button */}
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="py-1 px-5 text-white bg-gray-600 rounded-md hover:bg-gray-700 mr-4"
-        >
-          Back
-        </button>
+      {/* Total Students and Action Buttons at the Bottom */}
+      <div className="bg-white p-4 shadow rounded-md mt-6 flex justify-between items-center">
+        <div className="text-lg font-medium text-gray-700">
+          <strong>Total Students:</strong> {studentData.length}
+        </div>
 
-        {/* Delete All Students Button */}
-        <button
-          type="button"
-          onClick={handleDeleteAllStudents}
-          className="py-1 px-5 text-white bg-red-600 rounded-md hover:bg-red-700"
-        >
-          Delete All Students
-        </button>
+        <div className="space-x-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="py-1 px-4 text-white bg-gray-600 rounded-md hover:bg-gray-700"
+          >
+            Back
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteAllStudents}
+            className="py-1 px-4 text-white bg-red-600 rounded-md hover:bg-red-700"
+          >
+            Delete All Students
+          </button>
+        </div>
       </div>
     </div>
   );

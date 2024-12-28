@@ -20,6 +20,10 @@ import ViewExcelData from '../pages/Marksheet/ViewExcelData';
 import StudentProfile from '../pages/Students/StudentProfile';
 import AdminHome from '../../Admin/Component/AdminHome';
 import CreateUser from '../../Admin/Pages/User/createUser';
+import HomeItem from '../pages/Home/HomeItem';
+import UserProfileView from '../pages/Profile/UserProfileView';
+import UserProfileEdit from '../pages/Profile/UserProfileEdit';
+
 
 function Direction() {
   return (
@@ -40,6 +44,7 @@ function Direction() {
 
         {/* User Pages */}
         <Route path="/" element={<Home />}>
+        <Route index element={<HomeItem />} />
           <Route path="ShowSyllabusData" element={<ShowSyllabusData />} />
           <Route path="SyllabusDetailsPage" element={<SyllabusDetailsPage />} />
           <Route path="StudentProfile" element={<StudentProfile />} />
@@ -51,6 +56,8 @@ function Direction() {
           <Route path="syllabus-details" element={<SyllabusDetails />} />
           <Route path="ShowStudentData" element={<ShowStudentData />} />
           <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
+          <Route path='UserProfileView' element={<UserProfileView />} />
+          <Route path='UserProfileEdit' element={<UserProfileEdit />} />
         </Route>
 
         {/* Error Page */}

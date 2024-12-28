@@ -9,7 +9,6 @@ function SyllabusDetails() {
   const [serverResponse, setServerResponse] = useState(null);
   const [error, setError] = useState(null);
   const api = process.env.REACT_APP_API;
- 
 
   useEffect(() => {
     const createPayload = () => {
@@ -57,7 +56,6 @@ function SyllabusDetails() {
   const handleSubmit = async () => {
     try {
       console.log('Payload:', payload); // Log the payload with course info and Excel data
-    
 
       // Uncomment below to actually submit the data to your backend API
       const response = await axios.post(`${api}/${formData.courseName}/${formData.academicYear}/syllabus`, payload);
@@ -72,36 +70,65 @@ function SyllabusDetails() {
 
   return (
     <div className="container mx-auto p-4">
-      <h2 className="text-xl font-semibold mb-4 text-center">Syllabus Details</h2>
+      <h2 className="text-2xl font-semibold mb-6 text-center">Syllabus Details</h2>
 
-      {/* Course Information Display */}
-      <div className="mb-4">
-        <h3 className="text-lg font-semibold">Course Information:</h3>
-        <ul>
-          <li><strong>Course Name:</strong> {formData?.courseName || "Not Available"}</li>
-          <li><strong>Academic Year:</strong> {formData?.academicYear || "Not Available"}</li>
-          <li><strong>Semester:</strong> {formData?.semester || "Not Available"}</li>
-        </ul>
+      {/* Course Information Display in Table Format */}
+      <div className="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h3 className="text-xl font-semibold mb-4">Course Information</h3>
+        <table className="min-w-full table-auto border-collapse">
+          <tbody>
+            <tr>
+              <td className="border px-4 py-2 font-semibold">Course Name:</td>
+              <td className="border px-4 py-2">{formData?.courseName || "Not Available"}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-semibold">Academic Year:</td>
+              <td className="border px-4 py-2">{formData?.academicYear || "Not Available"}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-semibold">Semester:</td>
+              <td className="border px-4 py-2">{formData?.semester || "Not Available"}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      {/* Excel Data Display */}
-      <div className="mb-4">
-        <h3 className="text-lg font-semibold">Excel Data:</h3>
+      {/* Excel Data Display in Table Format */}
+      <div className="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h3 className="text-xl font-semibold mb-4">Excel Data</h3>
         {excelData ? (
           <table className="min-w-full table-auto border-collapse">
-            <thead>
+            <thead className="bg-gray-100">
               <tr>
-                {Object.keys(excelData[0]).map((key) => (
-                  <th key={key} className="border px-4 py-2 text-left">{key}</th>
-                ))}
+                <th className="border px-4 py-2 text-left">Subject Code</th>
+                <th className="border px-4 py-2 text-left">Name</th>
+                <th className="border px-4 py-2 text-left">Internal Marks</th>
+                <th className="border px-4 py-2 text-left">Min Internal</th>
+                <th className="border px-4 py-2 text-left">Max Internal</th>
+                <th className="border px-4 py-2 text-left">Practical Marks</th>
+                <th className="border px-4 py-2 text-left">Min Practical</th>
+                <th className="border px-4 py-2 text-left">Max Practical</th>
+                <th className="border px-4 py-2 text-left">Theory Marks</th>
+                <th className="border px-4 py-2 text-left">Min Theory</th>
+                <th className="border px-4 py-2 text-left">Max Theory</th>
+                <th className="border px-4 py-2 text-left">Credit</th>
               </tr>
             </thead>
             <tbody>
-              {excelData.map((row, index) => (
-                <tr key={index}>
-                  {Object.values(row).map((value, idx) => (
-                    <td key={idx} className="border px-4 py-2">{value}</td>
-                  ))}
+              {excelData.map((subject, index) => (
+                <tr key={index} className="even:bg-gray-50">
+                  <td className="border px-4 py-2">{subject.SubjectCode || 'N/A'}</td>
+                  <td className="border px-4 py-2">{subject.name || 'N/A'}</td>
+                  <td className="border px-4 py-2">{subject.InternalMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.MinInternalMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.MaxInternalMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.PracticalMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.MinPracticalMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.MaxPracticalMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.TheoryMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.MinTheoryMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.MaxTheoryMarks || '0'}</td>
+                  <td className="border px-4 py-2">{subject.credit || '0'}</td>
                 </tr>
               ))}
             </tbody>

@@ -5,7 +5,7 @@ import axios from 'axios';
 function StudentDetail() {
   const location = useLocation();
   const { formData, excelData } = location.state || {};
-  const [payload, setPayload] = useState({});
+  const [payload, setPayload] = useState([]);
   const [serverResponse, setServerResponse] = useState(null);
   const [error, setError] = useState(null);
   const api = process.env.REACT_APP_API;
@@ -17,19 +17,13 @@ function StudentDetail() {
       console.log('Form Data:', formData); // Log formData
       console.log('Excel Data:', excelData); // Log excelData
 
-
-      const newPayload = 
-        excelData.map((student) => ({ 
-            pnr : student.PNR,
-            seatNo : student.SeatNo,
-            name : student.Name,
-            academicYear : formData.academicYear,
-            sem : formData.semester,
-          }));
-
-    
-
-    //   console.log('Generated Payload:', newPayload); // Log generated payload
+      const newPayload = excelData.map((student) => ({
+        pnr: student.PNR,
+        seatNo: student.SeatNo,
+        name: student.Name,
+        academicYear: formData.academicYear,
+        sem: formData.semester,
+      }));
 
       setPayload(newPayload);
     };
@@ -39,7 +33,7 @@ function StudentDetail() {
 
   const handleSubmit = async () => {
     try {
-     console.log('Submitting Payload:', payload); // Log payload before submission
+      console.log('Submitting Payload:', payload); // Log payload before submission
 
       const response = await axios.post(
         `${api}/api/student/save/${formData.courseName}/${formData.academicYear}`,
@@ -60,17 +54,43 @@ function StudentDetail() {
     <div className="container mx-auto p-4">
       <h2 className="text-xl font-semibold mb-4 text-center">Student Details</h2>
 
-      <div className="mb-4">
-        <h3 className="text-lg font-semibold">Course Information:</h3>
-        <ul>
-          <li><strong>Course Name:</strong> {formData?.courseName || 'Not Available'}</li>
-          <li><strong>Academic Year:</strong> {formData?.academicYear || 'Not Available'}</li>
-          <li><strong>Semester:</strong> {formData?.semester || 'Not Available'}</li>
-        </ul>
+      {/* Course Information Display in Table Format */}
+      <div className="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h3 className="text-xl font-semibold mb-4">Course Information</h3>
+        <table className="min-w-full table-auto border-collapse">
+          <thead>
+            <tr>
+              <th className="border px-4 py-2 text-left">Field</th>
+              <th className="border px-4 py-2 text-left">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="border px-4 py-2 font-semibold">Course Name:</td>
+              <td className="border px-4 py-2">{formData?.courseName || 'Not Available'}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-semibold">Academic Year:</td>
+              <td className="border px-4 py-2">{formData?.academicYear || 'Not Available'}</td>
+            </tr>
+            <tr>
+              <td className="border px-4 py-2 font-semibold">Semester:</td>
+              <td className="border px-4 py-2">{formData?.semester || 'Not Available'}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div className="mb-4">
-        <h3 className="text-lg font-semibold">Excel Data:</h3>
+      {/* Number of Students Section */}
+      <div className="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h3 className="text-xl font-semibold mb-4">
+          Number of Students: {excelData?.length || 0}
+        </h3>
+      </div>
+
+      {/* Excel Data Display in Table Format */}
+      <div className="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h3 className="text-xl font-semibold mb-4">Excel Data</h3>
         {excelData ? (
           <div className="overflow-x-auto overflow-y-auto h-[400px] border rounded-lg">
             <table className="min-w-full table-auto border-collapse">
@@ -88,7 +108,7 @@ function StudentDetail() {
                       <td key={idx} className="border px-4 py-2">{value}</td>
                     ))}
                   </tr>
-                ))} 
+                ))}
               </tbody>
             </table>
           </div>
@@ -97,6 +117,7 @@ function StudentDetail() {
         )}
       </div>
 
+      {/* Submit Button */}
       <div className="mt-4">
         <button
           onClick={handleSubmit}
@@ -109,6 +130,7 @@ function StudentDetail() {
         </button>
       </div>
 
+      {/* Error Display */}
       {error && (
         <div className="mt-4">
           <h3 className="text-red-600">Error: {error.message}</h3>
