@@ -14,6 +14,8 @@ public interface CourseService {
     
 
     public Course getCourseByNameAndAcademicYear(String name, String academicYear);
+    
+    public Course getCourseByName(String name);
 
     
     

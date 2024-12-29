@@ -70,12 +70,12 @@ public class StudentController {
         // break;
         // }
 
-        Student ssss;
+        Student existingStudent;
         for (Student student : students) {
-            ssss = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
-            if (ssss != null) {
+            existingStudent = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
+            if (existingStudent != null) {
                 return ResponseEntity.badRequest()
-                        .body("Sem already have student");
+                        .body("Student with PNR " + student.getPnr() + " already exists for semester " + student.getSem());
             }
             student.setCourse(existingCourse);
         }
@@ -129,13 +129,13 @@ public class StudentController {
                 if (sm.getSubjectCode().equals(subjectCode)) {
                     return ResponseEntity.badRequest().body("Subject Marks Already exists.");
                 }
-
+                
             }
             break;
         }
-
+                            
         Student st;
-
+                                    
         List<Student> lsm = new ArrayList<>();
         for (Student s : students) {
             for (Student ss : studentmarks) {
@@ -144,7 +144,7 @@ public class StudentController {
 
                     // Update marks for the student
                     for (StudentMarks sm : ss.getMarks()) {
-
+                                        
                         StudentMarks newMarks = new StudentMarks();
                         newMarks.setSubject(subjectService.getNameBySubjectCode(subjectCode));
                         System.out.println("Subject Name with " + subjectCode + " : "

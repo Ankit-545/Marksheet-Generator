@@ -11,6 +11,8 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     public Course findByNameAndAcademicYear(String name, String academicYear);
     // You can define custom query methods here if needed
+
+    public Course findByName(String name);
     
   
 }

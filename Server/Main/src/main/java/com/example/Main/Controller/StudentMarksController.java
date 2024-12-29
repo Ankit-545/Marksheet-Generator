@@ -109,6 +109,9 @@ public class StudentMarksController {
                       sm.setGrade(grade);
                       String gp = calculate.assignGradePoint(grade);
                       sm.setGradePoints(gp);
+                      String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(sm.getCredit()));
+                      sm.setCg(cg);
+                      
                       }
                       System.out.println(sm.getSubject()+" : "+sm.getStudent());
                       System.out.println("SM : "+ sm);

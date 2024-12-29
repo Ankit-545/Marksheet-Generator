@@ -50,5 +50,7 @@ public class Student {
     @JsonManagedReference
     @ToString.Exclude // Prevents circular reference in toString
     private List<StudentMarks> marks = new ArrayList<>();
+    
+    private String profile ;
 
 }

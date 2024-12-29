@@ -34,5 +34,10 @@ public class CourseServiceImpl implements CourseService {
     public Course getCourseByNameAndAcademicYear(String name, String academicYear) {
        return courseRepository.findByNameAndAcademicYear(name , academicYear);
     }
+
+    @Override
+    public Course getCourseByName(String name) {
+     return courseRepository.findByName(name);
+    }
     
 }
