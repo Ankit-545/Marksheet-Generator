@@ -67,7 +67,7 @@ function Nav() {
       return Object.keys(newState).reduce((acc, key) => {
         acc[key] = key === dropdown ? newState[key] : false;
         return acc;
-      }, {});
+      }, {}); // Close all dropdowns except the one that was clicked
     });
   };
 
