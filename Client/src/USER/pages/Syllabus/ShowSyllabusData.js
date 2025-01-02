@@ -43,7 +43,7 @@ function ShowSyllabusData() {
       console.log('API Response:', response.data);
 
       // Pass data to SyllabusDetailsPage
-      navigate('/SyllabusDetailsPage', {
+      navigate('/home/SyllabusDetailsPage', {
         state: {
           syllabusData: response.data,
           courseName,

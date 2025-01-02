@@ -1,18 +1,56 @@
+// src/components/Login.js
+
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useUser } from "../../Context/UserContext";  // Access the login function from context
+import { Navigate } from "react-router-dom";  // To handle redirection
+import axios from "axios";
 
 function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { login } = useUser();  // Access login function from context
+  const [email, setEmail] = useState('');  // User's email
+  const [password, setPassword] = useState('');  // User's password
+  const [loading, setLoading] = useState(false);  // Loading state during API call
+  const [error, setError] = useState(null);  // Error message if any
+  const [redirectToHome, setRedirectToHome] = useState(false);  // To trigger redirection
 
-  const handleSubmit = (event) => {
-    event.preventDefault(); // Prevent the default form submission
-    const credentials = {
-      email,
-      password,
-    };
-    console.log(JSON.stringify(credentials)); // Print the credentials in JSON format
+  // Handle form submission
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    // Prepare credentials to send to API
+    const credentials = { email, password };
+
+    try {
+      setLoading(true);  // Set loading to true when making request
+      setError(null);  // Reset error if any
+
+      // API request to validate credentials
+      const response = await axios.get(
+        `${process.env.REACT_APP_API}/api/user/Valid/${email}/${password}`,  // Your API URL
+        { params: credentials }  // Send credentials as query params (can be changed to body if needed)
+      );
+
+      if (response.status === 200) {
+        console.log("Login successful:", response.data);
+
+        // On success, login the user by setting their data in context
+        login(response.data.email, response.data.name);
+
+        // Trigger redirection to profile page
+        setRedirectToHome(true);
+      }
+    } catch (err) {
+      console.error("Error logging in:", err);
+      setError("Invalid email or password.");
+    } finally {
+      setLoading(false);  // Reset loading state
+    }
   };
+
+  // If login successful, redirect to profile page
+  if (redirectToHome) {
+    return <Navigate to="/UserProfileView" />;
+  }
 
   return (
     <div className="bg-pink-100 flex items-center justify-center min-h-screen">
@@ -43,7 +81,7 @@ function Login() {
                     autoComplete="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => setEmail(e.target.value)}  // Update email state
                     className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                   />
                 </div>
@@ -68,27 +106,33 @@ function Login() {
                     autoComplete="current-password"
                     required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => setPassword(e.target.value)}  // Update password state
                     className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                   />
                 </div>
               </div>
 
+              {/* Display error if any */}
+              {error && (
+                <div className="text-red-500 text-sm text-center mt-2">{error}</div>
+              )}
+
               <div>
                 <button
                   type="submit"
                   className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  disabled={loading}  // Disable button while loading
                 >
-                  Sign in
+                  {loading ? "Signing in..." : "Sign in"}
                 </button>
               </div>
             </form>
 
             <p className="mt-10 text-center text-sm text-gray-500">
               Don't have an account?{' '}
-              <Link to="/signup" className="font-semibold text-indigo-600 hover:text-indigo-500">
+              <a href="/signup" className="font-semibold text-indigo-600 hover:text-indigo-500">
                 Sign up
-              </Link>
+              </a>
             </p>
           </div>
         </div>

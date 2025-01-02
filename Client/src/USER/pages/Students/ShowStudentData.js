@@ -51,7 +51,7 @@ function ShowStudentData() {
 
 
       }));
-      navigate('/StudentDetailsPage', { state: { studentData: filteredData  , formData : formData} });
+      navigate('/home/StudentDetailsPage', { state: { studentData: filteredData  , formData : formData} });
       
     } catch (err) {
       console.error('Error fetching student data:', err);

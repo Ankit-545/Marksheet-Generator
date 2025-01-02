@@ -89,7 +89,7 @@ const ShowSyllabusData = () => {
       ...formData,
     });
 
-    navigate("/ViewExcelData", {
+    navigate("/home/ViewExcelData", {
       state: {
         subjectCode: selectedSubjectName,
         excelData: excelData[selectedSubjectName],

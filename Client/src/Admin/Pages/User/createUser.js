@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import emailjs from 'emailjs-com';
 import { useFilterContext } from '../../../USER/component/FilterContext';  // Correct the import path based on your setup
-
+import axios from 'axios';
 function CreateUser() {
   const { selectedFilters } = useFilterContext();  // Access selected filters from context
   
@@ -12,7 +12,11 @@ function CreateUser() {
     password: '',  // Only one password field
     courseName: '',  // Initially empty, will be set from selectedFilters
   });
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
 
+  const api = process.env.REACT_APP_API ;
   // Whenever selectedFilters changes, update the formData state
   useEffect(() => {
     // Automatically fill the courseName field with the selected course from the context
@@ -62,7 +66,7 @@ function CreateUser() {
   };
 
   // Send email using EmailJS
-  const sendEmail = () => {
+  const sendEmail = async() => {
     const { firstName, lastName, email, courseName, password } = formData;
     const templateParams = {
       first_name: firstName,
@@ -72,7 +76,35 @@ function CreateUser() {
       password: password,  // Send generated password
       to_email: email,
     };
-
+const payload ={
+  firstName : firstName,
+  lastName :lastName ,
+  email :email ,
+   dept :courseName ,
+   role :"USER",
+   password :password 
+}
+     try {
+          const response = await axios.post(`${api}/api/user/create/${courseName  }`, payload, {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          });
+          
+    
+          setSuccess('Course created successfully!');
+          console.log('Form submitted successfully:', response.data);
+    
+          // Reset form
+          
+        } catch (err) {
+          console.error('Error submitting form:', err);
+          setError(err.response?.data || 'There was an issue with the request. Please try again.');
+        } finally {
+          setLoading(false);
+        }
+      
+    
     emailjs
       .send(
         'service_l4bb5o9',  // Your EmailJS Service ID

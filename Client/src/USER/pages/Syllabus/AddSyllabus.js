@@ -97,7 +97,7 @@ function AddSyllabus() {
     // Proceed with form submission if validation passes
     if (validateForm()) {
       // If validation is successful, navigate to the syllabus details page
-      navigate('/syllabus-details', {
+      navigate('/home/syllabus-details', {
         state: {
           formData, // Pass form data
           excelData, // Pass parsed excel data

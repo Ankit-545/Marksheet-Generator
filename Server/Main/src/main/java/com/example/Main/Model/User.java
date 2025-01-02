@@ -40,4 +40,7 @@ public class User {
     @JsonBackReference
     private Course course;
 
+    private String dept ;
+
+    private String role ;
 }

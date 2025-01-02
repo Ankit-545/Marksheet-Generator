@@ -19,7 +19,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">👨‍🎓</div>
             <h3 className="text-xl font-semibold mb-3">Add Student</h3>
             <NavLink
-              to="/StudentData"
+              to="/home/StudentData"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -31,7 +31,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">📋</div>
             <h3 className="text-xl font-semibold mb-3">See Student</h3>
             <NavLink
-              to="/ShowStudentData"
+              to="/home/ShowStudentData"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -43,7 +43,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">📖</div>
             <h3 className="text-xl font-semibold mb-3">Add Syllabus</h3>
             <NavLink
-              to="/AddSyllabus"
+              to="/home/AddSyllabus"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -55,7 +55,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">📝</div>
             <h3 className="text-xl font-semibold mb-3">See Syllabus</h3>
             <NavLink
-              to="/ShowSyllabusData"
+              to="/home/ShowSyllabusData"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -67,7 +67,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">💯</div>
             <h3 className="text-xl font-semibold mb-3">Add Marks</h3>
             <NavLink
-              to="/SubjectMarksForm"
+              to="/home/SubjectMarksForm"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -79,7 +79,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">📊</div>
             <h3 className="text-xl font-semibold mb-3">Compute Marks</h3>
             <NavLink
-              to="/compute-marks"
+              to="/home/compute-marks"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -91,7 +91,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">⚖️</div>
             <h3 className="text-xl font-semibold mb-3">ATKT / Revaluation</h3>
             <NavLink
-              to="/atkt-revaluation"
+              to="/home/atkt-revaluation"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -103,7 +103,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">👤</div>
             <h3 className="text-xl font-semibold mb-3">User Profile</h3>
             <NavLink
-              to="/user-profile"
+              to="/home/user-profile"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go

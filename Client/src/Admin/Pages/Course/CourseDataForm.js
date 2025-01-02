@@ -9,7 +9,7 @@ const CourseDataForm = () => {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const api = process.env.REACT_APP_API || 'http://localhost:8090';
+  const api = process.env.REACT_APP_API ;
 
   // Set default year on component load
   useEffect(() => {

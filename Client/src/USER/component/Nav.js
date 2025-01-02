@@ -95,27 +95,27 @@ function Nav() {
   const updateDropdownFromRoute = () => {
     const path = location.pathname;
 
-    if (path.includes('/StudentData')) {
+    if (path.includes('/home/StudentData')) {
       updateSelectedFilters('student', 'Add Student');
       updateSelectedFilters('syllabus', 'Syllabus');
       updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/ShowStudentData')) {
+    } else if (path.includes('/home/ShowStudentData')) {
       updateSelectedFilters('student', 'See Student');
       updateSelectedFilters('syllabus', 'Syllabus');
       updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/AddSyllabus')) {
+    } else if (path.includes('/home/AddSyllabus')) {
       updateSelectedFilters('syllabus', 'Add Syllabus');
       updateSelectedFilters('student', 'Student');
       updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/ShowSyllabusData')) {
+    } else if (path.includes('/home/ShowSyllabusData')) {
       updateSelectedFilters('syllabus', 'See Syllabus');
       updateSelectedFilters('student', 'Student');
       updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/SubjectMarksForm')) {
+    } else if (path.includes('/home/SubjectMarksForm')) {
       updateSelectedFilters('marksheet', 'Add Marks');
       updateSelectedFilters('student', 'Student');
       updateSelectedFilters('syllabus', 'Syllabus');
-    } else if (path.includes('/GenerateMarksheet')) {
+    } else if (path.includes('/home/GenerateMarksheet')) {
       updateSelectedFilters('marksheet', 'Generate Marksheet');
       updateSelectedFilters('student', 'Student');
       updateSelectedFilters('syllabus', 'Syllabus');
@@ -143,7 +143,7 @@ function Nav() {
           <div className="flex space-x-6">
             {/* Home Button */}
             <NavLink
-              to="/"
+              to="/home"
               className="text-black text-sm font-medium hover:bg-gray-700 px-4 py-2 rounded-md"
             >
               Home
@@ -173,7 +173,7 @@ function Nav() {
                     {['Student', 'Add Student', 'See Student'].map((option, index) => (
                       <NavLink
                         key={index}
-                        to={option === 'Add Student' ? '/StudentData' : option === 'See Student' ? '/ShowStudentData' : '#'}
+                        to={option === 'Add Student' ? '/home/StudentData' : option === 'See Student' ? '/home/ShowStudentData' : '#'}
                         onClick={() => selectOption('student', option)}
                         className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
                         role="menuitem"
@@ -210,7 +210,7 @@ function Nav() {
                     {['Syllabus', 'Add Syllabus', 'See Syllabus'].map((option, index) => (
                       <NavLink
                         key={index}
-                        to={option === 'Add Syllabus' ? '/AddSyllabus' : option === 'See Syllabus' ? '/ShowSyllabusData' : '#'}
+                        to={option === 'Add Syllabus' ? '/home/AddSyllabus' : option === 'See Syllabus' ? '/home/ShowSyllabusData' : '#'}
                         onClick={() => selectOption('syllabus', option)}
                         className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
                         role="menuitem"
@@ -247,7 +247,7 @@ function Nav() {
                     {['Marksheet', 'Add Marks', 'Generate Marksheet'].map((option, index) => (
                       <NavLink
                         key={index}
-                        to={option === 'Add Marks' ? '/SubjectMarksForm' : option === 'Generate Marksheet' ? '/GenerateMarksheet' : '#'}
+                        to={option === 'Add Marks' ? '/home/SubjectMarksForm' : option === 'Generate Marksheet' ? '/home/GenerateMarksheet' : '#'}
                         onClick={() => selectOption('marksheet', option)}
                         className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
                         role="menuitem"
@@ -314,7 +314,7 @@ function Nav() {
           {/* Profile Icon */}
           <div className="ml-4">
             <NavLink
-              to="/UserProfileView"
+              to="/home/UserProfileView"
               className="flex items-center justify-center w-8 h-8 bg-gray-300 rounded-full text-black"
             >
               <svg

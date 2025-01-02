@@ -57,7 +57,7 @@ function StudentData() {
     console.log('Form Data:', formData);
 
     // Navigate to the SyllabusDetails page and pass the data
-    navigate('/SyllabusDetails', {
+    navigate('/home/SyllabusDetails', {
       state: { formData, excelData }
     });
   };

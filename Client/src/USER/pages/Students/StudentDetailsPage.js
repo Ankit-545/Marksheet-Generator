@@ -37,7 +37,7 @@ function StudentDetailsPage() {
 
   // Handle student click
   const handleStudentClick = (student) => {
-    navigate('/StudentProfile', {
+    navigate('/home/StudentProfile', {
       state: {
         student, // Passing the selected student data
         formData, // Passing formData (courseName, semester, academicYear)
