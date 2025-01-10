@@ -20,9 +20,6 @@ function Nav() {
     semester: false,
   });
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isMobile, setIsMobile] = useState(false);
-
   const location = useLocation(); // Get the current location from the router
 
   // Fetch the filter data
@@ -46,19 +43,7 @@ function Nav() {
     };
 
     fetchFilters();
-
-    // Check for mobile screen size
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768); // 768px breakpoint for mobile
-    };
-
-    handleResize(); // Check initially
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [filters.semesters]); // Empty dependency array means this runs once after initial mount
+  }, [filters.semesters]);
 
   // Function to toggle dropdown visibility
   const toggleDropdown = (dropdown) => {
@@ -89,51 +74,6 @@ function Nav() {
       default:
         return [];
     }
-  };
-
-  // Function to update dropdown based on current location
-  const updateDropdownFromRoute = () => {
-    const path = location.pathname;
-
-    if (path.includes('/home/StudentData')) {
-      updateSelectedFilters('student', 'Add Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/ShowStudentData')) {
-      updateSelectedFilters('student', 'See Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/AddSyllabus')) {
-      updateSelectedFilters('syllabus', 'Add Syllabus');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/ShowSyllabusData')) {
-      updateSelectedFilters('syllabus', 'See Syllabus');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/SubjectMarksForm')) {
-      updateSelectedFilters('marksheet', 'Add Marks');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-    } else if (path.includes('/home/GenerateMarksheet')) {
-      updateSelectedFilters('marksheet', 'Generate Marksheet');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-    } else {
-      // Reset dropdowns to default when not on these pages
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    }
-  };
-
-  useEffect(() => {
-    updateDropdownFromRoute(); // Update dropdown when route changes
-  }, [location]); // Re-run on location change
-
-  // Handle Search Input
-  const handleSearchInputChange = (e) => {
-    setSearchTerm(e.target.value); // Update search term as user types
   };
 
   return (
@@ -298,17 +238,6 @@ function Nav() {
                 )}
               </div>
             ))}
-          </div>
-
-          {/* Visible Search Input */}
-          <div className="relative ml-4">
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={handleSearchInputChange}
-              placeholder="Search students..."
-              className="px-4 py-2 rounded-md border border-gray-300"
-            />
           </div>
 
           {/* Profile Icon */}

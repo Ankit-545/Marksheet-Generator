@@ -23,13 +23,13 @@ function SyllabusDetailsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-6xl space-y-6">
+    <div className="container mx-auto p-6 max-w-7xl space-y-6">
       <h2 className="text-3xl font-semibold text-center text-blue-600">Syllabus Details</h2>
 
       {/* Course Information as a Table with 2 Rows */}
       <div className="bg-gray-100 p-4 rounded-lg mb-6">
         <h3 className="text-xl font-semibold text-gray-700 mb-4">Course Information</h3>
-        <table className="min-w-full table-auto border-collapse">
+        <table className="table-auto border-collapse w-full">
           <tbody>
             <tr>
               <td className="border px-4 py-2 font-medium text-gray-600">Course Name</td>
@@ -47,34 +47,39 @@ function SyllabusDetailsPage() {
         </table>
       </div>
 
+      {/* Display Total Number of Subjects */}
+      <div className="text-center text-xl font-semibold text-gray-700 mb-4">
+        <p>Total Number of Subjects: {syllabusData.length}</p>
+      </div>
+
       {/* Syllabus Table */}
-      <div className="overflow-auto mb-6">
-        <table className="min-w-full border-collapse border border-gray-300">
+      <div className="overflow-x-auto mb-6">
+        <table className="table-auto border-collapse w-full">
           <thead className="bg-gray-100">
             <tr>
-              <th className="border border-gray-300 px-4 py-2">Name</th>
-              <th className="border border-gray-300 px-4 py-2">Subject Code</th>
-              <th className="border border-gray-300 px-4 py-2">Internal Marks</th>
-              <th className="border border-gray-300 px-4 py-2">Theory Marks</th>
-              <th className="border border-gray-300 px-4 py-2">Practical Marks</th>
-              <th className="border border-gray-300 px-4 py-2">Minimum Internal</th>
-              <th className="border border-gray-300 px-4 py-2">Minimum Theory</th>
-              <th className="border border-gray-300 px-4 py-2">Minimum Practical</th>
-              <th className="border border-gray-300 px-4 py-2">Credit</th>
+              <th className="border px-4 py-2">Name</th>
+              <th className="border px-4 py-2">Subject Code</th>
+              <th className="border px-4 py-2">Internal Marks</th>
+              <th className="border px-4 py-2">Theory Marks</th>
+              <th className="border px-4 py-2">Practical Marks</th>
+              <th className="border px-4 py-2">Minimum Internal</th>
+              <th className="border px-4 py-2">Minimum Theory</th>
+              <th className="border px-4 py-2">Minimum Practical</th>
+              <th className="border px-4 py-2">Credit</th>
             </tr>
           </thead>
           <tbody>
             {syllabusData.map((subject) => (
               <tr key={subject.id}>
-                <td className="border border-gray-300 px-4 py-2">{subject.name}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.subjectCode}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.internal || 'N/A'}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.theory || 'N/A'}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.practical || 'N/A'}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_internal || 'N/A'}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_theory || 'N/A'}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.min_practical || 'N/A'}</td>
-                <td className="border border-gray-300 px-4 py-2">{subject.subjectMarks[0]?.credit || 'N/A'}</td>
+                <td className="border px-4 py-2 whitespace-nowrap">{subject.name}</td>
+                <td className="border px-4 py-2 whitespace-nowrap">{subject.subjectMarks[0]?.subjectCode}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.internal || 'N/A'}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.theory || 'N/A'}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.practical || 'N/A'}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.min_internal || 'N/A'}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.min_theory || 'N/A'}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.min_practical || 'N/A'}</td>
+                <td className="border px-4 py-2">{subject.subjectMarks[0]?.credit || 'N/A'}</td>
               </tr>
             ))}
           </tbody>

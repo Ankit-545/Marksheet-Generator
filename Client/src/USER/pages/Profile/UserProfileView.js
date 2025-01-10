@@ -11,7 +11,7 @@ function UserProfileView() {
   const [error, setError] = useState(null);        // Error state
 
   // Get email from the context (if user is logged in)
-  const email = user ? user.email : null;
+  const email = user ? user.email : sessionStorage.getItem('user') ? JSON.parse(sessionStorage.getItem('user')).email : null;
 
   useEffect(() => {
     if (!email) {

@@ -8,7 +8,7 @@ function Home() {
       <div className="flex flex-col h-screen">
         {/* Sticky Nav */}
         <div className="sticky top-0 z-20 bg-white shadow-md">
-          <Nav />
+        <Nav showAddStudent={true} showAddSyllabus={true} showAddMarksheet={true} />
         </div>
 
         <main className="flex-1 p-4 overflow-auto">

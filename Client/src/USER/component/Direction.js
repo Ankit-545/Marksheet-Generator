@@ -23,6 +23,7 @@ import CreateUser from '../../Admin/Pages/User/createUser';
 import HomeItem from '../pages/Home/HomeItem';
 import UserProfileView from '../pages/Profile/UserProfileView';
 import { UserProvider } from '../../Context/UserContext';
+import UserAcess from '../../Admin/Pages/Course/User Acess/UserAcess';
 
 
 function Direction() {
@@ -38,6 +39,7 @@ function Direction() {
           <Route path="CourseDataForm" element={<CourseDataForm />} />
           <Route path="ShowCourse" element={<ShowCourse />} />
           <Route path="CreateUser" element={<CreateUser/>}/>
+          <Route path='UserAcess' element={<UserAcess/>}/>
         </Route>
 
 

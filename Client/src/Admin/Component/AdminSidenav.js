@@ -57,7 +57,7 @@ function AdminSidenav({ onSelect }) {
             </NavLink>
 
             <NavLink
-              to="/admin/UserData"
+              to="/admin/UserAcess"
               className="block px-4 py-2 text-black text-center rounded-lg border-2 border-gray-400 hover:bg-gray-200 hover:border-gray-600 transition-colors"
             >
               User Data

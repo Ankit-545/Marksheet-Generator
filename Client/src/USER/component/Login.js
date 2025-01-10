@@ -36,6 +36,9 @@ function Login() {
         // On success, login the user by setting their data in context
         login(response.data.email, response.data.name);
 
+        // Save the user data in sessionStorage
+        sessionStorage.setItem('user', JSON.stringify(response.data));
+
         // Trigger redirection to profile page
         setRedirectToHome(true);
       }
@@ -49,7 +52,7 @@ function Login() {
 
   // If login successful, redirect to profile page
   if (redirectToHome) {
-    return <Navigate to="/UserProfileView" />;
+    return <Navigate to="/home/UserProfileView" />;
   }
 
   return (
@@ -80,8 +83,8 @@ function Login() {
                     type="email"
                     autoComplete="email"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}  // Update email state
+                    value={email}  // The value of the email input field is controlled by the email state
+                    onChange={(e) => setEmail(e.target.value)}  // Update the email state when the user types
                     className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                   />
                 </div>
@@ -105,8 +108,8 @@ function Login() {
                     type="password"
                     autoComplete="current-password"
                     required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}  // Update password state
+                    value={password}  // The value of the password input field is controlled by the password state
+                    onChange={(e) => setPassword(e.target.value)}  // Update the password state when the user types
                     className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                   />
                 </div>

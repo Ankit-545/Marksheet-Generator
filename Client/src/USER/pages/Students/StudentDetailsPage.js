@@ -8,6 +8,8 @@ function StudentDetailsPage() {
   const { formData } = location.state || {}; // Get formData (courseName, semester, academicYear)
 
   const [studentData, setStudentData] = useState([]);
+  const [filteredStudents, setFilteredStudents] = useState([]); // State for filtered students
+  const [searchQuery, setSearchQuery] = useState(''); // Search query state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -24,6 +26,7 @@ function StudentDetailsPage() {
           `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}`
         );
         setStudentData(response.data); // Set student data from API
+        setFilteredStudents(response.data); // Initialize filteredStudents with all data
       } catch (err) {
         setError('Failed to fetch student data');
         console.error(err);
@@ -51,11 +54,26 @@ function StudentDetailsPage() {
       await axios.delete(`${process.env.REACT_APP_API}/api/student/delete/all/${formData.courseName}/${formData.academicYear}/${formData.semester}`);
       // After successful deletion, clear the student data from state
       setStudentData([]);
+      setFilteredStudents([]);
       alert('All students deleted successfully');
     } catch (err) {
       console.error('Error deleting all students:', err);
       alert('Failed to delete all students');
     }
+  };
+
+  // Handle search query change (searching across all fields)
+  const handleSearchChange = (event) => {
+    const query = event.target.value;
+    setSearchQuery(query);
+
+    // Filter students by name, pnr, or seatNo based on search query
+    const filtered = studentData.filter(student => 
+      student.name.toLowerCase().includes(query.toLowerCase()) ||
+      student.pnr.toLowerCase().includes(query.toLowerCase()) ||
+      student.seatNo.toLowerCase().includes(query.toLowerCase())
+    );
+    setFilteredStudents(filtered);
   };
 
   // Display loading or error states
@@ -96,6 +114,23 @@ function StudentDetailsPage() {
         </table>
       </div>
 
+      {/* Search Bar and Number of Students at the Top */}
+      <div className="mb-6 flex justify-between items-center">
+        {/* Search Input */}
+        <input
+          type="text"
+          placeholder="Search by name, PRN, or Seat No"
+          value={searchQuery}
+          onChange={handleSearchChange}
+          className="w-2/3 p-2 border border-gray-300 rounded-md"
+        />
+
+        {/* Total Students */}
+        <div className="text-lg font-medium text-gray-700">
+          <strong>Total Students:</strong> {filteredStudents.length}
+        </div>
+      </div>
+
       {/* List of Students */}
       <div className="overflow-auto" style={{ maxHeight: '40vh', border: '1px solid #ddd', borderRadius: '8px' }}>
         <table className="min-w-full border-collapse border border-gray-300">
@@ -107,7 +142,7 @@ function StudentDetailsPage() {
             </tr>
           </thead>
           <tbody>
-            {studentData.map((student, index) => (
+            {filteredStudents.map((student, index) => (
               <tr
                 key={index}
                 className="even:bg-gray-50 cursor-pointer hover:bg-gray-100"
@@ -122,12 +157,8 @@ function StudentDetailsPage() {
         </table>
       </div>
 
-      {/* Total Students and Action Buttons at the Bottom */}
+      {/* Action Buttons at the Bottom */}
       <div className="bg-white p-4 shadow rounded-md mt-6 flex justify-between items-center">
-        <div className="text-lg font-medium text-gray-700">
-          <strong>Total Students:</strong> {studentData.length}
-        </div>
-
         <div className="space-x-4">
           <button
             type="button"

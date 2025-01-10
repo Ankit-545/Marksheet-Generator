@@ -1,5 +1,8 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { jsPDF } from 'jspdf';
+// Import the autoTable plugin for jsPDF
+import 'jspdf-autotable';
 
 function StudentProfile() {
   const location = useLocation();
@@ -8,11 +11,62 @@ function StudentProfile() {
 
   if (!student) {
     return <p>No student data provided.</p>;
-  } 
+  }
 
   // Function to handle empty or undefined values and show '0'
   const getValueOrZero = (value) => {
     return value != null ? value : '0'; // Return the value if it's not null/undefined, else return '0'
+  };
+
+  // Function to download the student profile as a PDF
+  const downloadProfilePDF = () => {
+    const doc = new jsPDF();
+
+    // Title of the PDF
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.text('Student Profile', 14, 20);
+
+    // Course Information
+    doc.setFont('Helvetica', 'normal');
+    doc.setFontSize(12);
+    doc.text(`Programme: B.Sc. (Information Technology)`, 14, 30);
+    doc.text(`Semester: ${getValueOrZero(formData.semester)}`, 14, 40);
+    doc.text(`Academic Year: ${getValueOrZero(formData.academicYear)}`, 14, 50);
+    doc.text(`PRN: ${getValueOrZero(student.pnr)}`, 14, 60);
+    doc.text(`Examination Seat No: ${getValueOrZero(student.seatNo)}`, 14, 70);
+    doc.text(`Name: ${getValueOrZero(student.name)}`, 14, 80);
+
+    // Marks Table
+    doc.autoTable({
+      head: [
+        ['Subject Code', 'Subject Name', 'Applied in MM/YY', 'Max Internal', 'Min Internal', 'Internal', 
+        'Max Theory', 'Min Theory', 'Theory', 'Total Marks', 'Grade', 'Grade Points', 'Credits', 'CG']
+      ],
+      body: student.marks?.map(mark => [
+        getValueOrZero(mark.subjectCode),
+        getValueOrZero(mark.subject),
+        getValueOrZero(mark.appliedIn),
+        getValueOrZero(mark.max_internal),
+        getValueOrZero(mark.min_internal),
+        getValueOrZero(mark.internal),
+        getValueOrZero(mark.max_theory),
+        getValueOrZero(mark.min_theory),
+        getValueOrZero(mark.theory),
+        getValueOrZero(mark.total),
+        getValueOrZero(mark.grade),
+        getValueOrZero(mark.gradePoints),
+        getValueOrZero(mark.credit),
+        getValueOrZero(mark.cg)
+      ]),
+      startY: 90, // Start the table a little lower to make space for the title
+      margin: { top: 20 },
+      theme: 'grid',
+      styles: { fontSize: 10 },
+    });
+
+    // Download the PDF
+    doc.save(`${student.name}_Profile.pdf`);
   };
 
   return (
@@ -48,7 +102,6 @@ function StudentProfile() {
 
       {/* Marks Table */}
       <div className="overflow-auto" style={{ maxHeight: '40vh', border: '1px solid #ddd', borderRadius: '8px' }}>
-       {/* <h3 className="text-xl font-semibold text-center mb-4">Marksheet</h3>*/}
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>
@@ -95,7 +148,7 @@ function StudentProfile() {
         </table>
       </div>
 
-      {/* Back Button */}
+      {/* Back and Download Buttons */}
       <div className="text-center mt-4">
         <button
           type="button"
@@ -103,6 +156,14 @@ function StudentProfile() {
           className="py-1 px-5 text-white bg-gray-600 rounded-md hover:bg-gray-700"
         >
           Back
+        </button>
+
+        <button
+          type="button"
+          onClick={downloadProfilePDF}
+          className="py-1 px-5 text-white bg-blue-600 rounded-md hover:bg-blue-700 ml-4"
+        >
+          Download Profile
         </button>
       </div>
     </div>
