@@ -52,7 +52,7 @@ function Login() {
 
   // If login successful, redirect to profile page
   if (redirectToHome) {
-    return <Navigate to="/home/UserProfileView" />;
+    return <Navigate to="/home" />;
   }
 
   return (

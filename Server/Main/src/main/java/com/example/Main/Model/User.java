@@ -39,8 +39,10 @@ public class User {
     @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
     @JsonBackReference
     private Course course;
+    
+    private String dept;
+    
+    private String role;
 
-    private String dept ;
 
-    private String role ;
 }

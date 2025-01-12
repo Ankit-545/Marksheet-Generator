@@ -4,6 +4,7 @@ package com.example.Main.ServiceImplementation;
 import com.example.Main.Model.User;
 import com.example.Main.Repository.Course.UserRepository;
 import com.example.Main.Services.UserService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,11 @@ public class UserServiceImpl implements UserService{
     @Override
     public User getUserByEmailAndPassword(String email, String password) {
      return userRepository.findByEmailAndPassword(email,password);
+    }
+
+    @Override
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
     
 }

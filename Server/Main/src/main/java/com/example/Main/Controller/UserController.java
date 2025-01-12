@@ -5,9 +5,15 @@ package com.example.Main.Controller;
 import com.example.Main.Model.Course;
 import com.example.Main.Model.User;
 import com.example.Main.Services.CourseService;
+import com.example.Main.Services.JWTService;
 import com.example.Main.Services.UserService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,10 +31,23 @@ public class UserController {
     private final UserService userService;
     
     private final CourseService courseService;
+    
+    @Autowired 
+    private final JWTService jwts;
+    
+    @Autowired
+    private final AuthenticationManager authManager;
+    
+    
+    private final BCryptPasswordEncoder encoder ;
 
-    public UserController(UserService userService, CourseService courseService) {
+
+    public UserController(UserService userService, CourseService courseService, JWTService jwts, AuthenticationManager authManager, BCryptPasswordEncoder encoder) {
         this.userService = userService;
         this.courseService = courseService;
+        this.jwts = jwts;
+        this.authManager = authManager;
+        this.encoder = encoder;
     }
 
     
@@ -43,9 +62,21 @@ public class UserController {
         if (existingUser != null){
             return ResponseEntity.badRequest().body("Email : " + user.getEmail() + " is already registered");
         }
+        user.setPassword(encoder.encode(user.getPassword()));
         userService.save(user);
         return ResponseEntity.ok().body("User Registered Successfully");
         }
+    
+    @GetMapping("/get")
+    public ResponseEntity<?> getUsers(){
+       List<User> users = userService.getAllUsers(); 
+       if (users != null){
+           return ResponseEntity.ok(users); 
+              }
+       return ResponseEntity.badRequest().body("Users Not Found");
+      
+    }
+        
     
     @GetMapping("/get/{email}")
     public ResponseEntity<?> getUser(@PathVariable String email){
@@ -59,20 +90,19 @@ public class UserController {
     
     
     @GetMapping("/Valid/{email}/{password}")
-    public ResponseEntity<?> ValidUser(@PathVariable String email,
+    public String ValidUser(@PathVariable String email,
             @PathVariable String password){
         User requiredUser = userService.getUserByEmail(email);
        if (requiredUser != null){
-            User validUser = userService.getUserByEmailAndPassword(email,password); 
-            if(validUser != null){
-           
-           return ResponseEntity.ok("Login Successfully"); 
+           Authentication authentication = authManager.authenticate(new UsernamePasswordAuthenticationToken(email,password));
+            if(authentication.isAuthenticated()){
+                 return jwts.generateToken(email);
               }
             else{
-             return ResponseEntity.badRequest().body("Password not matched. Try Again");
+             return "Password not matched. Try Again";
             }
        }
-       return ResponseEntity.badRequest().body(requiredUser);
+       return "User is not Registered";
       
     }
     
