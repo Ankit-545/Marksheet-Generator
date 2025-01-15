@@ -3,7 +3,6 @@ package com.example.Main.Model;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -53,4 +52,11 @@ public class Student {
     
     private String profile ;
 
+    private String creditPoints ;
+    
+    private String CG ;
+    
+    private String SGPI ;
+    
+    private String result ;
 }

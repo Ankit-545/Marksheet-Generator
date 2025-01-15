@@ -113,16 +113,55 @@ public class StudentMarksController {
                       sm.setCg(cg);
                       
                       }
+                      else{
+                      String grade = calculate.grade(sm.getMax_practical(),sm.getMin_practical(),sm.getPractical());
+                      sm.setGrade(grade);
+                      String gp = calculate.assignGradePoint(grade);
+                      sm.setGradePoints(gp);
+                      String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(sm.getCredit()));
+                      sm.setCg(cg);
+                                               
+                      }
+                      
                       System.out.println(sm.getSubject()+" : "+sm.getStudent());
                       System.out.println("SM : "+ sm);
                       
+                        
                         studentMarksService.save(sm);
+                        
                   }
                       
                       
               }
            }
+           List<StudentMarks> listOfMarks = s.getMarks();
+           System.out.println("ListOFMarks : "+listOfMarks);
            
+            List<Integer> CreditPoint = listOfMarks.stream().map(cp -> Integer.parseInt(cp.getCredit())).toList();
+         System.out.println("Credit : "+CreditPoint); 
+         
+         String CreditPoints = String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
+      System.out.println("sum of credit : "+CreditPoints); 
+          s.setCreditPoints(CreditPoints);
+          
+ 
+           
+            List<Integer> CG = listOfMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
+         System.out.println("Credit : "+CreditPoint); 
+         
+         String CGs = String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
+      System.out.println("sum of cg : "+CGs); 
+          s.setCG(CGs);          
+          
+          String spgi = String.valueOf((float)(Integer.parseInt(CGs)/Integer.parseInt(CreditPoints)));
+          System.out.println("spgi : "+ spgi);
+          s.setSGPI(spgi);
+          
+          String result = String.valueOf(calculate.assignGrade(spgi));
+          System.out.println("result : "+result);
+          s.setResult(result);
+         
+          
        }
          
            return ResponseEntity.ok("ok"+ students);

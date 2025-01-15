@@ -87,4 +87,44 @@ public class Calculate {
       
     }
 
+    public String grade(String max_practical, String min_practical, String practical) {
+       String grade = "";
+        String result = "pass";
+
+
+        if (Integer.parseInt(practical) < Integer.parseInt(min_practical)) {
+            practical = practical + "F";
+            result = "fail";
+        }
+       
+        if (result.equals("pass")) {
+
+            grade = assignGrade(Integer.parseInt(max_practical), Float.parseFloat(practical));
+
+        } else {
+            grade = "F";
+        }
+
+        return grade;  }
+
+    public String assignGrade(String spgi) {
+        int value = Integer.parseInt(spgi);
+        if (value == 10) {
+            return "O";
+        } else if (value >= 9.0) {
+            return "A+";
+        } else if (value >= 8.0) {
+            return "A";
+        } else if (value >= 7.0) {
+            return "B+";
+        } else if (value >= 6.0) {
+            return "B";
+        } else if (value >= 5.0) {
+            return "C";
+        } else if (value >= 4.0) {
+            return "D";
+        }
+        return "F";
+    }
+
 }
