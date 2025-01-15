@@ -36,8 +36,13 @@ function ShowSyllabusData() {
     setError(null);
 
     try {
+      const token = localStorage.getItem('jwtToken');
       const response = await axios.get(
-        `${process.env.REACT_APP_API}/${courseName}/${academicYear}/syllabus/${semester}`
+        `${process.env.REACT_APP_API}/${courseName}/${academicYear}/syllabus/${semester}` ,{
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
       );
 
       console.log('API Response:', response.data);

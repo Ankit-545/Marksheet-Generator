@@ -24,6 +24,8 @@ import HomeItem from '../pages/Home/HomeItem';
 import UserProfileView from '../pages/Profile/UserProfileView';
 import { UserProvider } from '../../Context/UserContext';
 import UserAcess from '../../Admin/Pages/Course/User Acess/UserAcess';
+import DownloadTemplate from '../pages/Template/DownloadTemplate';
+import AdminProfile from '../../Admin/Component/AdminProfile';
 
 
 function Direction() {
@@ -36,6 +38,7 @@ function Direction() {
 
           {/* Admin Pages */}
           <Route path="/admin" element={<AdminHome />}>
+          <Route path='AdminProfile' element={<AdminProfile/>}/>
           <Route path="CourseDataForm" element={<CourseDataForm />} />
           <Route path="ShowCourse" element={<ShowCourse />} />
           <Route path="CreateUser" element={<CreateUser/>}/>
@@ -61,6 +64,7 @@ function Direction() {
           <Route path="ShowStudentData" element={<ShowStudentData />} />
           <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
           <Route path='UserProfileView' element={<UserProfileView />} />
+          <Route path='DownloadTemplate' element={<DownloadTemplate />} />
         </Route>
        
 

@@ -55,10 +55,14 @@ const ViewExcelData = () => {
       console.log("Payload : "+payload)
       // Log the payload to console before submitting
       console.log("Formatted Payload:", JSON.stringify(payload, null, 2));
-
+const token = localStorage.getItem('jwtToken');
       const response = await axios.post(
         `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
-        payload
+        payload,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
       if (response.status === 200) {

@@ -8,11 +8,14 @@ import com.example.Main.Services.CourseService;
 import com.example.Main.Services.JWTService;
 import com.example.Main.Services.UserService;
 import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -90,19 +93,27 @@ public class UserController {
     
     
     @GetMapping("/Valid/{email}/{password}")
-    public String ValidUser(@PathVariable String email,
+    public ResponseEntity<?> ValidUser(@PathVariable String email,
             @PathVariable String password){
         User requiredUser = userService.getUserByEmail(email);
+        System.out.println("1");
        if (requiredUser != null){
            Authentication authentication = authManager.authenticate(new UsernamePasswordAuthenticationToken(email,password));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+           System.out.println("2");
             if(authentication.isAuthenticated()){
-                 return jwts.generateToken(email);
+                String role = requiredUser.getRole();
+               String token =  jwts.generateToken(email,role);
+               System.out.println("3");
+                return ResponseEntity.ok(Map.of("token", token, "role", role));
               }
             else{
-             return "Password not matched. Try Again";
+                System.out.println("4");
+             return ResponseEntity.badRequest().body("Password not matched. Try Again");
             }
        }
-       return "User is not Registered";
+       System.out.println("5");
+       return ResponseEntity.badRequest().body("User is not Registered");
       
     }
     

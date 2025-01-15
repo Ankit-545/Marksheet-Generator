@@ -1,20 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package com.example.Main.Configuration;
 
 import com.example.Main.Model.User;
+
+import lombok.ToString;
+
 import java.util.Collection;
 import java.util.Collections;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/**
- *
- * @author ANKIT
- */
+
+@ToString
 public class MyUserDetails implements UserDetails{
     
     private User user;
@@ -41,6 +39,9 @@ public class MyUserDetails implements UserDetails{
      return user.getEmail();
     }
 
+    public String getRole() {
+        return user.getRole();
+        }
     @Override
     public boolean isAccountNonExpired() {
     return true;

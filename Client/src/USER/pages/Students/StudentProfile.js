@@ -30,7 +30,7 @@ function StudentProfile() {
     // Course Information
     doc.setFont('Helvetica', 'normal');
     doc.setFontSize(12);
-    doc.text(`Programme: B.Sc. (Information Technology)`, 14, 30);
+    doc.text(`Programme: ${getValueOrZero(formData.courseName)}`, 14, 30);
     doc.text(`Semester: ${getValueOrZero(formData.semester)}`, 14, 40);
     doc.text(`Academic Year: ${getValueOrZero(formData.academicYear)}`, 14, 50);
     doc.text(`PRN: ${getValueOrZero(student.pnr)}`, 14, 60);
@@ -80,7 +80,7 @@ function StudentProfile() {
           <tbody>
             <tr>
               <td className="border p-2 font-semibold">Programme</td>
-              <td className="border p-2">B.Sc. (Information Technology)</td>
+              <td className="border p-2">{getValueOrZero(formData.courseName)}</td>
               <td className="border p-2 font-semibold">Semester</td>
               <td className="border p-2">{getValueOrZero(formData.semester)}</td>
             </tr>

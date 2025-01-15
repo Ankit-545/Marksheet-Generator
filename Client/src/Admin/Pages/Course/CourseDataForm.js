@@ -38,9 +38,12 @@ const CourseDataForm = () => {
     };
 
     try {
+      const token = localStorage.getItem('jwtToken');
       const response = await axios.post(`${api}/api/courses/create`, formData, {
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          
         },
       });
 

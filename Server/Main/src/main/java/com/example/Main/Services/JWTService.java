@@ -7,10 +7,12 @@ import org.springframework.stereotype.Service;
 @Service
 public interface JWTService {
  
-    public String generateToken(String email);
+    public String generateToken(String email , String role);
 
     public String extractUsername(String token);
 
     public boolean validateToken(String token, UserDetails userDetails);
+
+
     
 }

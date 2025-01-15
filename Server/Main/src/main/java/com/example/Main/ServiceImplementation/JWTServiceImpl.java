@@ -38,21 +38,22 @@ public class JWTServiceImpl implements JWTService {
     
     
     @Override
-    public String generateToken(String email) {
+    public String generateToken(String email,String role) {
         
         Map<String , Object> claims = new HashMap<>();
+      
+       claims.put("role", role);  // Add role claim
         
         return Jwts.builder()
                 .claims()
                 .add(claims)
                 .subject(email)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 60*60*30))
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60*60*24))
                 .and()
                 .signWith(getKey())
                 .compact()
-                
-           
+            
                 ;
                 
     }
@@ -91,6 +92,10 @@ public class JWTServiceImpl implements JWTService {
     private boolean isTokenExpired(String token) {
        return extractClaim(token,Claims::getExpiration).before(new Date());
     }
+
+
+
+
   
     
 }

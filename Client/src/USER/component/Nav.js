@@ -26,10 +26,22 @@ function Nav() {
   useEffect(() => {
     const fetchFilters = async () => {
       try {
-        const responses = await Promise.all([
-          axios.get('http://localhost:8090/api/courses/name'),
-          axios.get('http://localhost:8090/api/courses/year'),
-        ]);
+const token = localStorage.getItem('jwtToken'); // Retrieve the token from localStorage
+
+const responses = await Promise.all([
+  axios.get('http://localhost:8090/api/courses/name', {
+    headers: {
+      Authorization: `Bearer ${token}`, // Set Authorization header with JWT token
+    },
+  }),
+  axios.get('http://localhost:8090/api/courses/year', {
+    headers: {
+      Authorization: `Bearer ${token}`, // Add Authorization header
+      
+    },
+  }),
+]);
+
 
         const [coursesResponse, yearsResponse] = responses;
         setFilters({
@@ -44,6 +56,46 @@ function Nav() {
 
     fetchFilters();
   }, [filters.semesters]);
+
+  // Function to update dropdown based on current location
+  const updateDropdownFromRoute = () => {
+    const path = location.pathname;
+
+    if (path.includes('/home/StudentData')) {
+      updateSelectedFilters('student', 'Add Student');
+      updateSelectedFilters('syllabus', 'Syllabus');
+      updateSelectedFilters('marksheet', 'Marksheet');
+    } else if (path.includes('/home/ShowStudentData')) {
+      updateSelectedFilters('student', 'See Student');
+      updateSelectedFilters('syllabus', 'Syllabus');
+      updateSelectedFilters('marksheet', 'Marksheet');
+    } else if (path.includes('/home/AddSyllabus')) {
+      updateSelectedFilters('syllabus', 'Add Syllabus');
+      updateSelectedFilters('student', 'Student');
+      updateSelectedFilters('marksheet', 'Marksheet');
+    } else if (path.includes('/home/ShowSyllabusData')) {
+      updateSelectedFilters('syllabus', 'See Syllabus');
+      updateSelectedFilters('student', 'Student');
+      updateSelectedFilters('marksheet', 'Marksheet');
+    } else if (path.includes('/home/SubjectMarksForm')) {
+      updateSelectedFilters('marksheet', 'Add Marks');
+      updateSelectedFilters('student', 'Student');
+      updateSelectedFilters('syllabus', 'Syllabus');
+    } else if (path.includes('/home/GenerateMarksheet')) {
+      updateSelectedFilters('marksheet', 'Generate Marksheet');
+      updateSelectedFilters('student', 'Student');
+      updateSelectedFilters('syllabus', 'Syllabus');
+    } else {
+      // Reset dropdowns to default when not on these pages
+      updateSelectedFilters('student', 'Student');
+      updateSelectedFilters('syllabus', 'Syllabus');
+      updateSelectedFilters('marksheet', 'Marksheet');
+    }
+  };
+
+  useEffect(() => {
+    updateDropdownFromRoute(); // Update dropdown when route changes
+  }, [location]); // Re-run on location change
 
   // Function to toggle dropdown visibility
   const toggleDropdown = (dropdown) => {

@@ -34,10 +34,14 @@ function StudentDetail() {
   const handleSubmit = async () => {
     try {
       console.log('Submitting Payload:', payload); // Log payload before submission
-
+      const token = localStorage.getItem('jwtToken');
       const response = await axios.post(
         `${api}/api/student/save/${formData.courseName}/${formData.academicYear}`,
-        payload
+        payload,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
       setServerResponse(response.data);
 

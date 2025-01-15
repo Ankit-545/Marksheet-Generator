@@ -22,9 +22,18 @@ function AdminNav() {
   useEffect(() => {
     const fetchFilters = async () => {
       try {
+        const token  = localStorage.getItem('jwtToken');
         const responses = await Promise.all([
-          axios.get('http://localhost:8090/api/courses/name'),
-          axios.get('http://localhost:8090/api/courses/year'),
+          axios.get('http://localhost:8090/api/courses/name',{
+            headers: {
+              Authorization: `Bearer ${token}`, // Add Authorization header
+            },
+          }),
+          axios.get('http://localhost:8090/api/courses/year',{
+            headers: {
+              Authorization: `Bearer ${token}`, // Add Authorization header
+            },
+          }),
         ]);
 
         const [coursesResponse, yearsResponse] = responses;
@@ -38,17 +47,10 @@ function AdminNav() {
       }
     };
 
-    const fetchAdminName = async () => {
-      try {
-        const response = await axios.get('http://localhost:8090/api/admin/name'); // Endpoint to get admin name
-        setAdminName(response.data.name); // Assuming the API returns { name: "Admin Name" }
-      } catch (error) {
-        console.error('Error fetching admin name:', error);
-      }
-    };
+  
 
     fetchFilters();
-    fetchAdminName();
+    
   }, []);
 
   const toggleDropdown = (dropdown) => {
@@ -129,24 +131,24 @@ function AdminNav() {
             ))}
           </div>
 
-          {/* Right Section */}
-          <div className="flex items-center space-x-4">
-            <svg
-              className="w-8 h-8 text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M12 14c3.866 0 7-3.134 7-7S15.866 0 12 0 5 3.134 5 7s3.134 7 7 7zm0 2c-4.418 0-8 1.79-8 4v2h16v-2c0-2.21-3.582-4-8-4z"
-              />
-            </svg>
-            <span className="text-white text-base font-medium">{adminName}</span>
-          </div>
+        {/* Profile Icon */}
+                  <div className="ml-4">
+                    <NavLink
+                      to="/admin/AdminProfile"
+                      className="flex items-center justify-center w-8 h-8 bg-gray-300 rounded-full text-black"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        strokeWidth="2"
+                        className="w-5 h-5"
+                      >
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zM12 14c-3.31 0-6 2.69-6 6v2h12v-2c0-3.31-2.69-6-6-6z" />
+                      </svg>
+                    </NavLink>
+                  </div>
         </div>
       </div>
     </nav>

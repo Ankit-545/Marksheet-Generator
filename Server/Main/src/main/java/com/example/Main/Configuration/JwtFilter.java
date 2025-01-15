@@ -31,16 +31,19 @@ public class JwtFilter extends OncePerRequestFilter{
         String authHeader = request.getHeader("Authorization");
         String token = null ;
         String username = null ;
+      
         
         if(authHeader != null && authHeader.startsWith("Bearer ")){
             token = authHeader.substring(7);
             username = jwts.extractUsername(token);
+            
         }
         
         if(username != null && SecurityContextHolder.getContext().getAuthentication() == null ){
             UserDetails userDetails = context.getBean(MyUserDetailsService.class).loadUserByUsername(username);
-            
+            System.out.println("Userdetails : "+ userDetails);
             if(jwts.validateToken(token,userDetails)){
+                System.out.println("Authority : " + userDetails.getAuthorities());
                 UsernamePasswordAuthenticationToken authToken = 
                         new UsernamePasswordAuthenticationToken(userDetails, null , userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

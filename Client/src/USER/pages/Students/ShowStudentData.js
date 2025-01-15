@@ -36,7 +36,12 @@ function ShowStudentData() {
     setError(null);
 
     try {
-      const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}/${semester}`);
+      const token = localStorage.getItem('jwtToken');
+      const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}/${semester}`,{
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       console.log(response);
       const filteredData = response.data.map(student => ({
         ID : student.studentId,

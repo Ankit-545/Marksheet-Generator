@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import emailjs from 'emailjs-com';
 import { useFilterContext } from '../../../USER/component/FilterContext';  // Correct the import path based on your setup
 import axios from 'axios';
+
 function CreateUser() {
   const { selectedFilters } = useFilterContext();  // Access selected filters from context
   
@@ -11,12 +12,15 @@ function CreateUser() {
     email: '',
     password: '',  // Only one password field
     courseName: '',  // Initially empty, will be set from selectedFilters
+    userType: 'USER', // default user type (can be either 'USER' or 'ADMIN')
   });
+
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const api = process.env.REACT_APP_API ;
+  const api = process.env.REACT_APP_API;
+
   // Whenever selectedFilters changes, update the formData state
   useEffect(() => {
     // Automatically fill the courseName field with the selected course from the context
@@ -48,7 +52,7 @@ function CreateUser() {
 
     // Ensure the password is at least 8 characters long
     if (shuffledPassword.length < 8) {
-      const extraChars = '0123456789!@#$%^&*()'; // Add random characters
+      const extraChars = '0123456789'; // Add random characters
       while (shuffledPassword.length < 8) {
         const randomIndex = Math.floor(Math.random() * extraChars.length);
         shuffledPassword += extraChars[randomIndex];
@@ -66,7 +70,7 @@ function CreateUser() {
   };
 
   // Send email using EmailJS
-  const sendEmail = async() => {
+  const sendEmail = async () => {
     const { firstName, lastName, email, courseName, password } = formData;
     const templateParams = {
       first_name: firstName,
@@ -76,67 +80,100 @@ function CreateUser() {
       password: password,  // Send generated password
       to_email: email,
     };
-const payload ={
-  firstName : firstName,
-  lastName :lastName ,
-  email :email ,
-   dept :courseName ,
-   role :"USER",
-   password :password 
-}
-     try {
-          const response = await axios.post(`${api}/api/user/create/${courseName  }`, payload, {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          });
-          
-    
-          setSuccess('Course created successfully!');
-          console.log('Form submitted successfully:', response.data);
-    
-          // Reset form
-          
-        } catch (err) {
-          console.error('Error submitting form:', err);
-          setError(err.response?.data || 'There was an issue with the request. Please try again.');
-        } finally {
-          setLoading(false);
-        }
-      
-    
-    emailjs
-      .send(
-        'service_l4bb5o9',  // Your EmailJS Service ID
-        'template_c2cvo9d',  // Your EmailJS Template ID
-        templateParams,
-        'AVRkAgNMyn1MRFljV'  // Your EmailJS User ID
-      )
-      .then(
-        (response) => {
-          console.log('SUCCESS!', response.status, response.text);
-          alert('Email sent successfully!');
-        },
-        (err) => {
-          console.error('FAILED...', err);
-          alert('Failed to send email. Please try again.');
-        }
-      );
+
+    try {
+      emailjs
+        .send(
+          'service_l4bb5o9',  // Your EmailJS Service ID
+          'template_c2cvo9d',  // Your EmailJS Template ID
+          templateParams,
+          'AVRkAgNMyn1MRFljV'  // Your EmailJS User ID
+        )
+        .then(
+          (response) => {
+            console.log('SUCCESS!', response.status, response.text);
+            alert('Email sent successfully!');
+          },
+          (err) => {
+            console.error('FAILED...', err);
+            alert('Failed to send email. Please try again.');
+          }
+        );
+    } catch (err) {
+      console.error('Failed to send email:', err);
+    }
   };
 
   // Handle form submission
-  const handleSubmit = (e) => {
-    e.preventDefault();  // Prevent default form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();  
 
-    const { firstName, lastName, email, password } = formData;
+    const { firstName, lastName, email, password, courseName, userType } = formData;
 
+    // Validate the form fields
     if (!firstName || !lastName || !email || !password) {
       alert('Please fill in all the fields before submitting.');
       return;
     }
 
-    // Proceed with form submission if validation passes
-    sendEmail();
+    // Validate the courseName field
+    if (!courseName || courseName === "Select Course") {
+      alert('Please select a valid course.');
+      return;
+    }
+
+    // Prepare payload for API request
+    const payload = {
+      firstName,
+      lastName,
+      email,
+      dept: courseName,
+      role: userType,
+      password,
+    };
+
+    setLoading(true); 
+
+    try {
+      const token = localStorage.getItem('jwtToken');
+      const response = await axios.post(`${api}/api/user/create/${courseName}`, payload, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // User creation successful
+      setSuccess('User created successfully!');
+      console.log('User created successfully:', response.data);
+
+      // Send email after successful user creation
+      sendEmail();
+
+      // Reset form
+      setFormData({
+        firstName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        courseName: selectedFilters.course || '',
+        userType: 'USER',
+      });
+
+    } catch (err) {
+      console.error('Error submitting form:', err);
+
+      // If the error is related to the user already existing
+      if (err.response && err.response.data && err.response.data.message === 'User already exists') {
+        setError('The user with this email already exists.');
+        alert('The user with this email already exists.');
+      } else {
+        setError(err.response?.data || 'There was an issue with the request. Please try again.');
+        alert('Failed to create user. Please try again.');
+      }
+    } finally {
+      setLoading(false);  
+    }
   };
 
   return (
@@ -221,6 +258,33 @@ const payload ={
             >
               Generate Password
             </button>
+          </div>
+        </div>
+
+        {/* User Type Radio Buttons */}
+        <div className="mb-6">
+          <label className="block text-lg font-medium text-gray-700 mb-2">User Type</label>
+          <div className="flex space-x-4">
+            <label className="inline-flex items-center">
+              <input
+                type="radio"
+                value="ROLE_USER"
+                checked={formData.userType === 'ROLE_USER'}
+                onChange={() => setFormData({ ...formData, userType: 'ROLE_USER' })}
+                className="form-radio"
+              />
+              <span className="ml-2">User</span>
+            </label>
+            <label className="inline-flex items-center">
+              <input
+                type="radio"
+                value="ROLE_ADMIN"
+                checked={formData.userType === 'ROLE_ADMIN'}
+                onChange={() => setFormData({ ...formData, userType: 'ROLE_ADMIN' })}
+                className="form-radio"
+              />
+              <span className="ml-2">Admin</span>
+            </label>
           </div>
         </div>
 

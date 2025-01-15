@@ -72,7 +72,7 @@ function SyllabusDetailsPage() {
             {syllabusData.map((subject) => (
               <tr key={subject.id}>
                 <td className="border px-4 py-2 whitespace-nowrap">{subject.name}</td>
-                <td className="border px-4 py-2 whitespace-nowrap">{subject.subjectMarks[0]?.subjectCode}</td>
+                <td className="border px-4 py-2 whitespace-nowrap">{subject.subjectCode}</td>
                 <td className="border px-4 py-2">{subject.subjectMarks[0]?.internal || 'N/A'}</td>
                 <td className="border px-4 py-2">{subject.subjectMarks[0]?.theory || 'N/A'}</td>
                 <td className="border px-4 py-2">{subject.subjectMarks[0]?.practical || 'N/A'}</td>

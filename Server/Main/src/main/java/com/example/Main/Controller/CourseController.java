@@ -4,6 +4,7 @@ import com.example.Main.Model.Course;
 
 import com.example.Main.Services.CourseService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -26,8 +27,10 @@ public class CourseController {
     
     
     // Endpoint to create a new course
+    // @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create")
     public ResponseEntity<?> createCourse(@RequestBody Course course) {
+        
          Course existingCourse = courseService.getCourseByNameAndAcademicYear(course.getName(), course.getAcademicYear());
     if (existingCourse != null ) {
         // If a course with the same name and academic year already exists, return a conflict response

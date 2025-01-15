@@ -56,15 +56,20 @@ function SyllabusDetails() {
   const handleSubmit = async () => {
     try {
       console.log('Payload:', payload); // Log the payload with course info and Excel data
-
+      const token = localStorage.getItem('jwtToken');
       // Uncomment below to actually submit the data to your backend API
-      const response = await axios.post(`${api}/${formData.courseName}/${formData.academicYear}/syllabus`, payload);
+      const response = await axios.post(`${api}/${formData.courseName}/${formData.academicYear}/syllabus`, payload , {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    
       setServerResponse(response.data);
       alert("Data submitted successfully!");
     } catch (error) {
       console.error('Error submitting data:', error);
       setError(error);
-      alert("Failed to submit data.");
+      alert("Failed to save Syllabus");
     }
   };
 

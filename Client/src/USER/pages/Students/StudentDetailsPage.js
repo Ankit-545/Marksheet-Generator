@@ -22,8 +22,13 @@ function StudentDetailsPage() {
       setError(null);
 
       try {
+        const token = localStorage.getItem("jwtToken");
         const response = await axios.get(
-          `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}`
+          `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}` ,{
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
         setStudentData(response.data); // Set student data from API
         setFilteredStudents(response.data); // Initialize filteredStudents with all data
@@ -70,7 +75,7 @@ function StudentDetailsPage() {
     // Filter students by name, pnr, or seatNo based on search query
     const filtered = studentData.filter(student => 
       student.name.toLowerCase().includes(query.toLowerCase()) ||
-      student.pnr.toLowerCase().includes(query.toLowerCase()) ||
+      //student.pnr.toLowerCase().includes(query.toLowerCase()) ||
       student.seatNo.toLowerCase().includes(query.toLowerCase())
     );
     setFilteredStudents(filtered);
@@ -119,7 +124,7 @@ function StudentDetailsPage() {
         {/* Search Input */}
         <input
           type="text"
-          placeholder="Search by name, PRN, or Seat No"
+          placeholder="Search by name or Seat No"
           value={searchQuery}
           onChange={handleSearchChange}
           className="w-2/3 p-2 border border-gray-300 rounded-md"
@@ -145,7 +150,7 @@ function StudentDetailsPage() {
             {filteredStudents.map((student, index) => (
               <tr
                 key={index}
-                className="even:bg-gray-50 cursor-pointer hover:bg-gray-100"
+                className=" cursor-pointer hover:bg-gray-100"
                 onClick={() => handleStudentClick(student)}
               >
                 <td className="border px-4 py-2">{student.name}</td>
