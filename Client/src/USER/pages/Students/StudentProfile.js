@@ -41,7 +41,7 @@ function StudentProfile() {
     doc.autoTable({
       head: [
         ['Subject Code', 'Subject Name', 'Applied in MM/YY', 'Max Internal', 'Min Internal', 'Internal', 
-        'Max Theory', 'Min Theory', 'Theory', 'Total Marks', 'Grade', 'Grade Points', 'Credits', 'CG']
+        'Max Theory', 'Min Theory', 'Theory', 'Total Marks', 'Grade', 'Grade Points', 'Credits', 'CG' , 'Sgpi']
       ],
       body: student.marks?.map(mark => [
         getValueOrZero(mark.subjectCode),
@@ -57,14 +57,19 @@ function StudentProfile() {
         getValueOrZero(mark.grade),
         getValueOrZero(mark.gradePoints),
         getValueOrZero(mark.credit),
-        getValueOrZero(mark.cg)
+        getValueOrZero(mark.cg),
+        getValueOrZero(mark.practical),
+        getValueOrZero(mark.min_practical),
+        getValueOrZero(mark.max_practical)
       ]),
+      
       startY: 90, // Start the table a little lower to make space for the title
       margin: { top: 20 },
       theme: 'grid',
       styles: { fontSize: 10 },
     });
 
+console.log("Marks : " , student.marks);
     // Download the PDF
     doc.save(`${student.name}_Profile.pdf`);
   };
@@ -100,53 +105,73 @@ function StudentProfile() {
         </table>
       </div>
 
-      {/* Marks Table */}
-      <div className="overflow-auto" style={{ maxHeight: '40vh', border: '1px solid #ddd', borderRadius: '8px' }}>
-        <table className="min-w-full border-collapse border border-gray-300">
-          <thead className="sticky top-0 bg-gray-100">
-            <tr>
-              <th className="border p-3" rowSpan="2">Subject Code</th>
-              <th className="border p-3" rowSpan="2">Subject Name</th>
-              <th className="border p-3" rowSpan="2">Applied in MM/YY</th>
-              <th className="border p-3" colSpan="3">Internal Examination</th>
-              <th className="border p-3" colSpan="3">Semester End Examination</th>
-              <th className="border p-3" rowSpan="2">Total Marks</th>
-              <th className="border p-3" rowSpan="2">Grade</th>
-              <th className="border p-3" rowSpan="2">Grade Point (G)</th>
-              <th className="border p-3" rowSpan="2">Total Credit (C)</th>
-              <th className="border p-3" rowSpan="2">CG = C*G</th>
-            </tr>
-            <tr>
-              <th className="border p-3">Max</th>
-              <th className="border p-3">Min</th>
-              <th className="border p-3">Obtained</th>
-              <th className="border p-3">Max</th>
-              <th className="border p-3">Min</th>
-              <th className="border p-3">Obtained</th>
-            </tr>
-          </thead>
-          <tbody>
-            {student.marks?.map((mark, index) => (
-              <tr key={index}>
-                <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
-                <td className="border p-3">{getValueOrZero(mark.subject)}</td>
-                <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
-                <td className="border p-3">{getValueOrZero(mark.max_internal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.internal)}</td>
-                <td className="border p-3">{getValueOrZero(mark.max_theory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.min_theory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.theory)}</td>
-                <td className="border p-3">{getValueOrZero(mark.total)}</td>
-                <td className="border p-3">{getValueOrZero(mark.grade)}</td>
-                <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
-                <td className="border p-3">{getValueOrZero(mark.credit)}</td>
-                <td className="border p-3">{getValueOrZero(mark.cg)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    {/* Marks Table */}
+    <div className="overflow-auto" style={{border: '1px solid #ddd', borderRadius: '8px' }}>
+  <table className="min-w-full border-collapse border border-gray-300">
+    {/* Table Header */}
+    <thead className="sticky top-0 bg-gray-100">
+      <tr>
+        <th className="border p-3" rowSpan="2">Subject Code</th>
+        <th className="border p-3" rowSpan="2">Subject Name</th>
+        <th className="border p-3" rowSpan="2">Applied in MM/YY</th>
+        <th className="border p-3" colSpan="3">Internal Examination</th>
+        <th className="border p-3" colSpan="3">Semester End Examination</th>
+        <th className="border p-3" rowSpan="2">Total Marks</th>
+        <th className="border p-3" rowSpan="2">Grade</th>
+        <th className="border p-3" rowSpan="2">Grade Point (G)</th>
+        <th className="border p-3" rowSpan="2">Total Credit (C)</th>
+        <th className="border p-3" rowSpan="2">CG = C*G</th>
+      </tr>
+      <tr>
+        <th className="border p-3">Max</th>
+        <th className="border p-3">Min</th>
+        <th className="border p-3">Obtained</th>
+        <th className="border p-3">Max</th>
+        <th className="border p-3">Min</th>
+        <th className="border p-3">Obtained</th>
+      </tr>
+    </thead>
+
+    {/* Table Body */}
+    <tbody>
+      {student.marks?.map((mark, index) => {
+        // Parse and validate numeric values
+        const maxTheory = parseInt(mark.max_theory, 10) || 0;
+        const maxPractical = parseInt(mark.max_practical, 10) || 0;
+
+        return (
+          <tr key={index}>
+            <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
+            <td className="border p-3">{getValueOrZero(mark.subject)}</td>
+            <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
+            <td className="border p-3">{getValueOrZero(mark.max_internal)}</td>
+            <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
+            <td className="border p-3">{getValueOrZero(mark.internal)}</td>
+            <td className="border p-3">{getValueOrZero(maxTheory || maxPractical)}</td>
+            <td className="border p-3">
+              {getValueOrZero(maxTheory > 0 ? mark.min_theory : mark.min_practical)}
+            </td>
+            <td className="border p-3">
+              {getValueOrZero(maxTheory > 0 ? mark.theory : mark.practical)}
+            </td>
+            <td className="border p-3">{getValueOrZero(mark.total)}</td>
+            <td className="border p-3">{getValueOrZero(mark.grade)}</td>
+            <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
+            <td className="border p-3">{getValueOrZero(mark.credit)}</td>
+            <td className="border p-3">{getValueOrZero(mark.cg)}</td>
+          </tr>
+        );
+      })}
+
+      {/* Last Row for SGPI */}
+      <tr>
+        <td colSpan="13" className="border p-3 text-right font-bold">SGPI</td> {/* Span across all columns except SGPI */}
+        <td className="border p-3 font-semibold">{getValueOrZero(student.sgpi)}</td> {/* SGPI in its own column */}
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 
       {/* Back and Download Buttons */}
       <div className="text-center mt-4">

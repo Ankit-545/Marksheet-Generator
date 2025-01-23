@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import { FaUser, FaRegEdit, FaSchool, FaUsers, FaSignOutAlt } from 'react-icons/fa'; // Import icons from react-icons
 
 function AdminSidenav({ onSelect }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -10,6 +11,12 @@ function AdminSidenav({ onSelect }) {
 
   const handleLinkClick = (page) => {
     onSelect(page);
+  };
+
+  const [showUsers, setShowUsers] = useState(false);
+
+  const handleShowUsers = () => {
+    setShowUsers(!showUsers);
   };
 
   return (
@@ -32,53 +39,62 @@ function AdminSidenav({ onSelect }) {
 
       {/* Sidebar */}
       {isOpen && (
-        <aside className="flex flex-col w-64 h-[92vh] bg-green-600 text-base text-black shadow-lg transition-transform transform">
+        <aside className="flex flex-col w-72 h-screen bg-green-700 text-black shadow-lg transition-transform transform ease-in-out duration-300">
+        
           <nav className="mt-4 flex-grow space-y-4">
-            {/* Button with light border and hover color */}
+            {/* ATKT Link with Icon */}
             <NavLink
               to="/admin/ATKT"
-              className="block px-4 py-2 text-black text-center rounded-lg border-2 border-gray-400 hover:bg-gray-200 hover:border-gray-600 transition-colors"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('ATKT')}
             >
-              ATKT
+              <FaRegEdit className="mr-4 text-xl text-black" /> ATKT
             </NavLink>
 
+            {/* Revaluation Link with Icon */}
             <NavLink
               to="/admin/Revaluation"
-              className="block px-4 py-2 text-black text-center rounded-lg border-2 border-gray-400 hover:bg-gray-200 hover:border-gray-600 transition-colors"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Revaluation')}
             >
-              Revaluation
+              <FaRegEdit className="mr-4 text-xl text-black" /> Revaluation
             </NavLink>
 
+            {/* Student Data Link with Icon */}
             <NavLink
               to="/admin/StudentData"
-              className="block px-4 py-2 text-black text-center rounded-lg border-2 border-gray-400 hover:bg-gray-200 hover:border-gray-600 transition-colors"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Student Data')}
             >
-              Student Data
+              <FaSchool className="mr-4 text-xl text-black" /> Student Data
             </NavLink>
 
+            {/* User Data Link with Icon */}
             <NavLink
               to="/admin/UserAcess"
-              className="block px-4 py-2 text-black text-center rounded-lg border-2 border-gray-400 hover:bg-gray-200 hover:border-gray-600 transition-colors"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={handleShowUsers}
             >
-              User Data
+              <FaUsers className="mr-4 text-xl text-black" /> User Data
             </NavLink>
 
-            {/* Create User Button */}
+            {/* Create User Link with Icon */}
             <NavLink
               to="/admin/CreateUser"
-              className="block px-4 py-2 text-black text-center rounded-lg border-2 border-gray-400 hover:bg-gray-200 hover:border-gray-600 transition-colors mb-4"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Create User')}
             >
-              Create User
+              <FaUser className="mr-4 text-xl text-black" /> Create User
             </NavLink>
           </nav>
 
           {/* Logout Button with red background */}
-          <div className="p-4">
+          <div className="p-4 mt-4">
             <NavLink
               to="/Start"
-              className="block px-4 py-2 text-white text-center rounded-lg bg-red-600 hover:bg-red-700 transition-colors"
+              className="flex items-center px-5 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-all ease-in-out"
             >
-              Logout
+              <FaSignOutAlt className="mr-4 text-xl text-white" /> Logout
             </NavLink>
           </div>
         </aside>

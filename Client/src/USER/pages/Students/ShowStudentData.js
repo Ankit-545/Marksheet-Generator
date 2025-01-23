@@ -49,7 +49,7 @@ function ShowStudentData() {
         prnNumber: student.pnr,
         SeatNo : student.seatNo,
         academicYear : student.academicYear,
-        Sem  : student.sem,
+        Sem  : student.sem
        
       
         

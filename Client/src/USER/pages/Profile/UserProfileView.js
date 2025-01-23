@@ -9,64 +9,47 @@ function UserProfileView() {
   const [loading, setLoading] = useState(true);    // Loading state
   const [error, setError] = useState(null);        // Error state
   const navigate = useNavigate();  // Navigation hook
+ 
+  
 
-  // Fetch email and token from localStorage
+
   const email = localStorage.getItem('userEmail');
   const token = localStorage.getItem('jwtToken');
 
   useEffect(() => {
-    // Check if user data is available in context or localStorage
-    if (user) {
-      setUserData(user); // Use user data from context if available
-      setLoading(false);
-    } else if (email && token) {
-      // If email and token are available in localStorage, fetch user data from the API
-      const fetchUserData = async () => {
-        try {
-          console.log('Requesting user data for email:', email);  // Log the email
-          console.log('Using token:', token);  // Log the token
+    const fetchUserData = async () => {
+      try {
+        const response = await axios.get(`${process.env.REACT_APP_API}/api/user/get/${email}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setUserData(response.data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to load user profile data');
+        setLoading(false);
+      }
+    };
 
-          const response = await axios.get(`${process.env.REACT_APP_API}/api/user/get/${email}`, {
-            headers: {
-              Authorization: `Bearer ${token}`, // Set Authorization header with JWT token
-            },
-          });
-          
-          console.log('API Response:', response.data);  // Log response data
-
-          setUserData(response.data);  // Set the user data from API response
-          localStorage.setItem('userData', JSON.stringify(response.data)); // Store in localStorage
-        } catch (err) {
-          console.error('Error fetching user data:', err);
-          setError('Failed to load user data.');
-        } finally {
-          setLoading(false);
-        }
-      };
+    if (email && token) {
       fetchUserData();
     } else {
-      setError('No user logged in.');
+      setError('No email or token found');
       setLoading(false);
     }
-  }, [email, user, token]);  // Re-run effect if email, user, or token changes
+  }, [email, token]);
 
-  // Show loading state while fetching data
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="text-lg font-semibold">Loading...</div>
-      </div>
-    );
+    return <div>Loading...</div>;
   }
 
-  // If there's an error, display the error message
   if (error) {
-    return (
-      <div className="flex justify-center items-center min-h-screen text-red-500 font-semibold">
-        <p>{error}</p>
-      </div>
-    );
+    return <div>{error}</div>;
   }
+
+
+
 
   // Handle logout
   const handleLogout = () => {

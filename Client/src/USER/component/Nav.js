@@ -1,9 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation , useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useFilterContext } from './FilterContext'; // Import the useFilterContext hook
-
+import { useUser } from "../../Context/UserContext";  // Access user data from context
 function Nav() {
+
+
+  const location = useLocation();
+  const { user, logout } = useUser();  // Assuming you are getting the user context here
+  const [userData, setUserData] = useState(null); 
+  const [loading, setLoading] = useState(true); 
+  const [error, setError] = useState(null);        
+  const navigate = useNavigate();  
+
+  const email = localStorage.getItem('userEmail');
+  const token = localStorage.getItem('jwtToken');
+
+
   const { selectedFilters, updateSelectedFilters } = useFilterContext(); // Access and update the context
   const [filters, setFilters] = useState({
     courses: [],
@@ -20,7 +33,7 @@ function Nav() {
     semester: false,
   });
 
-  const location = useLocation(); // Get the current location from the router
+
 
   // Fetch the filter data
   useEffect(() => {
@@ -81,7 +94,7 @@ const responses = await Promise.all([
       updateSelectedFilters('marksheet', 'Add Marks');
       updateSelectedFilters('student', 'Student');
       updateSelectedFilters('syllabus', 'Syllabus');
-    } else if (path.includes('/home/GenerateMarksheet')) {
+    } else if (path.includes('/home/ComputeMarks')) {
       updateSelectedFilters('marksheet', 'Generate Marksheet');
       updateSelectedFilters('student', 'Student');
       updateSelectedFilters('syllabus', 'Syllabus');
@@ -107,6 +120,33 @@ const responses = await Promise.all([
       }, {}); // Close all dropdowns except the one that was clicked
     });
   };
+
+
+
+  // Profile function triggered when profile button is clicked
+  const profile = async () => {
+    try {
+      if (email && token) {
+        const response = await axios.get(`${process.env.REACT_APP_API}/api/user/get/${email}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        
+        setUserData(response.data);
+        localStorage.setItem('userData', JSON.stringify(response.data)); // Save user data to localStorage
+        navigate('/home/UserProfileView');  // Redirect to UserProfileView page
+      } else {
+        setError('No email or token found in localStorage');
+        setLoading(false);
+      }
+    } catch (err) {
+      setError('Failed to fetch user data');
+      setLoading(false);
+      console.error('Error fetching user data:', err);
+    }
+  };
+
 
   // Select option from dropdown
   const selectOption = (dropdown, value) => {
@@ -239,7 +279,7 @@ const responses = await Promise.all([
                     {['Marksheet', 'Add Marks', 'Generate Marksheet'].map((option, index) => (
                       <NavLink
                         key={index}
-                        to={option === 'Add Marks' ? '/home/SubjectMarksForm' : option === 'Generate Marksheet' ? '/home/GenerateMarksheet' : '#'}
+                        to={option === 'Add Marks' ? '/home/SubjectMarksForm' : option === 'Generate Marksheet' ? '/home/ComputeMarks' : '#'}
                         onClick={() => selectOption('marksheet', option)}
                         className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
                         role="menuitem"
@@ -297,6 +337,7 @@ const responses = await Promise.all([
             <NavLink
               to="/home/UserProfileView"
               className="flex items-center justify-center w-8 h-8 bg-gray-300 rounded-full text-black"
+              onClick={profile}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -310,6 +351,7 @@ const responses = await Promise.all([
               </svg>
             </NavLink>
           </div>
+          {email}
         </div>
       </div>
     </nav>

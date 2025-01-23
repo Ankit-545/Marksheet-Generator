@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink , useLocation , useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useFilterContext } from '../../USER/component/FilterContext'; // Import the useFilterContext hook
+import { useUser } from "../../Context/UserContext";  // Access user data from context
 
 function AdminNav() {
   const { selectedFilters, updateSelectedFilters } = useFilterContext(); // Access and update the context
@@ -16,6 +17,46 @@ function AdminNav() {
     year: false,
     semester: false,
   });
+
+
+  const location = useLocation();
+  const { user, logout } = useUser();  // Assuming you are getting the user context here
+  const [userData, setUserData] = useState(null); 
+  const [loading, setLoading] = useState(true); 
+  const [error, setError] = useState(null);        
+  const navigate = useNavigate();  
+
+  const email = localStorage.getItem('userEmail');
+  const token = localStorage.getItem('jwtToken');
+
+
+
+
+  // Profile function triggered when profile button is clicked
+  const profile = async () => {
+    try {
+      if (email && token) {
+        const response = await axios.get(`${process.env.REACT_APP_API}/api/user/get/${email}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        
+        setUserData(response.data);
+        localStorage.setItem('userData', JSON.stringify(response.data)); // Save user data to localStorage
+        navigate('/admin/AdminProfile');  // Redirect to UserProfileView page
+      } else {
+        setError('No email or token found in localStorage');
+        setLoading(false);
+      }
+    } catch (err) {
+      setError('Failed to fetch user data');
+      setLoading(false);
+      console.error('Error fetching user data:', err);
+    }
+  };
+
+
 
   const [adminName, setAdminName] = useState('Admin'); // Default name
 
@@ -136,6 +177,7 @@ function AdminNav() {
                     <NavLink
                       to="/admin/AdminProfile"
                       className="flex items-center justify-center w-8 h-8 bg-gray-300 rounded-full text-black"
+                      onClick={profile}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -149,6 +191,7 @@ function AdminNav() {
                       </svg>
                     </NavLink>
                   </div>
+                {email}
         </div>
       </div>
     </nav>

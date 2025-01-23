@@ -73,8 +73,8 @@ const token = localStorage.getItem('jwtToken');
         alert("Something went wrong. Please try again.");
       }
     } catch (error) {
-      console.error("Error submitting data:", error.response || error.message || error);
-      setError("Failed to submit data. Please check your server connection.");
+      console.error("Error submitting data:", error.response.data || error.message || error );
+      setError(error.response.data);
     } finally {
       setLoading(false);
     }

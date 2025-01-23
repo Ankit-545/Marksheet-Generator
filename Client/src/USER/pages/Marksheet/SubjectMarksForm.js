@@ -4,7 +4,7 @@ import axios from "axios";
 import * as XLSX from "xlsx"; // Library for parsing Excel files
 import { useNavigate } from "react-router-dom";
 
-const ShowSyllabusData = () => {
+const SubjectMarksForm = () => {
   const { selectedFilters } = useFilterContext();
   const navigate = useNavigate();
 
@@ -182,4 +182,4 @@ const ShowSyllabusData = () => {
   );
 };
 
-export default ShowSyllabusData;
+export default SubjectMarksForm;

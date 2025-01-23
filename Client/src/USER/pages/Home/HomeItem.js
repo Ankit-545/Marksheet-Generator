@@ -79,7 +79,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">📊</div>
             <h3 className="text-xl font-semibold mb-3">Compute Marks</h3>
             <NavLink
-              to="/home/compute-marks"
+              to="/home/ComputeMarks"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go
@@ -91,7 +91,7 @@ function HomeItem() {
             <div className="text-4xl text-blue-500 mb-4">⚖️</div>
             <h3 className="text-xl font-semibold mb-3">ATKT / Revaluation</h3>
             <NavLink
-              to="/home/atkt-revaluation"
+              to="/home/ATKT"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
             >
               Go

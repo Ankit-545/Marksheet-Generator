@@ -104,7 +104,8 @@ public class StudentMarksController {
                          sm.setCredit(str.getCredit());
           
                       }
-                      if(sm.getPractical().equals("0")){
+                      if(sm.getMax_practical().equals("0")){
+                        System.out.println("Hello Theory");
                       String grade = calculate.grade(sm.getMax_internal(),sm.getMin_internal(),sm.getInternal(),sm.getMax_theory(),sm.getMin_theory(),sm.getTheory());
                       sm.setGrade(grade);
                       String gp = calculate.assignGradePoint(grade);
@@ -114,6 +115,7 @@ public class StudentMarksController {
                       
                       }
                       else{
+                        System.out.println("Hello Practical");
                       String grade = calculate.grade(sm.getMax_practical(),sm.getMin_practical(),sm.getPractical());
                       sm.setGrade(grade);
                       String gp = calculate.assignGradePoint(grade);
@@ -147,13 +149,13 @@ public class StudentMarksController {
  
            
             List<Integer> CG = listOfMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
-         System.out.println("Credit : "+CreditPoint); 
+         System.out.println("cg : "+CG); 
          
          String CGs = String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of cg : "+CGs); 
           s.setCG(CGs);          
-          
-          String spgi = String.valueOf((float)(Integer.parseInt(CGs)/Integer.parseInt(CreditPoints)));
+          float spg = (float)(Integer.parseInt(CGs)/Integer.parseInt(CreditPoints));
+          String spgi = String.valueOf(spg);
           System.out.println("spgi : "+ spgi);
           s.setSGPI(spgi);
           

@@ -108,8 +108,8 @@ public class Calculate {
         return grade;  }
 
     public String assignGrade(String spgi) {
-        int value = Integer.parseInt(spgi);
-        if (value == 10) {
+      float value = Float.parseFloat(spgi);
+        if (value == 10.0) {
             return "O";
         } else if (value >= 9.0) {
             return "A+";

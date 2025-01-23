@@ -137,7 +137,7 @@ function StudentDetailsPage() {
       </div>
 
       {/* List of Students */}
-      <div className="overflow-auto" style={{ maxHeight: '40vh', border: '1px solid #ddd', borderRadius: '8px' }}>
+      <div className="overflow-auto" style={{border: '1px solid #ddd', borderRadius: '8px' }}>
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>

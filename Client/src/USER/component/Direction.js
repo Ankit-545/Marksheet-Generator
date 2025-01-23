@@ -23,9 +23,11 @@ import CreateUser from '../../Admin/Pages/User/createUser';
 import HomeItem from '../pages/Home/HomeItem';
 import UserProfileView from '../pages/Profile/UserProfileView';
 import { UserProvider } from '../../Context/UserContext';
-import UserAcess from '../../Admin/Pages/Course/User Acess/UserAcess';
+import UserAcess from '../../Admin/Pages/User Acess/UserAcess';
 import DownloadTemplate from '../pages/Template/DownloadTemplate';
 import AdminProfile from '../../Admin/Component/AdminProfile';
+import ComputeMarks from '../pages/Marksheet/ComputeMarks';
+import ATKT from '../pages/Marksheet/ATKT';
 
 
 function Direction() {
@@ -65,6 +67,8 @@ function Direction() {
           <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
           <Route path='UserProfileView' element={<UserProfileView />} />
           <Route path='DownloadTemplate' element={<DownloadTemplate />} />
+          <Route path='ComputeMarks' element={<ComputeMarks />} />
+          <Route  path='ATKT' element={<ATKT />} />
         </Route>
        
 
