@@ -31,4 +31,9 @@ public class StudentServiceImpl implements StudentService {
         return studentRepository.findByPnrAndSem(pnr, Sem);
     }
 
+    @Override
+    public void deleteByPnrAndSemAndAcademicYear(Student existingStudent) {
+        studentRepository.deleteByPnrAndSemAndAcademicYear(existingStudent.getPnr(),existingStudent.getSem(),existingStudent.getAcademicYear());
+    }
+
 }

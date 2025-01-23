@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Enable CORS
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/api/courses/create").hasRole("ADMIN")
+                        .requestMatchers("/api/user/get/**").permitAll()
                         .requestMatchers("/api/user/create/**").permitAll()
                         .requestMatchers("/api/user/Valid/**").permitAll()
                         .anyRequest().authenticated())

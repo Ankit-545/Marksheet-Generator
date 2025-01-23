@@ -19,4 +19,9 @@ public class StudentMarksServiceImpl implements StudentMarksService {
     public void save(StudentMarks studentMarks){
         studentMarksRepository.save(studentMarks);
     }
+
+    @Override
+    public void delete(StudentMarks sm) {
+       studentMarksRepository.delete(sm);
+    }
 }

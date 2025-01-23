@@ -62,7 +62,7 @@ public class StudentMarks {
     
       private String cg ;
       
-      
+      private String total;
               
       
 }

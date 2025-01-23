@@ -16,4 +16,6 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     public Student findByPnrAndSem(String pnr, String Sem);
 
+    public void deleteByPnrAndSemAndAcademicYear(String pnr, String sem, String academicYear);
+
 }

@@ -59,7 +59,7 @@ public class UserController {
     @PostMapping("/create/{course}")
     public ResponseEntity<?> createUser(@RequestBody User user,
             @PathVariable String course) {
-        Course existingCourse = courseService.getCourseByName(course);
+        List<Course> existingCourse = (List<Course>) courseService.getCourseByName(course);
         user.setCourse(existingCourse);
         User existingUser = userService.getUserByEmail(user.getEmail());
         if (existingUser != null){
@@ -69,6 +69,21 @@ public class UserController {
         userService.save(user);
         return ResponseEntity.ok().body("User Registered Successfully");
         }
+    
+
+        @GetMapping("/delete/{email}")
+        public ResponseEntity<?> deleteUser(
+                @PathVariable String email) {
+            
+            User existingUser = userService.getUserByEmail(email);
+            if (existingUser != null){
+                userService.deleteUser(existingUser);
+                System.out.println("user found");
+                return ResponseEntity.ok().body("User Deleted successfully");
+            }
+
+            return ResponseEntity.badRequest().body("User Not Found");
+            }
     
     @GetMapping("/get")
     public ResponseEntity<?> getUsers(){

@@ -16,4 +16,6 @@ public interface StudentService {
 
   // public List<Student> saveByPnr(List<Student> students);
 
+    public void deleteByPnrAndSemAndAcademicYear(Student existingStudent);
+
 }

@@ -8,8 +8,14 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,14 +41,27 @@ public class User {
     
     private String password;
     
-    @ManyToOne // Many user can belong to one course
-    @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
+//    @ManyToOne // Many user can belong to one course
+//    @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
+//    @JsonBackReference
+//    private Course course;
+    @ManyToMany
+    @JoinTable(
+        name = "user_course", // Join table name
+        joinColumns = @JoinColumn(name = "user_id"), // Foreign key for User
+        inverseJoinColumns = @JoinColumn(name = "course_id") // Foreign key for Course
+    )
     @JsonBackReference
-    private Course course;
+    private List<Course> course = new ArrayList<>();
     
     private String dept;
     
     private String role;
+    
+    private Set<String> sem = new HashSet<>();
 
+    private List<String> Subject = new ArrayList<>();
+    
+    private List<String> subjectCode = new ArrayList<>();
 
 }

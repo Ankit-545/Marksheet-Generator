@@ -9,5 +9,7 @@ import org.springframework.stereotype.Service;
 public interface StudentMarksService {
     
     public void save(StudentMarks studentMarks);
+
+    public void delete(StudentMarks sm);
     
 }

@@ -17,6 +17,7 @@ import com.example.Main.Services.SubjectService;
 import com.example.Main.Services.SyllabusService;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -86,7 +87,7 @@ public class StudentMarksController {
        System.out.println("variable students : "+ students);
         
        
-       
+      
        for(Student s : students){
            for (StudentMarks sm : s.getMarks()){
               for (Subject subject : sub){
@@ -104,9 +105,32 @@ public class StudentMarksController {
                          sm.setCredit(str.getCredit());
           
                       }
-                      if(sm.getMax_practical().equals("0")){
-                        System.out.println("Hello Theory");
-                      String grade = calculate.grade(sm.getMax_internal(),sm.getMin_internal(),sm.getInternal(),sm.getMax_theory(),sm.getMin_theory(),sm.getTheory());
+                      if(sm.getPractical().equals("0")){
+                     String grade = "";
+                     String result = "pass";
+                    if(Integer.parseInt(sm.getInternal()) < Integer.parseInt(sm.getMin_internal())){
+                            sm.setInternal(sm.getInternal()+"F");
+                            result = "fail";
+                        }
+                        if (Integer.parseInt(sm.getTheory()) < Integer.parseInt(sm.getMin_theory())) {
+                            if (Integer.parseInt(sm.getTheory()) < (Integer.parseInt(sm.getMin_theory()) - 3)) {
+                               sm.setTheory(sm.getTheory()+"F");
+                                result = "fail";
+                            } else {
+                               sm.setTheory(sm.getMin_theory());
+                            }
+                        }
+                       int maxTotal = Integer.parseInt(sm.getMax_internal()) + Integer.parseInt(sm.getMax_theory());
+                       //int minTotal = Integer.parseInt(sm.getMin_internal()) + Integer.parseInt(sm.getMin_theory());
+                        Float Total = Float.parseFloat(sm.getInternal()) + Float.parseFloat(sm.getTheory());
+                
+                        if (result.equals("pass")) {
+                
+                            grade = calculate.assignGrade(maxTotal, Total); 
+                
+                        } else {
+                            grade = "F";
+                        }
                       sm.setGrade(grade);
                       String gp = calculate.assignGradePoint(grade);
                       sm.setGradePoints(gp);
@@ -115,13 +139,28 @@ public class StudentMarksController {
                       
                       }
                       else{
-                        System.out.println("Hello Practical");
-                      String grade = calculate.grade(sm.getMax_practical(),sm.getMin_practical(),sm.getPractical());
-                      sm.setGrade(grade);
-                      String gp = calculate.assignGradePoint(grade);
-                      sm.setGradePoints(gp);
-                      String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(sm.getCredit()));
-                      sm.setCg(cg);
+                        String result = "pass";
+                      String grade =  ""; // calculate.grade(sm.getMax_practical(),sm.getMin_practical(),sm.getPractical());
+                      if (Integer.parseInt(sm.getPractical()) < Integer.parseInt(sm.getMin_practical())) {
+                       sm.setPractical(sm.getPractical()+"F");
+                        result = "fail";
+                    }
+                   
+                    if (result.equals("pass")) {
+            
+                        grade = calculate.assignGrade(Integer.parseInt(sm.getMax_practical()), Float.parseFloat(sm.getPractical()));
+            
+                    } else {
+                        grade = "F";
+                    }
+                    sm.setGrade(grade);
+                    String gp = calculate.assignGradePoint(grade);
+                    sm.setGradePoints(gp);
+                    String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(sm.getCredit()));
+                    sm.setCg(cg);
+            
+                      }
+                   
                                                
                       }
                       
@@ -135,11 +174,121 @@ public class StudentMarksController {
                       
                       
               }
-           }
+           
            List<StudentMarks> listOfMarks = s.getMarks();
            System.out.println("ListOFMarks : "+listOfMarks);
+         AtomicInteger count = new AtomicInteger(0);
+        AtomicInteger numbers = new AtomicInteger(0);
+           List<StudentMarks> UpdatedlistofMarks = listOfMarks.stream().map( obj ->  
+           {
+           if(Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())){
+            count.incrementAndGet();
+           }
+           if(count.get() <= 2){
+               
+            if(Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())){
+               numbers.addAndGet(Integer.parseInt(obj.getMin_theory()) - Integer.parseInt(obj.getTheory()));
+               }
+           }
+           if(numbers.get() <= 7){
+            if(Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())){
+               obj.setTheory(obj.getTheory());
+              // String grade = calculate.grade(obj.getMax_internal(),obj.getMin_internal(),obj.getInternal(),obj.getMax_theory(),obj.getMin_theory(),obj.getTheory());
+              String grade = "";
+              String result = "pass";
+              if(Integer.parseInt(obj.getInternal()) < Integer.parseInt(obj.getMin_internal())){
+                      obj.setInternal(obj.getInternal()+"F");
+                      result = "fail";
+                  }
+                  if (Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())) {
+                      if (Integer.parseInt(obj.getTheory()) < (Integer.parseInt(obj.getMin_theory()) - 3)) {
+                         obj.setTheory(obj.getTheory()+"F");
+                          result = "fail";
+                      } else {
+                         obj.setTheory(obj.getMin_theory());
+                      }
+                  }
+                 int maxTotal = Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory());
+                 //int minTotal = Integer.parseInt(obj.getMin_internal()) + Integer.parseInt(obj.getMin_theory());
+                  Float Total = Float.parseFloat(obj.getInternal()) + Float.parseFloat(obj.getTheory());
+          
+                  if (result.equals("pass")) {
+          
+                      grade = calculate.assignGrade(maxTotal, Total); 
+          
+                  } else {
+                      grade = "F";
+                  }
+                
+              obj.setGrade(grade);
+               String gp = calculate.assignGradePoint(grade);
+               obj.setGradePoints(gp);
+               String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(obj.getCredit()));
+               obj.setCg(cg);
+                }
+           }
+
+
+
+           return obj;
            
-            List<Integer> CreditPoint = listOfMarks.stream().map(cp -> Integer.parseInt(cp.getCredit())).toList();
+        }
+           
+           ).toList();
+
+
+           AtomicInteger countO = new AtomicInteger(0);
+           AtomicInteger countA = new AtomicInteger(0);
+           List<String> listofGrade = UpdatedlistofMarks.stream().map(obj -> obj.getGrade()).toList();
+           UpdatedlistofMarks.stream().map(obj -> {
+                if(obj.getGrade().equals("O")){
+                    countO.incrementAndGet();
+                }
+                return obj;
+            }).toList();
+            UpdatedlistofMarks.stream().map(obj -> {
+                if(obj.getGrade().equals("A+")){
+                    countA.incrementAndGet();
+                }
+                
+                return obj;
+            }).toList();
+            List<StudentMarks> listofUpdatedMarks =UpdatedlistofMarks.stream().map(obj -> {
+            
+            
+                if ((listofGrade.size()-countO.get()) <= 2){
+                   if( obj.getGrade() != "O"){
+                    
+                       double value = 0.8 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
+                       double diff = (value - Integer.parseInt(obj.getTotal()));
+                       System.out.println("diff : "+ diff);
+                      if(diff <= 3 ) {
+                        obj.setTotal(obj.getTotal()+"@"+diff);
+                        obj.setGrade("0");
+                      }
+                   }
+                
+
+                }
+                if ((listofGrade.size()-countA.get()) <= 2){
+                    if( obj.getGrade() != "A"){
+                     
+                        double value = 0.7 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
+                        double diff = (value - Integer.parseInt(obj.getTotal()));
+                        System.out.println("diff : "+ diff);
+                       if(diff <= 3 ) {
+                         obj.setTotal(obj.getTotal()+"@"+diff);
+                         obj.setGrade("0");
+                       }
+                    }
+                 
+ 
+                 }
+                return obj;
+            }).toList();
+
+           s.setMarks(listofUpdatedMarks);
+            List<Integer> CreditPoint = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCredit())).toList();
          System.out.println("Credit : "+CreditPoint); 
          
          String CreditPoints = String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
@@ -148,8 +297,8 @@ public class StudentMarksController {
           
  
            
-            List<Integer> CG = listOfMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
-         System.out.println("cg : "+CG); 
+            List<Integer> CG = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
+         System.out.println("Credit : "+CreditPoint); 
          
          String CGs = String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of cg : "+CGs); 
@@ -159,16 +308,17 @@ public class StudentMarksController {
           System.out.println("spgi : "+ spgi);
           s.setSGPI(spgi);
           
-          String result = String.valueOf(calculate.assignGrade(spgi));
-          System.out.println("result : "+result);
-          s.setResult(result);
+          String Result = String.valueOf(calculate.assignGrade(spgi));
+          System.out.println("result : "+Result);
+          s.setResult(Result);
          
           
        }
+    
          
            return ResponseEntity.ok("ok"+ students);
     }
-    
+}
   
     
-}
+

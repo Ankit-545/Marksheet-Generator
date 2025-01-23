@@ -7,6 +7,7 @@ import com.example.Main.Model.Student;
 import com.example.Main.Model.StudentMarks;
 import com.example.Main.Model.Syllabus;
 import com.example.Main.Services.CourseService;
+import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
 
@@ -36,12 +37,16 @@ public class StudentController {
 
     @Autowired
     private final SubjectService subjectService;
+    
+    @Autowired
+    private final StudentMarksService studentMarksService;
 
     public StudentController(CourseService courseService, StudentService studentService,
-            SubjectService subjectService) {
+            SubjectService subjectService,StudentMarksService studentMarksService) {
         this.courseService = courseService;
         this.studentService = studentService;
         this.subjectService = subjectService;
+        this.studentMarksService = studentMarksService;
     }
 
     // Endpoint to create a new Student
@@ -85,6 +90,62 @@ public class StudentController {
         return ResponseEntity.ok("Student Saved Sucessfully" + students);
     }
 
+    @PostMapping("/delete/{courseName}/{academicYear}/{sem}/{pnr}")
+    public ResponseEntity<?> DeleteStudentToCourse(
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String sem,
+            @PathVariable String pnr
+            
+            ) {
+
+       
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest()
+                    .body("A course with the specified name and academic year does not exist.");
+        }
+    
+      
+          Student existingStudent = studentService.findByPnrAndSem(pnr, sem);
+            if (existingStudent != null) {
+               studentService.deleteByPnrAndSemAndAcademicYear(existingStudent);
+               return ResponseEntity.ok().body("Student Deleted Successfully");
+                        
+            }
+            
+            return ResponseEntity.badRequest().body("Student Not Found");
+    }
+
+        @PostMapping("/delete/{courseName}/{academicYear}")
+    public ResponseEntity<?> DeleteStudents(
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @RequestBody List<Student> students
+            ) {
+
+       
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest()
+                    .body("A course with the specified name and academic year does not exist.");
+        }
+    
+      
+            Student existingStudent;
+        for (Student student : students) {
+            existingStudent = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
+            if (existingStudent != null) {
+               studentService.deleteByPnrAndSemAndAcademicYear(existingStudent);
+               return ResponseEntity.ok().body("Student Deleted Successfully");
+                        
+            }
+        } 
+            return ResponseEntity.badRequest().body("Student Not Found");
+    }
+    
     @GetMapping("/get/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> getSyllabusByCourse(
             @PathVariable String courseName,
@@ -173,6 +234,35 @@ public class StudentController {
         studentService.saveStudent(lsm);
 
         return ResponseEntity.ok(lsm);
+    }
+    
+    @PostMapping("/delete/marks/{courseName}/{academicYear}/{sem}/{subjectCode}")
+    public ResponseEntity<?> deleteMarks(@RequestBody List<Student> studentmarks,
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String sem,
+            @PathVariable String subjectCode) {
+
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
+        }
+
+        List<Student> student = studentService.getAllStudentsOf(existingCourse);
+        List<Student> students = student.stream()
+                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .collect(Collectors.toList());
+
+        for (Student s : students) {
+            for (StudentMarks sm : s.getMarks()) {
+                if (sm.getSubjectCode().equals(subjectCode)) {
+                    studentMarksService.delete(sm);
+                }
+                
+            }
+            
+        }
+        return ResponseEntity.ok().body("Subject Marks Deleted Successfully");
     }
 
 }

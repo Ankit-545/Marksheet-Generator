@@ -6,44 +6,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class Calculate {
 
-    public String grade(String maxInternal, String minInternal, String Internal, String maxTheory, String minTheory,
-            String Theory) {
-        String grade = "";
-        String result = "pass";
-        int maxTotal = 0;
-        int minTotal = 0;
-        float Total = 0;
-
-        if (Integer.parseInt(Internal) < Integer.parseInt(minInternal)) {
-            Internal = Internal + "F";
-            result = "fail";
-        }
-        if (Integer.parseInt(Theory) < Integer.parseInt(minTheory)) {
-            if (Integer.parseInt(Theory) < (Integer.parseInt(minTheory) - 3)) {
-                Theory += "F";
-                result = "fail";
-            } else {
-                Theory = minTheory;
-            }
-        }
-
-        maxTotal = Integer.parseInt(maxInternal) + Integer.parseInt(maxTheory);
-        minTotal = Integer.parseInt(minInternal) + Integer.parseInt(minTheory);
-        Total = Float.parseFloat(Internal) + Float.parseFloat(Theory);
-
-        if (result.equals("pass")) {
-
-            grade = assignGrade(maxTotal, Total);
-
-        } else {
-            grade = "F";
-        }
-
-        return grade;
-
-    }
-
-    private String assignGrade(int maxTotal, float Total) {
+  
+    public String assignGrade(int maxTotal, float Total) {
 
         int value = Math.round((float) (Total / maxTotal) * 100);
 

@@ -34,7 +34,7 @@ public class Course {
     @Column(name = "academic_year", nullable = false)
     private String academicYear; 
     
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @ManyToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonManagedReference
     @ToString.Exclude // Prevents circular reference in toString
     private List<User> user = new ArrayList<>();
