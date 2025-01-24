@@ -1,83 +1,212 @@
-import React, { useState, useEffect } from 'react';
-import emailjs from 'emailjs-com';
-import { useFilterContext } from '../../../USER/component/FilterContext';  // Correct the import path based on your setup
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import { useFilterContext } from "../../../USER/component/FilterContext";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import emailjs from "emailjs-com"; // Importing emailjs
 
-function CreateUser() {
-  const { selectedFilters } = useFilterContext();  // Access selected filters from context
-  
+const CreateUser = () => {
+  const { selectedFilters } = useFilterContext();
+  const navigate = useNavigate();
+
+  // State variables
   const [formData, setFormData] = useState({
+    courseName: selectedFilters.course || '',
+    academicYear: selectedFilters.year || '',
+    semester: selectedFilters.semester || '',
+    subjectName: [],  // Store only the subject names
+    subjectCode: [],  // Store only the subject codes
+    email: '',
+    password: '',
     firstName: '',
     lastName: '',
-    email: '',
-    password: '',  // Only one password field
-    courseName: '',  // Initially empty, will be set from selectedFilters
-    userType: 'USER', // default user type (can be either 'USER' or 'ADMIN')
+    userType: 'ROLE_USER', // Default user type
   });
 
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [subjectsFetchedSuccessfully, setSubjectsFetchedSuccessfully] = useState(true); // Track subject fetch status
 
-  const api = process.env.REACT_APP_API;
-
-  // Whenever selectedFilters changes, update the formData state
+  // Effect to update `formData` when `selectedFilters` change
   useEffect(() => {
-    // Automatically fill the courseName field with the selected course from the context
-    setFormData((prevState) => ({
-      ...prevState,
-      courseName: selectedFilters.course || '',  // Set course from context, default to empty if not selected
-    }));
-  }, [selectedFilters]); // Dependency on selectedFilters to update when course changes
-
-  // Helper function to shuffle a string randomly
-  const shuffleString = (str) => {
-    const arr = str.split('');
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];  // Swap elements
+    if (selectedFilters.course && selectedFilters.year && selectedFilters.semester) {
+      setFormData({
+        ...formData,
+        courseName: selectedFilters.course,
+        academicYear: selectedFilters.year,
+        semester: selectedFilters.semester,
+      });
     }
-    return arr.join('');
+  }, [selectedFilters]);
+
+  // Effect to fetch subjects whenever course, year, or semester changes
+  useEffect(() => {
+    if (formData.courseName && formData.academicYear && formData.semester) {
+      fetchSubjects();
+    }
+  }, [formData.courseName, formData.academicYear, formData.semester]);
+
+  // Fetch subjects from API
+  const fetchSubjects = async () => {
+    setLoading(true);
+    setError(null);
+    setSubjectsFetchedSuccessfully(true); // Reset the success state before fetching
+
+    try {
+      const token = localStorage.getItem('jwtToken');
+      const response = await axios.get(
+        `${process.env.REACT_APP_API}/${formData.courseName}/${formData.academicYear}/syllabus/${formData.semester}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.data?.length > 0) {
+        setSubjects(response.data); // Set subjects if available
+        setSubjectsFetchedSuccessfully(true); // Set fetch success
+      } else {
+        setSubjects([]); // Clear the subject list if no subjects are found
+        setSubjectsFetchedSuccessfully(false); // Mark as failed
+      }
+    } catch (err) {
+      console.error("Error fetching subjects:", err);
+      setError("Failed to fetch subjects. Please try again.");
+      setSubjectsFetchedSuccessfully(false); // Mark as failed
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Generate a password based on first name and last name, ensuring it's at least 8 characters long
-  const generatePassword = () => {
-    const { firstName, lastName } = formData;
-
-    // Combine first and last name (take first 3 chars from each)
-    let basePassword = firstName.substring(0, 3) + lastName.substring(0, 3);
-
-    // Shuffle the base password to ensure randomness
-    let shuffledPassword = shuffleString(basePassword);
-
-    // Ensure the password is at least 8 characters long
-    if (shuffledPassword.length < 8) {
-      const extraChars = '0123456789'; // Add random characters
-      while (shuffledPassword.length < 8) {
-        const randomIndex = Math.floor(Math.random() * extraChars.length);
-        shuffledPassword += extraChars[randomIndex];
+  // Handle checkbox change for selecting multiple subjects
+  const handleSubjectChange = (e, subject) => {
+    const { checked } = e.target;
+    setFormData((prevState) => {
+      let updatedSubjectNames = [...prevState.subjectName];
+      let updatedSubjectCodes = [...prevState.subjectCode];
+      
+      if (checked) {
+        // Add subject name and subject code
+        updatedSubjectNames.push(subject.name);
+        updatedSubjectCodes.push(subject.subjectCode);
+      } else {
+        // Remove subject name and subject code
+        updatedSubjectNames = updatedSubjectNames.filter(name => name !== subject.name);
+        updatedSubjectCodes = updatedSubjectCodes.filter(code => code !== subject.subjectCode);
       }
+
+      return {
+        ...prevState,
+        subjectName: updatedSubjectNames,
+        subjectCode: updatedSubjectCodes,
+      };
+    });
+  };
+
+  // Generate Random Password based on first name, last name, and email
+  const generatePassword = () => {
+    const { firstName, lastName, email } = formData;
+    if (firstName && lastName && email) {
+      const randomString = `${firstName.slice(0, 3)}${lastName.slice(0, 3)}${email.slice(0, 3)}${Math.floor(Math.random() * 1000)}`;
+      const password = randomString.toLowerCase();
+      setFormData((prevState) => ({
+        ...prevState,
+        password,
+      }));
+    } else {
+      alert("Please fill in first name, last name, and email before generating a password.");
+    }
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const { firstName, lastName, email, password, courseName, academicYear, semester, subjectName, subjectCode, userType } = formData;
+
+    if (!firstName || !lastName || !email || !password || subjectName.length === 0) {
+      alert("Please fill in all the fields before submitting.");
+      return;
     }
 
-    // Final password is generated
-    const password = shuffledPassword;  // You can add more suffix/prefix if needed
+    const subject = [...new Set(subjectName)];
+    const sem = [semester];
+    
+    // Log all the data to the console
+    console.log("Form Data Submitted:");
+    console.log("First Name:", firstName);
+    console.log("Last Name:", lastName);
+    console.log("Email:", email);
+    console.log("Password:", password);
+    console.log("Course Name:", courseName);
+    console.log("Academic Year:", academicYear);
+    console.log("Semester:", sem);
+    console.log("Subject Names:", subject); // Only log subject names
+    console.log("Subject Codes:", subjectCode); // Only log subject codes
+    console.log("User Type:", userType);
 
-    // Set the generated password
-    setFormData((prevState) => ({
-      ...prevState,
-      password,  // Set the generated password
-    }));
+    const payload = {
+      firstName,
+      lastName,
+      email,
+      dept: courseName,
+      role: userType, // Include role in the payload
+      password,
+      academicYear,
+      sem,
+      subject,
+      subjectCode, // Subject Codes to be saved
+    };
+
+    setLoading(true);
+
+    try {
+      const token = localStorage.getItem('jwtToken');
+      console.log("Payyloadd : ",payload);
+      const response = await axios.post(`${process.env.REACT_APP_API}/api/user/create/${courseName}`, payload, {
+        headers: {
+       
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log("Form data submitted:", payload); // Log the full form details
+
+      alert('User created successfully!');
+      sendEmail();
+
+      setFormData({
+        firstName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        courseName: selectedFilters.course || '',
+        academicYear: selectedFilters.academicYear || '',
+        semester: selectedFilters.semester || '',
+        subjectName: [],  // Reset subjectName to empty array
+        subjectCode: [],  // Reset subjectCode to empty array
+        userType: 'ROLE_USER', // Reset userType to 'USER'
+      });
+    } catch (err) {
+      console.error('Error submitting form:', err);
+      alert('There was an issue with the request. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Send email using EmailJS
   const sendEmail = async () => {
-    const { firstName, lastName, email, courseName, password } = formData;
+    const { firstName, lastName, email, courseName, academicYear, semester, password } = formData;
     const templateParams = {
       first_name: firstName,
       last_name: lastName,
       email: email,
-      course: courseName,  // Send course name in the email template
-      password: password,  // Send generated password
+      course: courseName,
+      academic_year: academicYear,
+      semester: semester,
+      password: password,
       to_email: email,
     };
 
@@ -104,191 +233,141 @@ function CreateUser() {
     }
   };
 
-  // Handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();  
-
-    const { firstName, lastName, email, password, courseName, userType } = formData;
-
-    // Validate the form fields
-    if (!firstName || !lastName || !email || !password) {
-      alert('Please fill in all the fields before submitting.');
-      return;
-    }
-
-    // Validate the courseName field
-    if (!courseName || courseName === "Select Course") {
-      alert('Please select a valid course.');
-      return;
-    }
-
-    // Prepare payload for API request
-    const payload = {
-      firstName,
-      lastName,
-      email,
-      dept: courseName,
-      role: userType,
-      password,
-    };
-
-    setLoading(true); 
-
-    try {
-      const token = localStorage.getItem('jwtToken');
-      const response = await axios.post(`${api}/api/user/create/${courseName}`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      // User creation successful
-      setSuccess('User created successfully!');
-      console.log('User created successfully:', response.data);
-
-      // Send email after successful user creation
-      sendEmail();
-
-      // Reset form
-      setFormData({
-        firstName: '',
-        lastName: '',
-        email: '',
-        password: '',
-        courseName: selectedFilters.course || '',
-        userType: 'USER',
-      });
-
-    } catch (err) {
-      console.error('Error submitting form:', err);
-
-      // If the error is related to the user already existing
-      if (err.response && err.response.data && err.response.data.message === 'User already exists') {
-        setError('The user with this email already exists.');
-        alert('The user with this email already exists.');
-      } else {
-        setError(err.response?.data || 'There was an issue with the request. Please try again.');
-        alert('Failed to create user. Please try again.');
-      }
-    } finally {
-      setLoading(false);  
-    }
-  };
-
   return (
     <div className="container mx-auto p-8 max-w-4xl">
       <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Create User</h2>
 
       <form onSubmit={handleSubmit} className="bg-white shadow-lg rounded-lg p-8 space-y-6">
-
-        {/* First Name and Last Name in one row */}
-        <div className="grid grid-cols-2 gap-6 mb-6">
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="firstName">First Name</label>
+        {/* Course, Year, Semester in One Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Course</label>
             <input
               type="text"
-              id="firstName"
-              name="firstName"
+              value={formData.courseName}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Year</label>
+            <input
+              type="text"
+              value={formData.academicYear}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md"
+            />
+          </div>
+
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Semester</label>
+            <input
+              type="text"
+              value={formData.semester}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md"
+            />
+          </div>
+        </div>
+
+        {/* Select Subjects with Checkboxes */}
+        {subjectsFetchedSuccessfully && subjects.length > 0 && (
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Select Subjects</label>
+            <div>
+              {subjects.map((subject) => (
+                <div key={subject.subjectCode} className="mb-2">
+                  <input
+                    type="checkbox"
+                    id={subject.subjectCode}
+                    value={subject.subjectCode}
+                    onChange={(e) => handleSubjectChange(e, subject)}
+                    className="mr-2"
+                  />
+                  <label htmlFor={subject.subjectCode}>
+                    {subject.subjectCode} - {subject.name}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* First Name and Last Name in One Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">First Name</label>
+            <input
+              type="text"
               value={formData.firstName}
               onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+              className="block w-full p-3 border border-gray-300 rounded-md"
+              required
             />
           </div>
 
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="lastName">Last Name</label>
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Last Name</label>
             <input
               type="text"
-              id="lastName"
-              name="lastName"
               value={formData.lastName}
               onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+              className="block w-full p-3 border border-gray-300 rounded-md"
+              required
             />
           </div>
         </div>
 
-        {/* Course Name and Email in one row */}
-        <div className="grid grid-cols-2 gap-6 mb-6">
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="courseName">Course Name</label>
-            <input
-              type="text"
-              id="courseName"
-              name="courseName"
-              value={formData.courseName}  // This will be auto-filled with course from context
-              readOnly  // Make this field read-only
-              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
-            />
-          </div>
-
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="email">Email</label>
+        {/* Email and Role in One Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Email</label>
             <input
               type="email"
-              id="email"
-              name="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+              className="block w-full p-3 border border-gray-300 rounded-md"
+              required
             />
+          </div>
+
+          {/* Role Field */}
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Role</label>
+            <select
+              value={formData.userType}
+              onChange={(e) => setFormData({ ...formData, userType: e.target.value })}
+              className="block w-full p-3 border border-gray-300 rounded-md"
+            >
+              <option value="ROLE_USER">User</option>
+              <option value="ROLE_ADMIN">Admin</option>
+            </select>
           </div>
         </div>
 
-        {/* Password and Generate Password Button in one row */}
-        <div className="grid grid-cols-2 gap-6 mb-6">
-          <div>
-            <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="password">Generated Password</label>
+        {/* Password Generator in its own row */}
+        <div className="mb-6">
+          <label className="block text-lg font-medium text-gray-700 mb-2">Password</label>
+          <div className="flex items-center w-full space-x-4">
             <input
               type="text"
-              id="password"
-              name="password"
-              value={formData.password}  // Display generated password
+              value={formData.password}
               readOnly
-              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
+              className="block w-full p-3 border border-gray-300 rounded-md"
             />
-          </div>
-
-          <div className="flex items-end justify-start">
             <button
               type="button"
               onClick={generatePassword}
-              className="py-2 px-6 text-white bg-blue-600 rounded-md hover:bg-blue-700 w-full"
+              className="bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg transition-all"
+              disabled={!formData.firstName || !formData.lastName || !formData.email}
             >
               Generate Password
             </button>
           </div>
         </div>
 
-        {/* User Type Radio Buttons */}
-        <div className="mb-6">
-          <label className="block text-lg font-medium text-gray-700 mb-2">User Type</label>
-          <div className="flex space-x-4">
-            <label className="inline-flex items-center">
-              <input
-                type="radio"
-                value="ROLE_USER"
-                checked={formData.userType === 'ROLE_USER'}
-                onChange={() => setFormData({ ...formData, userType: 'ROLE_USER' })}
-                className="form-radio"
-              />
-              <span className="ml-2">User</span>
-            </label>
-            <label className="inline-flex items-center">
-              <input
-                type="radio"
-                value="ROLE_ADMIN"
-                checked={formData.userType === 'ROLE_ADMIN'}
-                onChange={() => setFormData({ ...formData, userType: 'ROLE_ADMIN' })}
-                className="form-radio"
-              />
-              <span className="ml-2">Admin</span>
-            </label>
-          </div>
-        </div>
-
-        {/* Submit Button */}
+        {/* Submit button */}
         <div className="text-center">
           <button
             type="submit"
@@ -300,6 +379,6 @@ function CreateUser() {
       </form>
     </div>
   );
-}
+};
 
 export default CreateUser;

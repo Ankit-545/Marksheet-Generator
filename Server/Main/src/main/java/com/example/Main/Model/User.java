@@ -2,8 +2,11 @@
 package com.example.Main.Model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -41,18 +44,18 @@ public class User {
     
     private String password;
     
-//    @ManyToOne // Many user can belong to one course
-//    @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
-//    @JsonBackReference
-//    private Course course;
-    @ManyToMany
-    @JoinTable(
-        name = "user_course", // Join table name
-        joinColumns = @JoinColumn(name = "user_id"), // Foreign key for User
-        inverseJoinColumns = @JoinColumn(name = "course_id") // Foreign key for Course
-    )
-    @JsonBackReference
-    private List<Course> course = new ArrayList<>();
+   @ManyToOne // Many user can belong to one course
+   @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
+   @JsonBackReference
+   private Course course;
+    // @ManyToMany  (fetch = FetchType.EAGER)
+    // @JoinTable(
+    //     name = "user_course", // Join table name
+    //     joinColumns = @JoinColumn(name = "user_id"), // Foreign key for User
+    //     inverseJoinColumns = @JoinColumn(name = "course_id") // Foreign key for Course
+    // )
+   
+    // private List<Course> course ;
     
     private String dept;
     

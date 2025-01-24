@@ -7,6 +7,8 @@ import com.example.Main.Model.User;
 import com.example.Main.Services.CourseService;
 import com.example.Main.Services.JWTService;
 import com.example.Main.Services.UserService;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -59,8 +61,12 @@ public class UserController {
     @PostMapping("/create/{course}")
     public ResponseEntity<?> createUser(@RequestBody User user,
             @PathVariable String course) {
-        List<Course> existingCourse = (List<Course>) courseService.getCourseByName(course);
-        user.setCourse(existingCourse);
+                System.out.println("User By React : " + user);
+                Course singleCourse =courseService.getCourseByName(course);
+        List<Course> existingCourse = new ArrayList<>();
+        existingCourse.add(singleCourse);
+        user.setCourse(singleCourse);
+        System.out.println("Hello User : "+ user);
         User existingUser = userService.getUserByEmail(user.getEmail());
         if (existingUser != null){
             return ResponseEntity.badRequest().body("Email : " + user.getEmail() + " is already registered");
