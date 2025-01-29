@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-
-// Importing Heroicons (Trash icon)
-import { TrashIcon } from '@heroicons/react/24/outline'; // Correct import path for Heroicons v2
+import axios from 'axios'; 
+import { TrashIcon } from '@heroicons/react/24/outline'; // Correct import path for Heroicons v2 
 
 function UserAccess() {
   const [users, setUsers] = useState([]);
@@ -29,11 +27,12 @@ function UserAccess() {
     }
   };
 
-  // Delete user function
-  const handleDeleteUser = async (userId) => {
+  // Delete user function by email
+  const handleDeleteUser = async () => {
     try {
       const token = localStorage.getItem('jwtToken');
-      await axios.delete(`http://localhost:8090/api/user/delete/${userId}`, {
+      console.log("Calling Delete API : ", userToDelete.email);
+      await axios.get(`http://localhost:8090/api/user/delete/${userToDelete.email}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -41,7 +40,9 @@ function UserAccess() {
       // After successful deletion, fetch the updated user list
       fetchAllUsers();
       setConfirmDelete(false); // Close the confirmation dialog
+      setUserToDelete(null); // Reset the user to delete
     } catch (err) {
+      console.log(err);
       setError('Failed to delete user');
     }
   };
@@ -113,7 +114,7 @@ function UserAccess() {
             <h3 className="text-lg mb-4">Are you sure you want to delete {userToDelete.firstName} {userToDelete.lastName}?</h3>
             <div className="flex justify-between">
               <button
-                onClick={() => handleDeleteUser(userToDelete.id)}
+                onClick={handleDeleteUser} // Call handleDeleteUser directly, no need to pass the email
                 className="bg-red-500 text-white py-2 px-4 rounded"
               >
                 Yes, Delete

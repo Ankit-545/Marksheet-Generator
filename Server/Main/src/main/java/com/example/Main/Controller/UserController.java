@@ -1,5 +1,4 @@
 
-
 package com.example.Main.Controller;
 
 import com.example.Main.Model.Course;
@@ -7,10 +6,11 @@ import com.example.Main.Model.User;
 import com.example.Main.Services.CourseService;
 import com.example.Main.Services.JWTService;
 import com.example.Main.Services.UserService;
-
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -61,12 +61,10 @@ public class UserController {
     @PostMapping("/create/{course}")
     public ResponseEntity<?> createUser(@RequestBody User user,
             @PathVariable String course) {
-                System.out.println("User By React : " + user);
-                Course singleCourse =courseService.getCourseByName(course);
-        List<Course> existingCourse = new ArrayList<>();
-        existingCourse.add(singleCourse);
-        user.setCourse(singleCourse);
-        System.out.println("Hello User : "+ user);
+        Course singleCourse = courseService.getCourseByName(course);
+         singleCourse.getUser().add(user);
+       
+        user.getCourse().add(singleCourse);
         User existingUser = userService.getUserByEmail(user.getEmail());
         if (existingUser != null){
             return ResponseEntity.badRequest().body("Email : " + user.getEmail() + " is already registered");
@@ -79,7 +77,7 @@ public class UserController {
 
         @GetMapping("/delete/{email}")
         public ResponseEntity<?> deleteUser(
-                @PathVariable String email) {
+                @PathVariable String email) {                                         // Del;ete api not working
             
             User existingUser = userService.getUserByEmail(email);
             if (existingUser != null){
@@ -140,6 +138,61 @@ public class UserController {
     
     
     
+        @PostMapping("/send/{email}")
+    public ResponseEntity<?> sendOTP(@PathVariable String email) {
+        
+   User existingUser = userService.getUserByEmail(email);
+            if (existingUser != null){
+                userService.sendOTP(existingUser);
+                return ResponseEntity.ok().body("OTP send to "+ email);
+            }
+
+            return ResponseEntity.badRequest().body("User Not Found");
+    }
+
+    @PostMapping("/verify/{email}/{otp}")
+    public ResponseEntity<?> verifyOTP(@PathVariable String email,@PathVariable String otp) {
+         User existingUser = userService.getUserByEmail(email);
+            if (existingUser != null){
+               if(existingUser.getOtp().equals(otp) ){
+                   if(existingUser.getOtpGeneratedTime().isAfter(LocalDateTime.now().minusMinutes(2))){
+                       return ResponseEntity.ok().body("OTP verified");
+                   }
+                   else{
+                       return ResponseEntity.badRequest().body("OTP Expired");
+                   }
+               }
+               else{
+                   return ResponseEntity.badRequest().body("OTP Invalid");
+               }
+            }
+
+            return ResponseEntity.badRequest().body("User Not Found");
+    }
     
+           @GetMapping("/subject/{email}")
+    public ResponseEntity<List<String>> getAllSubjectNames(@PathVariable String email) {
+         User existingUser = userService.getUserByEmail(email);
+         List<String> course = existingUser.getSubject();
+        return ResponseEntity.ok(course);
+    }
+    
+              @GetMapping("/subjectCode/{email}")
+    public ResponseEntity<List<String>> getAllSubjectCodeNames(@PathVariable String email) {
+         User existingUser = userService.getUserByEmail(email);
+         List<String> course = existingUser.getSubjectCode();
+        return ResponseEntity.ok(course);
+    }
+    
+                  @GetMapping("/course/{email}")
+    public ResponseEntity<List<String>> getAllCourseNames(@PathVariable String email) {
+         User existingUser = userService.getUserByEmail(email);
+         List<Course> course = existingUser.getCourse();
+            List<String> courseNames = course.stream()
+                                      .map(Course::getName) // Course has a getName() method
+                                      .distinct()
+                                      .collect(Collectors.toList());
+        return ResponseEntity.ok(courseNames);
+    }
     
 }

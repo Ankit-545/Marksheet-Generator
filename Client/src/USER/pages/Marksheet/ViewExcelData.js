@@ -9,56 +9,115 @@ const ViewExcelData = () => {
 
   const { excelData, courseName, academicYear, semester, subjectCode } = location.state || {};
 
-  // State for loading and errors
+  // State for loading, errors, OTP, and modal
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [otpSent, setOtpSent] = useState(false); // Track OTP sent status
+  const [otp, setOtp] = useState(""); // Store OTP entered by the user
+  const [isOtpVerified, setIsOtpVerified] = useState(false); // Whether OTP is verified
+  const [otpError, setOtpError] = useState(null); // Error for OTP validation
+  const [timer, setTimer] = useState(60); // Timer for 1 minute
+  const [progress, setProgress] = useState(100); // Progress bar (in percentage)
+  const [isOtpModalOpen, setIsOtpModalOpen] = useState(false); // Modal state
 
-  // Format data for submission
-  const formatDataForSubmission = () => {
-    if (!excelData) return [];
+  const email = localStorage.getItem('userEmail');
 
-    const headers = excelData[0];
-    const data = excelData.slice(1);
+  useEffect(() => {
+    let interval;
+    if (otpSent && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+        setProgress((prev) => Math.max(0, (prev - (100 / 60))));
+      }, 1000);
+    }
 
-    const formattedData = data
-      .filter(row => row.some(cell => cell !== null && cell !== "")) // Filter out empty rows
-      .map((row) => {
-        const [pnr, name, theory, practical, internal, seatNo] = row;
+    // Clear interval when timer reaches 0 or OTP is verified
+    if (timer === 0 || isOtpVerified) {
+      clearInterval(interval);
+    }
 
-        // Return the desired format
-        return {
-          pnr: pnr || "-", // Fallback to "-" if value is missing
-          seatNo: seatNo || "-",
-          name: name || "-",
-          academicYear: academicYear || "-",
-          sem: semester || "-",
-          marks: [
-            {
-              theory: theory || "0", // Fallback to "-" if value is missing
-              practical: practical || "0",
-              internal: internal || "0",
-            },
-          ],
-        };
-      });
+    return () => clearInterval(interval); // Cleanup interval on component unmount
+  }, [otpSent, timer, isOtpVerified]);
 
-    return formattedData;
+  // Send OTP to the user
+  const sendOtp = async () => {
+    try {
+      const token = localStorage.getItem('jwtToken');
+      const response = await axios.post(
+        `${api}/api/user/send/${email}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        setOtpSent(true);
+        setTimer(60); // Reset timer to 60 seconds
+        setProgress(100); // Reset progress bar
+        setIsOtpModalOpen(true); // Open OTP modal
+        alert("OTP sent to your registered contact!");
+      } else {
+        setError("Failed to send OTP. Please try again.");
+      }
+    } catch (error) {
+      setError("Failed to send OTP. Please try again.");
+    }
+  };
+
+  // Handle OTP verification
+  const handleVerifyOtp = async () => {
+    if (!otp) {
+      setOtpError("Please enter the OTP.");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('jwtToken');
+      const response = await axios.post(
+        `${api}/api/user/verify/${email}/${otp}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        setIsOtpVerified(true);
+        setOtpError(null); // Clear any previous OTP error
+        handleSubmit(); // Proceed with submission
+      } else {
+        setOtpError("Invalid OTP. Please try again.");
+      }
+    } catch (error) {
+      setOtpError("Error verifying OTP. Please try again.");
+    }
   };
 
   // Handle submit functionality
   const handleSubmit = async () => {
+    if (!isOtpVerified) {
+      // If OTP is not verified yet, trigger OTP sending and show OTP modal
+      if (!otpSent) {
+        sendOtp();
+      }
+      return; // Prevent submission until OTP is verified
+    }
+
     setLoading(true);
     setError(null);
 
     try {
       const payload = formatDataForSubmission();
-      console.log("Payload : "+payload)
-      // Log the payload to console before submitting
-      console.log("Formatted Payload:", JSON.stringify(payload, null, 2));
-const token = localStorage.getItem('jwtToken');
+      const token = localStorage.getItem('jwtToken');
       const response = await axios.post(
         `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
-        payload,{
+        payload,
+        {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -67,22 +126,41 @@ const token = localStorage.getItem('jwtToken');
 
       if (response.status === 200) {
         alert("Data has been submitted successfully!");
-        console.log("Server Response:", response.data);
         navigate(-1); // Navigate to the previous page after successful submission
       } else {
         alert("Something went wrong. Please try again.");
       }
     } catch (error) {
-      console.error("Error submitting data:", error.response.data || error.message || error );
-      setError(error.response.data);
+      setError("Error submitting data. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Handle back navigation
   const handleBack = () => {
     navigate(-1); // Navigate to the previous page
+  };
+
+  const formatDataForSubmission = () => {
+    if (!excelData) return [];
+    const data = excelData.slice(1); // Skip header row
+    return data.map((row) => {
+      const [pnr, name, theory, practical, internal, seatNo] = row;
+      return {
+        pnr: pnr || "-",
+        seatNo: seatNo || "-",
+        name: name || "-",
+        academicYear: academicYear || "-",
+        sem: semester || "-",
+        marks: [
+          {
+            theory: theory || "0",
+            practical: practical || "0",
+            internal: internal || "0",
+          },
+        ],
+      };
+    });
   };
 
   if (!excelData) {
@@ -102,14 +180,12 @@ const token = localStorage.getItem('jwtToken');
     );
   }
 
-  // Calculate the total number of students
   const totalStudents = excelData ? excelData.length - 1 : 0; // Exclude header row
 
   return (
     <div className="container mx-auto p-6 max-w-5xl bg-gray-50">
       <h2 className="text-3xl font-extrabold text-center text-blue-600 mb-6">View Syllabus Data</h2>
 
-      {/* Course Information Section (Table format) */}
       <div className="mb-6 bg-white shadow-md rounded-lg p-6 text-lg leading-relaxed">
         <h3 className="text-2xl font-semibold text-gray-800 mb-4">Course Information</h3>
         <table className="min-w-full table-auto border-collapse">
@@ -134,13 +210,6 @@ const token = localStorage.getItem('jwtToken');
         </table>
       </div>
 
-      {/* Total Students Section */}
-      <div className="mb-6 bg-white shadow-md rounded-lg p-6 text-lg leading-relaxed">
-        <h3 className="text-2xl font-semibold text-gray-800 mb-4">Total Number of Students</h3>
-        <p className="text-lg font-medium text-gray-700">{totalStudents} students</p>
-      </div>
-
-      {/* Render Excel Data Section */}
       <div className="relative bg-white shadow-lg rounded-lg p-4 mb-6">
         <div className="overflow-x-auto">
           <table className="min-w-full table-auto border-collapse border border-gray-300 text-base">
@@ -171,7 +240,6 @@ const token = localStorage.getItem('jwtToken');
         </div>
       </div>
 
-      {/* Buttons Section */}
       <div className="flex justify-between mt-6">
         <button
           onClick={handleBack}
@@ -181,12 +249,86 @@ const token = localStorage.getItem('jwtToken');
         </button>
         <button
           onClick={handleSubmit}
-          disabled={loading}
           className={`px-6 py-2 text-white rounded-md shadow ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"}`}
         >
           {loading ? "Submitting..." : "Submit"}
         </button>
       </div>
+
+      {/* OTP Modal */}
+      {otpSent && isOtpModalOpen && (
+        <div className="fixed inset-0 bg-gray-500 bg-opacity-50 flex justify-center items-center">
+          <div className="bg-white p-6 rounded-lg shadow-xl w-96 max-w-md transform transition-all duration-300">
+            <h3 className="text-lg font-semibold text-gray-700 mb-4">Enter OTP</h3>
+            <input
+              type="text"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            {otpError && (
+              <div className="flex items-center text-red-500 text-sm mb-4">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth="2"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M18 6L6 18M6 6l12 12"
+                  />
+                </svg>
+                {otpError}
+              </div>
+            )}
+
+            {/* Progress Bar */}
+            <div className="relative pt-2 mb-4">
+              <div className="absolute top-0 left-0 w-full h-2 bg-gray-200 rounded-full"></div>
+              <div
+                className="absolute top-0 left-0 h-2 bg-blue-500 rounded-full"
+                style={{ width: `${progress}%` }}
+              ></div>
+            </div>
+
+            {/* Timer */}
+            <div className="text-center text-xl mb-4">
+              <span>{timer} seconds remaining</span>
+            </div>
+
+            <div className="flex justify-between">
+              <button
+                onClick={handleVerifyOtp}
+                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+              >
+                Verify OTP
+              </button>
+              <button
+                onClick={() => {
+                  setOtpSent(false);
+                  setIsOtpModalOpen(false); // Close OTP modal
+                }}
+                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setOtpSent(false);
+                  sendOtp(); // Resend OTP
+                }}
+                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400"
+              >
+                Resend OTP
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Error Message */}
       {error && <p className="text-red-500 text-center mt-4">{error}</p>}

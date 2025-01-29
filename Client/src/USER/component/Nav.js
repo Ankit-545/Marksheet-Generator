@@ -42,7 +42,7 @@ function Nav() {
 const token = localStorage.getItem('jwtToken'); // Retrieve the token from localStorage
 
 const responses = await Promise.all([
-  axios.get('http://localhost:8090/api/courses/name', {
+  axios.get(`http://localhost:8090/api/user/course/${email}`, {
     headers: {
       Authorization: `Bearer ${token}`, // Set Authorization header with JWT token
     },

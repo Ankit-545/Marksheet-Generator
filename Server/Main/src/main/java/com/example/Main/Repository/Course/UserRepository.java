@@ -12,7 +12,6 @@ public interface UserRepository extends JpaRepository<User, Long>{
 
     public User findByEmailAndPassword(String email, String password);
 
-    public Optional<User>
-         deleteByEmail(String email);
+    public void deleteByEmail(String email);
     
 }

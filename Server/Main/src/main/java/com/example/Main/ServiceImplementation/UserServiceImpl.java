@@ -1,11 +1,14 @@
 
 package com.example.Main.ServiceImplementation;
+import com.example.Main.EmailTemplate;
 import com.example.Main.Model.User;
 import com.example.Main.Repository.Course.UserRepository;
 import com.example.Main.Services.UserService;
 import jakarta.transaction.Transactional;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +17,10 @@ public class UserServiceImpl implements UserService{
 
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private EmailTemplate emailTemplate ;
+    
     
     @Override
     public User save(User user) {
@@ -37,9 +44,21 @@ public class UserServiceImpl implements UserService{
 
     @Override
     @Transactional
-    public Optional<User> deleteUser(User existingUser) {
-        return userRepository.deleteByEmail(existingUser.getEmail());
+    public void deleteUser(User existingUser) {
+        userRepository.deleteByEmail(existingUser.getEmail());
        
+    }
+    
+    
+    @Override
+    public void sendOTP(User user) {
+         Random random = new Random();
+        int randomNumber = random.nextInt(100000, 999999);
+        emailTemplate.sendOTP(user.getEmail(),Integer.toString(randomNumber));
+        user.setOtp(Integer.toString(randomNumber));
+        user.setOtpGeneratedTime(LocalDateTime.now());
+        userRepository.save(user);
+        
     }
     
 }

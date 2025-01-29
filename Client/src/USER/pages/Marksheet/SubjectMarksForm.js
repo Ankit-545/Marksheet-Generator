@@ -20,6 +20,7 @@ const SubjectMarksForm = () => {
   const [error, setError] = useState(null);
   const [selectedSubjectName, setSelectedSubjectName] = useState("");
   const [excelData, setExcelData] = useState({});
+  const [selectedDataType, setSelectedDataType] = useState(""); // New state to store selected data type (Theory/Practical/Internal)
   const [isDataSent, setIsDataSent] = useState({});
 
   // Effect to update `formData` when `selectedFilters` change
@@ -42,8 +43,9 @@ const SubjectMarksForm = () => {
 
     try {
       const token = localStorage.getItem('jwtToken');
+      const email = localStorage.getItem('userEmail');
       const response = await axios.get(
-        `${process.env.REACT_APP_API}/${courseName}/${academicYear}/syllabus/${semester}`,{
+        `${process.env.REACT_APP_API}/api/user/subjectCode/${email}`,{
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -51,6 +53,7 @@ const SubjectMarksForm = () => {
       );
 
       if (response.data?.length > 0) {
+        console.log("Subject Name", response.data);
         setSubjects(response.data);
       } else {
         setSubjects([]);
@@ -92,6 +95,7 @@ const SubjectMarksForm = () => {
       subjectCode: selectedSubjectName,
       excelData: excelData[selectedSubjectName],
       ...formData,
+      selectedDataType,
     });
 
     navigate("/home/ViewExcelData", {
@@ -99,6 +103,7 @@ const SubjectMarksForm = () => {
         subjectCode: selectedSubjectName,
         excelData: excelData[selectedSubjectName],
         ...formData,
+        selectedDataType, // Pass selected data type as well
       },
     });
   };
@@ -142,10 +147,31 @@ const SubjectMarksForm = () => {
                 Choose a Subject
               </option>
               {subjects.map((subject) => (
-                <option key={subject.subjectCode} value={subject.subjectCode}>
-                  {subject.subjectCode}
+                <option key={subject} value={subject}>
+                  {subject}
                 </option>
               ))}
+            </select>
+          </div>
+        )}
+
+        {/* Dropdown to select the data type (Theory/Internal/Practical) */}
+        {selectedSubjectName && (
+          <div className="mb-6">
+            <label className="block text-sm font-semibold text-gray-700 mb-1">
+              Select Data Type
+            </label>
+            <select
+              value={selectedDataType}
+              onChange={(e) => setSelectedDataType(e.target.value)}
+              className="w-full border p-3 rounded-md"
+            >
+              <option value="" disabled>
+                Choose a Data Type
+              </option>
+              <option value="Theory">Theory</option>
+              <option value="Practical">Practical</option>
+              <option value="Internal">Internal</option>
             </select>
           </div>
         )}

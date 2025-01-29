@@ -38,7 +38,7 @@ function ComputeMarks() {
 
       // Make the API call to compute marks
       const response = await axios.post(
-        `http://localhost:8090/api/student/computeMarks/${marksData.courseName}/${marksData.academicYear}/${marksData.semester}`,
+        `http://localhost:8090/api/student/computeMarks/${marksData.courseName}/${marksData.academicYear}/${marksData.semester}`,{},
         {
           headers: {
             Authorization: `Bearer ${token}`,  // Add authorization header if needed

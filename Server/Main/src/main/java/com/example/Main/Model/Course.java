@@ -1,7 +1,8 @@
+// course.java 
+
 package com.example.Main.Model;
 
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -28,7 +29,7 @@ public class Course {
    
     private String courseCode;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "course" , cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JsonManagedReference
     @ToString.Exclude // Prevents circular reference in toString
     private List<Syllabus> syllabus = new ArrayList<>();
@@ -37,8 +38,8 @@ public class Course {
     private String academicYear; 
     
     @ManyToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    @JsonManagedReference
-   // @ToString.Exclude // Prevents circular reference in toString
+    @JsonIgnore
+    @ToString.Exclude // Prevents circular reference in toString
     private List<User> user = new ArrayList<>();
-        
+
 }
