@@ -28,6 +28,7 @@ import DownloadTemplate from '../pages/Template/DownloadTemplate';
 import AdminProfile from '../../Admin/Component/AdminProfile';
 import ComputeMarks from '../pages/Marksheet/ComputeMarks';
 import ATKT from '../pages/Marksheet/ATKT';
+import GiveAccess from '../../Admin/Pages/User Acess/GiveUser';
 
 
 function Direction() {
@@ -49,6 +50,7 @@ function Direction() {
           <Route path="StudentDetail" element={<StudentDetail />} />
           <Route path="AddSyllabus" element={<AddSyllabus />} />
          <Route path="syllabus-details" element={<SyllabusDetails />} />
+         <Route path="GiveAccess" element={<GiveAccess/>} />
         </Route>
 
 
