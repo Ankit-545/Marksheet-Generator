@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { FaUser, FaRegEdit, FaSchool, FaUsers, FaSignOutAlt } from 'react-icons/fa'; // Import icons from react-icons
+import { FaUser, FaRegEdit, FaSchool, FaUsers, FaSignOutAlt, FaUserPlus, FaBook, FaKey } from 'react-icons/fa'; // Added FaKey for the Give Access icon
 
 function AdminSidenav({ onSelect }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -53,7 +53,7 @@ function AdminSidenav({ onSelect }) {
 
             {/* Revaluation Link with Icon */}
             <NavLink
-              to="/admin/Revaluation"
+              to="/Admin/Revaluation"
               className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
               onClick={() => handleLinkClick('Revaluation')}
             >
@@ -62,7 +62,7 @@ function AdminSidenav({ onSelect }) {
 
             {/* Student Data Link with Icon */}
             <NavLink
-              to="/admin/StudentData"
+              to="/Admin/"
               className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
               onClick={() => handleLinkClick('Student Data')}
             >
@@ -71,7 +71,7 @@ function AdminSidenav({ onSelect }) {
 
             {/* User Data Link with Icon */}
             <NavLink
-              to="/admin/UserAcess"
+              to="/Admin/UserAcess"
               className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
               onClick={handleShowUsers}
             >
@@ -80,23 +80,40 @@ function AdminSidenav({ onSelect }) {
 
             {/* Create User Link with Icon */}
             <NavLink
-              to="/admin/CreateUser"
+              to="/Admin/CreateUser"
               className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
               onClick={() => handleLinkClick('Create User')}
             >
               <FaUser className="mr-4 text-xl text-black" /> Create User
             </NavLink>
-          </nav>
 
-          {/* Logout Button with red background */}
-          <div className="p-4 mt-4">
+            {/* Add Student Link with Icon */}
             <NavLink
-              to="/Start"
-              className="flex items-center px-5 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-all ease-in-out"
+              to="/Admin/StudentData"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Add Student')}
             >
-              <FaSignOutAlt className="mr-4 text-xl text-white" /> Logout
+              <FaUserPlus className="mr-4 text-xl text-black" /> Add Student
             </NavLink>
-          </div>
+
+            {/* Add Syllabus Link with Icon */}
+            <NavLink
+              to="/Admin/AddSyllabus"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Add Syllabus')}
+            >
+              <FaBook className="mr-4 text-xl text-black" /> Add Syllabus
+            </NavLink>
+
+            {/* New Link: Give Access to User with Icon */}
+            <NavLink
+              to="/Admin/GiveAccess"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Give Access')}
+            >
+              <FaKey className="mr-4 text-xl text-black" /> Give Access to User
+            </NavLink>
+          </nav>
         </aside>
       )}
     </div>

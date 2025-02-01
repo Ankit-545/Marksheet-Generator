@@ -1,21 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, useLocation , useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useFilterContext } from './FilterContext'; // Import the useFilterContext hook
 import { useUser } from "../../Context/UserContext";  // Access user data from context
+
 function Nav() {
-
-
   const location = useLocation();
   const { user, logout } = useUser();  // Assuming you are getting the user context here
-  const [userData, setUserData] = useState(null); 
-  const [loading, setLoading] = useState(true); 
-  const [error, setError] = useState(null);        
-  const navigate = useNavigate();  
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   const email = localStorage.getItem('userEmail');
   const token = localStorage.getItem('jwtToken');
-
 
   const { selectedFilters, updateSelectedFilters } = useFilterContext(); // Access and update the context
   const [filters, setFilters] = useState({
@@ -33,28 +31,24 @@ function Nav() {
     semester: false,
   });
 
-
-
   // Fetch the filter data
   useEffect(() => {
     const fetchFilters = async () => {
       try {
-const token = localStorage.getItem('jwtToken'); // Retrieve the token from localStorage
+        const token = localStorage.getItem('jwtToken'); // Retrieve the token from localStorage
 
-const responses = await Promise.all([
-  axios.get(`http://localhost:8090/api/user/course/${email}`, {
-    headers: {
-      Authorization: `Bearer ${token}`, // Set Authorization header with JWT token
-    },
-  }),
-  axios.get('http://localhost:8090/api/courses/year', {
-    headers: {
-      Authorization: `Bearer ${token}`, // Add Authorization header
-      
-    },
-  }),
-]);
-
+        const responses = await Promise.all([
+          axios.get(`http://localhost:8090/api/user/course/${email}`, {
+            headers: {
+              Authorization: `Bearer ${token}`, // Set Authorization header with JWT token
+            },
+          }),
+          axios.get('http://localhost:8090/api/courses/year', {
+            headers: {
+              Authorization: `Bearer ${token}`, // Add Authorization header
+            },
+          }),
+        ]);
 
         const [coursesResponse, yearsResponse] = responses;
         setFilters({
@@ -121,8 +115,6 @@ const responses = await Promise.all([
     });
   };
 
-
-
   // Profile function triggered when profile button is clicked
   const profile = async () => {
     try {
@@ -132,7 +124,7 @@ const responses = await Promise.all([
             Authorization: `Bearer ${token}`,
           },
         });
-        
+
         setUserData(response.data);
         localStorage.setItem('userData', JSON.stringify(response.data)); // Save user data to localStorage
         navigate('/home/UserProfileView');  // Redirect to UserProfileView page
@@ -146,7 +138,6 @@ const responses = await Promise.all([
       console.error('Error fetching user data:', err);
     }
   };
-
 
   // Select option from dropdown
   const selectOption = (dropdown, value) => {
@@ -202,10 +193,10 @@ const responses = await Promise.all([
               {dropdownOpen.student && (
                 <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5 z-50">
                   <div className="py-1" role="menu" aria-orientation="vertical">
-                    {['Student', 'Add Student', 'See Student'].map((option, index) => (
+                    {['Student', 'See Student'].map((option, index) => (
                       <NavLink
                         key={index}
-                        to={option === 'Add Student' ? '/home/StudentData' : option === 'See Student' ? '/home/ShowStudentData' : '#'}
+                        to={option === 'See Student' ? '/home/ShowStudentData' : '#'}
                         onClick={() => selectOption('student', option)}
                         className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
                         role="menuitem"
@@ -239,10 +230,10 @@ const responses = await Promise.all([
               {dropdownOpen.syllabus && (
                 <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5 z-50">
                   <div className="py-1" role="menu" aria-orientation="vertical">
-                    {['Syllabus', 'Add Syllabus', 'See Syllabus'].map((option, index) => (
+                    {['Syllabus', 'See Syllabus'].map((option, index) => (
                       <NavLink
                         key={index}
-                        to={option === 'Add Syllabus' ? '/home/AddSyllabus' : option === 'See Syllabus' ? '/home/ShowSyllabusData' : '#'}
+                        to={option === 'See Syllabus' ? '/home/ShowSyllabusData' : '#'}
                         onClick={() => selectOption('syllabus', option)}
                         className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
                         role="menuitem"

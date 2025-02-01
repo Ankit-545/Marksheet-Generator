@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFilterContext } from '../../component/FilterContext'; // Import useFilterContext hook
+import { useFilterContext } from '../../../USER/component/FilterContext'; // Import useFilterContext hook
 import * as XLSX from 'xlsx';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate hook
 
@@ -97,7 +97,7 @@ function AddSyllabus() {
     // Proceed with form submission if validation passes
     if (validateForm()) {
       // If validation is successful, navigate to the syllabus details page
-      navigate('/home/syllabus-details', {
+      navigate('/Admin/syllabus-details', {
         state: {
           formData, // Pass form data
           excelData, // Pass parsed excel data

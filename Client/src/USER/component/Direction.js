@@ -5,12 +5,12 @@ import CourseDataForm from '../../Admin/Pages/Course/CourseDataForm';
 import ShowCourse from '../../Admin/Pages/Course/ShowCourse';
 import StudentData from '../pages/Students/StudentData';
 import MarkSheet from '../pages/Marksheet/ViewExcelData';
-import AddSyllabus from '../pages/Syllabus/AddSyllabus';
-import SyllabusDetails from '../pages/Syllabus/SyllabusDetails';
-import StudentDetail from '../pages/Students/StudentDetail';
+import AddSyllabus from '../../Admin/Pages/Syllabus/AddSyllabus';
+import SyllabusDetails from '../../Admin/Pages/Syllabus/SyllabusDetails';
+import StudentDetail from '../../Admin/Pages/Student/StudentDetail';
 import Startpage from './Startpage';
 import Login from './Login';
-import AddStudent from '../pages/Students/AddStudent';
+import AddStudent from '../../Admin/Pages/Student/AddStudent';
 import ShowStudentData from '../pages/Students/ShowStudentData';
 import StudentDetailsPage from '../pages/Students/StudentDetailsPage';
 import ShowSyllabusData from '../pages/Syllabus/ShowSyllabusData';
@@ -45,6 +45,10 @@ function Direction() {
           <Route path="ShowCourse" element={<ShowCourse />} />
           <Route path="CreateUser" element={<CreateUser/>}/>
           <Route path='UserAcess' element={<UserAcess/>}/>
+          <Route path="StudentData" element={<AddStudent />} />
+          <Route path="StudentDetail" element={<StudentDetail />} />
+          <Route path="AddSyllabus" element={<AddSyllabus />} />
+         <Route path="syllabus-details" element={<SyllabusDetails />} />
         </Route>
 
 
@@ -57,12 +61,10 @@ function Direction() {
           <Route path="ShowSyllabusData" element={<ShowSyllabusData />} />
           <Route path="SyllabusDetailsPage" element={<SyllabusDetailsPage />} />
           <Route path="StudentProfile" element={<StudentProfile />} />
-          <Route path="StudentData" element={<AddStudent />} />
+        
           <Route path="ViewExcelData" element={<ViewExcelData />} />
           <Route path="SubjectMarksForm" element={<SubjectMarksForm />} />
-          <Route path="AddSyllabus" element={<AddSyllabus />} />
-          <Route path="StudentDetail" element={<StudentDetail />} />
-          <Route path="syllabus-details" element={<SyllabusDetails />} />
+         
           <Route path="ShowStudentData" element={<ShowStudentData />} />
           <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
           <Route path='UserProfileView' element={<UserProfileView />} />
