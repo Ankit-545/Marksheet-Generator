@@ -3,6 +3,7 @@ package com.example.Main.Model;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
@@ -29,5 +30,7 @@ public class Semester {
     @ToString.Exclude // Prevents circular reference in toString
     private List<Subject> subjects = new ArrayList<>(); // Each semester has many subjects
     
-    
+    private LocalDateTime startDate;
+      
+    private LocalDateTime endDate ;
 }

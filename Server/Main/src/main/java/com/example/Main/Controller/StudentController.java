@@ -194,7 +194,7 @@ public class StudentController {
             }
             break;
         }
-                            
+         System.out.println("Subject Marks is not exists");
         Student st;
                                     
         List<Student> lsm = new ArrayList<>();

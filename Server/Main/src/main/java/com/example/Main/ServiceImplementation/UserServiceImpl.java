@@ -45,6 +45,11 @@ public class UserServiceImpl implements UserService{
     @Override
     @Transactional
     public void deleteUser(User existingUser) {
+        System.out.println(existingUser.getEmail());
+            // Remove associations first
+    existingUser.getCourse().clear();  // Remove courses linked to user
+    userRepository.save(existingUser); // Update to detach from courses
+
         userRepository.deleteByEmail(existingUser.getEmail());
        
     }

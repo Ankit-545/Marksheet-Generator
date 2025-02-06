@@ -1,6 +1,7 @@
 package com.example.Main.Model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +22,7 @@ import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 
 @Entity
@@ -52,12 +54,14 @@ public class User {
 //    @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
 //    @JsonBackReference
 //    private Course course;
-    @ManyToMany(fetch = FetchType.EAGER,cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(fetch = FetchType.EAGER,cascade = CascadeType.ALL)
     @JoinTable(
         name = "user_course", // Join table name
         joinColumns = @JoinColumn(name = "user_id"), // Foreign key for User
         inverseJoinColumns = @JoinColumn(name = "course_id") // Foreign key for Course
     )
+    @ToString.Exclude
+     @JsonIgnore
     private List<Course> course = new ArrayList<>();
     
     private String dept;

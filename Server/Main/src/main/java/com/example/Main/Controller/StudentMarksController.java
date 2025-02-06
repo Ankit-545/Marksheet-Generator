@@ -15,11 +15,13 @@ import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
 import com.example.Main.Services.SyllabusService;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,6 +54,38 @@ public class StudentMarksController {
         this.studentMarksService = studentMarksService;
     }
     
+    
+    @PostMapping("/{courseName}/{academicYear}/{sem}/{start}/{end}")
+public ResponseEntity<?> setSemesterDates(
+        @PathVariable String courseName,
+        @PathVariable String academicYear,
+        @PathVariable String sem,
+        @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start,
+        @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end) {
+    
+    // Check if the course exists
+    Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+    if (existingCourse == null) {
+        return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
+    }
+    
+    // Iterate through syllabus to find the matching semester
+    for (Syllabus s : existingCourse.getSyllabus()) {
+        for (Semester ss : s.getSemesters()) {
+            if (ss.getName().equals(sem)) {
+                ss.setStartDate(start);
+                ss.setEndDate(end);
+                semesterService.saveSemester(ss); // Assuming there's a service to persist the update
+                return ResponseEntity.ok("Semester dates updated successfully.");
+            }
+        }
+    }
+    
+    return ResponseEntity.badRequest().body("Semester not found.");
+}
+
+    
+    
     @PostMapping("/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> compute(@PathVariable String courseName,
             @PathVariable String academicYear,
@@ -63,21 +97,34 @@ public class StudentMarksController {
     if (existingCourse == null) {
         return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
     }
+    
+
+    
+    LocalDateTime startDate = LocalDateTime.now();
+    LocalDateTime endDate = LocalDateTime.now().minusDays(1);
     List<Subject> sub  = new ArrayList<>();
    for ( Syllabus s: existingCourse.getSyllabus()){
        for (Semester ss : s.getSemesters()){
            System.out.println("ss.getName() : "+ss.getName());
            if (ss.getName().equals(sem)){
               sub.addAll(ss.getSubjects());
+             startDate = ss.getStartDate();
+             endDate = ss.getEndDate();
               System.out.println("sub : "+sub);
                break;
            }
        }
       
    }
-    
+   
+        List<Student> students ;
+       LocalDateTime now = LocalDateTime.now();
+    if ((now.isEqual(startDate) || now.isAfter(startDate)) && 
+    (now.isEqual(endDate) || now.isBefore(endDate))) {
+    // Perform the operation
+
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
-         List<Student> students =  student.stream()
+         students =  student.stream()
                                     .filter(stud -> stud.getSem().equals(sem) )
                                     .collect(Collectors.toList());
          
@@ -314,6 +361,11 @@ public class StudentMarksController {
          
           
        }
+    }
+    else{
+    return ResponseEntity.badRequest().body("Permission Denied");
+  
+}
     
          
            return ResponseEntity.ok("ok"+ students);

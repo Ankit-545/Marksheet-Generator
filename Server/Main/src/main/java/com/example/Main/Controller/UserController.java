@@ -82,7 +82,7 @@ public class UserController {
             User existingUser = userService.getUserByEmail(email);
             if (existingUser != null){
                 userService.deleteUser(existingUser);
-                System.out.println("user found");
+                System.out.println("user found : "+ existingUser);
                 return ResponseEntity.ok().body("User Deleted successfully");
             }
 
