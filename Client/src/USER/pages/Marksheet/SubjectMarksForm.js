@@ -169,9 +169,9 @@ const SubjectMarksForm = () => {
               <option value="" disabled>
                 Choose a Data Type
               </option>
-              <option value="Theory">Theory</option>
-              <option value="Practical">Practical</option>
-              <option value="Internal">Internal</option>
+              <option value="theory">Theory</option>
+              <option value="practical">Practical</option>
+              <option value="internal">Internal</option>
             </select>
           </div>
         )}

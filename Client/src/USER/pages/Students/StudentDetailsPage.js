@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { FaSearch } from 'react-icons/fa';  // Adding a search icon
 
 function StudentDetailsPage() {
   const location = useLocation();
@@ -24,7 +25,8 @@ function StudentDetailsPage() {
       try {
         const token = localStorage.getItem("jwtToken");
         const response = await axios.get(
-          `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}` ,{
+          `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}`,
+          {
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -73,10 +75,10 @@ function StudentDetailsPage() {
     setSearchQuery(query);
 
     // Filter students by name, pnr, or seatNo based on search query
-    const filtered = studentData.filter(student => 
+    const filtered = studentData.filter(student =>
       student.name.toLowerCase().includes(query.toLowerCase()) ||
-      //student.pnr.toLowerCase().includes(query.toLowerCase()) ||
-      student.seatNo.toLowerCase().includes(query.toLowerCase())
+      student.seatNo.toLowerCase().includes(query.toLowerCase()) ||
+      student.pnr.toLowerCase().includes(query.toLowerCase())
     );
     setFilteredStudents(filtered);
   };
@@ -95,11 +97,11 @@ function StudentDetailsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-6xl space-y-6">
+    <div className="container mx-auto p-6 max-w-6xl space-y-8">
       <h2 className="text-3xl font-semibold text-center text-green-600">Student Details</h2>
 
       {/* Course Information in Table Format */}
-      <div className="bg-white p-4 shadow rounded-md mb-6">
+      <div className="bg-white p-4 shadow-lg rounded-md mb-6">
         <h3 className="text-xl font-semibold mb-4">Course Information</h3>
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="bg-gray-100">
@@ -121,14 +123,17 @@ function StudentDetailsPage() {
 
       {/* Search Bar and Number of Students at the Top */}
       <div className="mb-6 flex justify-between items-center">
-        {/* Search Input */}
-        <input
-          type="text"
-          placeholder="Search by name or Seat No"
-          value={searchQuery}
-          onChange={handleSearchChange}
-          className="w-2/3 p-2 border border-gray-300 rounded-md"
-        />
+        {/* Search Input with Icon */}
+        <div className="flex items-center space-x-2 w-2/3">
+          <FaSearch className="text-gray-500" />
+          <input
+            type="text"
+            placeholder="Search by name, PRN or Seat No"
+            value={searchQuery}
+            onChange={handleSearchChange}
+            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+        </div>
 
         {/* Total Students */}
         <div className="text-lg font-medium text-gray-700">
@@ -137,7 +142,7 @@ function StudentDetailsPage() {
       </div>
 
       {/* List of Students */}
-      <div className="overflow-auto" style={{border: '1px solid #ddd', borderRadius: '8px' }}>
+      <div className="overflow-auto rounded-md border border-gray-300">
         <table className="min-w-full border-collapse border border-gray-300">
           <thead className="sticky top-0 bg-gray-100">
             <tr>
@@ -150,7 +155,7 @@ function StudentDetailsPage() {
             {filteredStudents.map((student, index) => (
               <tr
                 key={index}
-                className=" cursor-pointer hover:bg-gray-100"
+                className="cursor-pointer hover:bg-gray-100"
                 onClick={() => handleStudentClick(student)}
               >
                 <td className="border px-4 py-2">{student.name}</td>
@@ -163,12 +168,12 @@ function StudentDetailsPage() {
       </div>
 
       {/* Action Buttons at the Bottom */}
-      <div className="bg-white p-4 shadow rounded-md mt-6 flex justify-between items-center">
+      <div className="bg-white p-4 shadow-lg rounded-md mt-6 flex justify-between items-center">
         <div className="space-x-4">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="py-1 px-4 text-white bg-gray-600 rounded-md hover:bg-gray-700"
+            className="py-2 px-4 text-white bg-gray-600 rounded-md hover:bg-gray-700 transition duration-200"
           >
             Back
           </button>
@@ -176,7 +181,7 @@ function StudentDetailsPage() {
           <button
             type="button"
             onClick={handleDeleteAllStudents}
-            className="py-1 px-4 text-white bg-red-600 rounded-md hover:bg-red-700"
+            className="py-2 px-4 text-white bg-red-600 rounded-md hover:bg-red-700 transition duration-200"
           >
             Delete All Students
           </button>

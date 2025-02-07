@@ -5,12 +5,14 @@ import com.example.Main.Model.Course;
 import com.example.Main.Model.Semester;
 import com.example.Main.Model.Student;
 import com.example.Main.Model.StudentMarks;
+import com.example.Main.Model.Subject;
 import com.example.Main.Model.Syllabus;
 import com.example.Main.Services.CourseService;
 import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -185,19 +187,47 @@ public class StudentController {
                 .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
                 .collect(Collectors.toList());
 
-        for (Student s : students) {
-            for (StudentMarks sm : s.getMarks()) {
-                if (sm.getSubjectCode().equals(subjectCode)) {
-                    return ResponseEntity.badRequest().body("Subject Marks Already exists.");
-                }
+        // for (Student s : students) {
+        //     for (StudentMarks sm : s.getMarks()) {
+        //         if (sm.getSubjectCode().equals(subjectCode)) {
+        //             return ResponseEntity.badRequest().body("Subject Marks Already exists.");
+        //         }
                 
-            }
-            break;
-        }
+        //     }
+        //     break;
+        // }
          System.out.println("Subject Marks is not exists");
+
+
         Student st;
-                                    
+                  
+        
+        
+    
+    LocalDateTime startDate = LocalDateTime.now();
+    LocalDateTime endDate = LocalDateTime.now().minusDays(1);
+    List<Subject> sub  = new ArrayList<>();
+   for ( Syllabus s: existingCourse.getSyllabus()){
+       for (Semester ss : s.getSemesters()){
+           System.out.println("ss.getName() : "+ss.getName());
+           if (ss.getName().equals(sem)){
+              sub.addAll(ss.getSubjects());
+             startDate = ss.getStartDate();
+             endDate = ss.getEndDate();
+              System.out.println("sub : "+sub);
+               break;
+           }
+       }
+      
+   }
+   
+      //  List<Student> students ;
         List<Student> lsm = new ArrayList<>();
+       LocalDateTime now = LocalDateTime.now();
+    if ((now.isEqual(startDate) || now.isAfter(startDate)) && 
+    (now.isEqual(endDate) || now.isBefore(endDate))) {
+    // Perform the operation
+       
         for (Student s : students) {
             for (Student ss : studentmarks) {
                 if (s.getPnr().equals(ss.getPnr())) {
@@ -229,6 +259,10 @@ public class StudentController {
             }
 
         }
+    }
+    else{
+        return ResponseEntity.badRequest().body("Marks can be added only between " + startDate + " and " + endDate);
+    }
 
         System.out.println("Student Data : " + lsm);
         studentService.saveStudent(lsm);

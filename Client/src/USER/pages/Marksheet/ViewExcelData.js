@@ -7,13 +7,13 @@ const ViewExcelData = () => {
   const navigate = useNavigate();
   const api = process.env.REACT_APP_API;
 
-  const { excelData, courseName, academicYear, semester, subjectCode } = location.state || {};
+  const { excelData, courseName, academicYear, semester, subjectCode, selectedDataType } = location.state || {};
 
   // State for loading, errors, OTP, and modal
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [otpSent, setOtpSent] = useState(false); // Track OTP sent status
-  const [otp, setOtp] = useState(""); // Store OTP entered by the user
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]); // Store OTP entered by the user
   const [isOtpVerified, setIsOtpVerified] = useState(false); // Whether OTP is verified
   const [otpError, setOtpError] = useState(null); // Error for OTP validation
   const [timer, setTimer] = useState(60); // Timer for 1 minute
@@ -69,7 +69,8 @@ const ViewExcelData = () => {
 
   // Handle OTP verification
   const handleVerifyOtp = async () => {
-    if (!otp) {
+    const otpString = otp.join(""); // Join the OTP array to form the full OTP string
+    if (!otpString) {
       setOtpError("Please enter the OTP.");
       return;
     }
@@ -77,7 +78,7 @@ const ViewExcelData = () => {
     try {
       const token = localStorage.getItem('jwtToken');
       const response = await axios.post(
-        `${api}/api/user/verify/${email}/${otp}`,
+        `${api}/api/user/verify/${email}/${otpString}`,
         {},
         {
           headers: {
@@ -113,7 +114,9 @@ const ViewExcelData = () => {
 
     try {
       const payload = formatDataForSubmission();
+      payload.selectedDataType = selectedDataType;
       const token = localStorage.getItem('jwtToken');
+      console.log("Payload:", payload);
       const response = await axios.post(
         `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
         payload,
@@ -144,8 +147,34 @@ const ViewExcelData = () => {
   const formatDataForSubmission = () => {
     if (!excelData) return [];
     const data = excelData.slice(1); // Skip header row
+  
+    console.log("Processed Data:", data);
+  
     return data.map((row) => {
-      const [pnr, name, theory, practical, internal, seatNo] = row;
+      let temp = 0;
+      let pnr, name, seatNo, theory, practical, internal;
+  
+      // Conditionally destructure based on selectedDataType
+      switch (selectedDataType) {
+        case "theory":
+          [pnr, name, seatNo, theory] = row; // Destructure with only relevant values
+          temp = theory;
+          break;
+        case "practical":
+          [pnr, name, seatNo, practical] = row; // Destructure with only relevant values
+          temp = practical;
+          break;
+        case "internal":
+          [pnr, name, seatNo, internal] = row; // Destructure with only relevant values
+          temp = internal;
+          break;
+        default:
+          [pnr, name, seatNo, theory, practical, internal] = row; // Default destructuring
+          temp = 0; // Default temp value
+          break;
+      }
+  
+      // Return the formatted data
       return {
         pnr: pnr || "-",
         seatNo: seatNo || "-",
@@ -154,15 +183,14 @@ const ViewExcelData = () => {
         sem: semester || "-",
         marks: [
           {
-            theory: theory || "0",
-            practical: practical || "0",
-            internal: internal || "0",
+            [selectedDataType]: temp || 0, // Default to 0 if temp is not set
           },
         ],
       };
     });
   };
-
+  
+  
   if (!excelData) {
     return (
       <div className="container mx-auto p-6 max-w-5xl">
@@ -183,7 +211,7 @@ const ViewExcelData = () => {
   const totalStudents = excelData ? excelData.length - 1 : 0; // Exclude header row
 
   return (
-    <div className="container mx-auto p-6 max-w-5xl bg-gray-50">
+    <div className="container mx-auto p-6 max-w-5xl bg-gray-50 min-h-screen overflow-hidden">
       <h2 className="text-3xl font-extrabold text-center text-blue-600 mb-6">View Syllabus Data</h2>
 
       <div className="mb-6 bg-white shadow-md rounded-lg p-6 text-lg leading-relaxed">
@@ -260,12 +288,26 @@ const ViewExcelData = () => {
         <div className="fixed inset-0 bg-gray-500 bg-opacity-50 flex justify-center items-center">
           <div className="bg-white p-6 rounded-lg shadow-xl w-96 max-w-md transform transition-all duration-300">
             <h3 className="text-lg font-semibold text-gray-700 mb-4">Enter OTP</h3>
-            <input
-              type="text"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="flex justify-between mb-4">
+              {otp.map((digit, index) => (
+                <input
+                  key={index}
+                  type="text"
+                  value={digit}
+                  onChange={(e) => {
+                    const newOtp = [...otp];
+                    newOtp[index] = e.target.value.slice(0, 1); // Allow only 1 digit
+                    setOtp(newOtp);
+                    if (e.target.value && index < otp.length - 1) {
+                      document.getElementById(`otp-${index + 1}`).focus(); // Focus on next input
+                    }
+                  }}
+                  id={`otp-${index}`}
+                  maxLength="1"
+                  className="w-12 h-12 text-center text-xl border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              ))}
+            </div>
             {otpError && (
               <div className="flex items-center text-red-500 text-sm mb-4">
                 <svg
@@ -304,6 +346,7 @@ const ViewExcelData = () => {
               <button
                 onClick={handleVerifyOtp}
                 className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                disabled={loading}
               >
                 Verify OTP
               </button>

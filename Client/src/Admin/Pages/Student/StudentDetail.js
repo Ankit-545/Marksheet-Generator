@@ -19,7 +19,7 @@ function StudentDetail() {
 
       const newPayload = excelData.map((student) => ({
         pnr: student.PNR,
-        seatNo: student.SeatNo,
+        seatNo: student.seatNo,
         name: student.Name,
         academicYear: formData.academicYear,
         sem: formData.semester,
