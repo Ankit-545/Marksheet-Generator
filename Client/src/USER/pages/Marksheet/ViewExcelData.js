@@ -58,12 +58,14 @@ const ViewExcelData = () => {
         setTimer(60); // Reset timer to 60 seconds
         setProgress(100); // Reset progress bar
         setIsOtpModalOpen(true); // Open OTP modal
-        alert("OTP sent to your registered contact!");
+        alert(response.data);
       } else {
         setError("Failed to send OTP. Please try again.");
+        alert(response.data);
       }
     } catch (error) {
       setError("Failed to send OTP. Please try again.");
+      alert("Error: " + error.message);
     }
   };
 
@@ -91,11 +93,14 @@ const ViewExcelData = () => {
         setIsOtpVerified(true);
         setOtpError(null); // Clear any previous OTP error
         handleSubmit(); // Proceed with submission
+        alert(response.data);
       } else {
         setOtpError("Invalid OTP. Please try again.");
+        alert(response.data);
       }
     } catch (error) {
       setOtpError("Error verifying OTP. Please try again.");
+      alert("Error: " + error.message);
     }
   };
 
@@ -118,7 +123,7 @@ const ViewExcelData = () => {
       const token = localStorage.getItem('jwtToken');
       console.log("Payload:", payload);
       const response = await axios.post(
-        `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}`,
+        `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}/${selectedDataType}`,
         payload,
         {
           headers: {
@@ -128,13 +133,14 @@ const ViewExcelData = () => {
       );
 
       if (response.status === 200) {
-        alert("Data has been submitted successfully!");
+        alert( response.data);
         navigate(-1); // Navigate to the previous page after successful submission
       } else {
-        alert("Something went wrong. Please try again.");
+        alert( response.data);
       }
     } catch (error) {
       setError("Error submitting data. Please try again.");
+      alert("Some issue");
     } finally {
       setLoading(false);
     }
@@ -146,14 +152,14 @@ const ViewExcelData = () => {
 
   const formatDataForSubmission = () => {
     if (!excelData) return [];
-    const data = excelData.slice(1); // Skip header row
-  
+    const data = excelData.slice(1).filter(row => row.some(cell => cell)); // Skip header row
+
     console.log("Processed Data:", data);
-  
+
     return data.map((row) => {
       let temp = 0;
       let pnr, name, seatNo, theory, practical, internal;
-  
+
       // Conditionally destructure based on selectedDataType
       switch (selectedDataType) {
         case "theory":
@@ -173,7 +179,7 @@ const ViewExcelData = () => {
           temp = 0; // Default temp value
           break;
       }
-  
+
       // Return the formatted data
       return {
         pnr: pnr || "-",
@@ -189,8 +195,7 @@ const ViewExcelData = () => {
       };
     });
   };
-  
-  
+
   if (!excelData) {
     return (
       <div className="container mx-auto p-6 max-w-5xl">

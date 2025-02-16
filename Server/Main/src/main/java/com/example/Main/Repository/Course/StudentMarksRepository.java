@@ -9,4 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface StudentMarksRepository extends JpaRepository<StudentMarks, Long> {
     
+    @Override
+    public void delete(StudentMarks sm);
+    
 }

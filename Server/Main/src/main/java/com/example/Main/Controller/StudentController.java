@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -170,12 +171,13 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
 
-    @PostMapping("/save/{courseName}/{academicYear}/{sem}/{subjectCode}")
+    @PostMapping("/save/{courseName}/{academicYear}/{sem}/{subjectCode}/{type}")
     public ResponseEntity<?> saveMarks(@RequestBody List<Student> studentmarks,
             @PathVariable String courseName,
             @PathVariable String academicYear,
             @PathVariable String sem,
-            @PathVariable String subjectCode) {
+            @PathVariable String subjectCode,
+            @PathVariable String type ) {
 
         Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
         if (existingCourse == null) {
@@ -227,15 +229,47 @@ public class StudentController {
     if ((now.isEqual(startDate) || now.isAfter(startDate)) && 
     (now.isEqual(endDate) || now.isBefore(endDate))) {
     // Perform the operation
-       
+       boolean subjectCodeFound = false;
         for (Student s : students) {
             for (Student ss : studentmarks) {
                 if (s.getPnr().equals(ss.getPnr())) {
+                    System.out.println("PNR Matched");
                     st = studentService.findByPnrAndSem(s.getPnr(), s.getSem());
 
                     // Update marks for the student
+                
                     for (StudentMarks sm : ss.getMarks()) {
-                                        
+                        for (StudentMarks esm : s.getMarks()){
+                    System.out.println("ESM : "+esm);
+                        //
+                           if (esm.getSubjectCode().equals(subjectCode)) {
+                               System.out.println("SUBJECT CODE FOUND");
+                               subjectCodeFound = true;
+                        switch (type) {
+                            case "theory" -> {
+                                esm.setTheory(sm.getTheory());
+                                studentService.saveStudent(esm);
+                            }
+                            case "internal" -> {
+                                esm.setInternal(sm.getInternal());
+                                studentService.saveStudent(esm);
+                            }
+                            case "practical" -> {
+                                esm.setPractical(sm.getPractical());
+                                studentService.saveStudent(esm);
+                            }
+                            default -> {
+                            }
+                        }
+                             break;  
+                }
+                           } 
+                        }
+                       
+                           if(!subjectCodeFound){
+                               System.out.println("Subject code Not found");
+                           for (StudentMarks sm : ss.getMarks()) {
+                               System.out.print("CREATING NEW STUDENTMARKS");
                         StudentMarks newMarks = new StudentMarks();
                         newMarks.setSubject(subjectService.getNameBySubjectCode(subjectCode));
                         System.out.println("Subject Name with " + subjectCode + " : "
@@ -247,14 +281,18 @@ public class StudentController {
                         newMarks.setCredit(sm.getCredit());
                         newMarks.setStudent(st);
                         st.getMarks().add(newMarks); // Add marks to the student
-
+                        
+                           }
                     }
 
+
+                 
                     st.setCourse(existingCourse); // Set course for the student
                     lsm.add(st); // Add the student with updated marks to the list
 
                     break;
                 }
+                  
 
             }
 
@@ -270,8 +308,8 @@ public class StudentController {
         return ResponseEntity.ok(lsm);
     }
     
-    @PostMapping("/delete/marks/{courseName}/{academicYear}/{sem}/{subjectCode}")
-    public ResponseEntity<?> deleteMarks(@RequestBody List<Student> studentmarks,
+    @DeleteMapping("/delete/marks/{courseName}/{academicYear}/{sem}/{subjectCode}")
+    public ResponseEntity<?> deleteMarks(
             @PathVariable String courseName,
             @PathVariable String academicYear,
             @PathVariable String sem,
@@ -290,6 +328,7 @@ public class StudentController {
         for (Student s : students) {
             for (StudentMarks sm : s.getMarks()) {
                 if (sm.getSubjectCode().equals(subjectCode)) {
+                    System.out.println("delete SM:" + sm);
                     studentMarksService.delete(sm);
                 }
                 

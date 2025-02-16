@@ -90,5 +90,28 @@ public class Calculate {
         }
         return "F";
     }
+    
+public String extractNumber(String input) {
+    // Extract the numeric part until the first non-digit character is encountered
+    String numericPart = input.replaceAll("^[^0-9]*([0-9]+).*", "$1");
+    return numericPart.isEmpty() ? "0" : numericPart; // Return "0" if no numbers found
+}
+
+  public double extractAndSumNumbers(String input) {
+    // Split the string by '@' and get the numeric parts
+    String[] parts = input.split("@");
+
+    // Ensure both parts exist before processing
+    if (parts.length == 2) {
+        // Extract the numeric parts and handle them as needed
+        double firstNumber = Double.parseDouble(extractNumber(parts[0]));
+        double secondNumber = Double.parseDouble(extractNumber(parts[1]));
+
+        // Return the sum of the two numbers as a double
+        return firstNumber + secondNumber;
+    } else {
+        return 0.0;  // Return 0 if the input doesn't match the expected format
+    }
+}
 
 }

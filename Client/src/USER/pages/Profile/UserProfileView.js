@@ -61,24 +61,46 @@ function UserProfileView() {
   // Handle Reset Password Form Submission
   const handlePasswordReset = async () => {
     if (newPassword !== confirmPassword) {
-      alert("Passwords don't match");
+      alert("Passwords don't match");  // Show alert if passwords don't match
+      return;
+    }
+
+    // Check if token exists
+    if (!token) {
+      alert('User is not authenticated. Please log in again.');
       return;
     }
 
     try {
-      const response = await axios.post(
-        `${process.env.REACT_APP_API}/api/user/reset-password`,
-        { oldPassword, newPassword },
+      console.log("Sending reset password request...");
+      // Pass data as JSON in the body for a PUT request (Ensure server handles it)
+      const response = await axios.put(
+        `${process.env.REACT_APP_API}/api/user/resetPassword`,  // Using PUT request
+        {
+          email: email,          // Pass email as a body data
+          oldPassword: oldPassword,  // Pass oldPassword as body data
+          newPassword: newPassword,  // Pass newPassword as body data
+        },
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${token}`,  // Ensure token is included in the Authorization header
           },
         }
       );
-      alert('Password successfully updated');
-      setShowModal(false); // Close the modal after successful password reset
+
+      if (response.status === 200) {
+        alert('Password successfully updated');
+        setShowModal(false); // Close the modal after successful password reset
+      } else {
+        alert(response.data);  // Show the response message in alert
+      }
     } catch (err) {
-      alert('Failed to reset password');
+      if (err.response && err.response.data) {
+        alert(err.response.data);  // Show the error message from the server (e.g., "Old password is incorrect")
+      } else {
+        alert('Error during password reset. Please try again.');
+      }
+      console.error('Error during password reset:', err); // Log error for debugging
     }
   };
 
@@ -120,16 +142,16 @@ function UserProfileView() {
         )}
 
         {/* Buttons for logout and reset password */}
-        <div className="mt-8 flex space-x-4">
+        <div className="mt-8 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
           <button
             onClick={handleLogout}
-            className="w-1/2 py-2 px-4 bg-red-600 text-white rounded-lg hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full sm:w-1/2 py-2 px-4 bg-red-600 text-white rounded-lg hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500"
           >
             Logout
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="w-1/2 py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full sm:w-1/2 py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Reset Password
           </button>
@@ -139,10 +161,10 @@ function UserProfileView() {
       {/* Modal for Reset Password */}
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-          <div className="bg-white p-8 rounded-lg shadow-lg w-96">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-6">Reset Password</h2>
+          <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-8 text-center">Reset Password</h2>
 
-            <div className="space-y-4">
+            <div className="space-y-6">
               {/* Old Password */}
               <div>
                 <label className="block text-sm font-medium text-gray-600">Old Password</label>
@@ -150,7 +172,7 @@ function UserProfileView() {
                   type="password"
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   placeholder="Enter your old password"
                 />
               </div>
@@ -162,7 +184,7 @@ function UserProfileView() {
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   placeholder="Enter your new password"
                 />
               </div>
@@ -174,23 +196,23 @@ function UserProfileView() {
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   placeholder="Confirm your new password"
                 />
               </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="mt-6 flex justify-between">
+            <div className="mt-8 flex justify-between">
               <button
                 onClick={handleModalClose}
-                className="py-2 px-4 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                className="py-2 px-6 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
               >
                 Cancel
               </button>
               <button
                 onClick={handlePasswordReset}
-                className="py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="py-2 px-6 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 Reset Password
               </button>

@@ -24,6 +24,7 @@ public class SubjectMarks {
 
     private String internal;
 
+    
     private String practical;
 
     private String theory;

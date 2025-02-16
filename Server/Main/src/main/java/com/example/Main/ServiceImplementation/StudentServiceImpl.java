@@ -3,6 +3,7 @@ package com.example.Main.ServiceImplementation;
 
 import com.example.Main.Model.Course;
 import com.example.Main.Model.Student;
+import com.example.Main.Model.StudentMarks;
 import com.example.Main.Repository.Course.StudentRepository;
 import com.example.Main.Services.StudentService;
 import java.util.List;
@@ -34,6 +35,11 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void deleteByPnrAndSemAndAcademicYear(Student existingStudent) {
         studentRepository.deleteByPnrAndSemAndAcademicYear(existingStudent.getPnr(),existingStudent.getSem(),existingStudent.getAcademicYear());
+    }
+
+    @Override
+    public void saveStudent(StudentMarks esm) {
+        studentRepository.save(esm);
     }
 
 }

@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -132,6 +133,26 @@ public class UserController {
             }
        }
        System.out.println("5");
+       return ResponseEntity.badRequest().body("User is not Registered");
+      
+    }
+    
+        @PutMapping("/resetPassword")
+    public ResponseEntity<?> reset (@RequestBody Map<String, String> request){
+        User requiredUser = userService.getUserByEmail(request.get("email"));
+        System.out.println("1");
+       if (requiredUser != null){
+           // Check if the old password matches the stored password
+    if (!encoder.matches(request.get("oldPassword"), requiredUser.getPassword())) {
+        return ResponseEntity.badRequest().body("Old password is incorrect");
+    }
+            
+        requiredUser.setPassword(encoder.encode(request.get("newPassword")));
+        userService.save(requiredUser);
+        return ResponseEntity.ok().body("Password Change Successfully");
+            
+       }
+    
        return ResponseEntity.badRequest().body("User is not Registered");
       
     }

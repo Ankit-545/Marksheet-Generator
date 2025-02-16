@@ -152,15 +152,15 @@ public ResponseEntity<?> setSemesterDates(
                          sm.setCredit(str.getCredit());
           
                       }
-                      if(sm.getPractical().equals("0")){
+                      if(sm.getMin_practical().equals("0")){
                      String grade = "";
                      String result = "pass";
-                    if(Integer.parseInt(sm.getInternal()) < Integer.parseInt(sm.getMin_internal())){
+                    if(Integer.parseInt(calculate.extractNumber(sm.getInternal())) < Integer.parseInt(sm.getMin_internal())){
                             sm.setInternal(sm.getInternal()+"F");
                             result = "fail";
                         }
-                        if (Integer.parseInt(sm.getTheory()) < Integer.parseInt(sm.getMin_theory())) {
-                            if (Integer.parseInt(sm.getTheory()) < (Integer.parseInt(sm.getMin_theory()) - 3)) {
+                    if (Integer.parseInt(calculate.extractNumber(sm.getTheory())) < Integer.parseInt(sm.getMin_theory())) {
+                            if (Integer.parseInt(calculate.extractNumber(sm.getTheory())) < (Integer.parseInt(sm.getMin_theory()) - 3)) {
                                sm.setTheory(sm.getTheory()+"F");
                                 result = "fail";
                             } else {
@@ -168,9 +168,13 @@ public ResponseEntity<?> setSemesterDates(
                             }
                         }
                        int maxTotal = Integer.parseInt(sm.getMax_internal()) + Integer.parseInt(sm.getMax_theory());
+                       sm.setMax_total(calculate.extractNumber(String.valueOf(maxTotal)));
+                       
+                       int minTotal = Integer.parseInt(sm.getMin_internal()) + Integer.parseInt(sm.getMin_theory());
+                       sm.setMin_total(calculate.extractNumber(String.valueOf(minTotal)));
                        //int minTotal = Integer.parseInt(sm.getMin_internal()) + Integer.parseInt(sm.getMin_theory());
-                        Float Total = Float.parseFloat(sm.getInternal()) + Float.parseFloat(sm.getTheory());
-                
+                        Float Total = Float.parseFloat(calculate.extractNumber(sm.getInternal())) + Float.parseFloat(calculate.extractNumber(sm.getTheory()));
+                        sm.setTotal(calculate.extractNumber(String.valueOf(Total)));
                         if (result.equals("pass")) {
                 
                             grade = calculate.assignGrade(maxTotal, Total); 
@@ -188,10 +192,13 @@ public ResponseEntity<?> setSemesterDates(
                       else{
                         String result = "pass";
                       String grade =  ""; // calculate.grade(sm.getMax_practical(),sm.getMin_practical(),sm.getPractical());
-                      if (Integer.parseInt(sm.getPractical()) < Integer.parseInt(sm.getMin_practical())) {
+                      if (Integer.parseInt(calculate.extractNumber(sm.getPractical())) < Integer.parseInt(sm.getMin_practical())) {
                        sm.setPractical(sm.getPractical()+"F");
                         result = "fail";
                     }
+                      sm.setMin_total(sm.getMin_practical());
+                      sm.setMax_total(sm.getMax_practical());
+                      sm.setTotal(calculate.extractNumber(sm.getPractical()));
                    
                     if (result.equals("pass")) {
             
@@ -228,39 +235,40 @@ public ResponseEntity<?> setSemesterDates(
         AtomicInteger numbers = new AtomicInteger(0);
            List<StudentMarks> UpdatedlistofMarks = listOfMarks.stream().map( obj ->  
            {
-           if(Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())){
+           if(Integer.parseInt(calculate.extractNumber(obj.getTheory())) < Integer.parseInt(obj.getMin_theory())){
             count.incrementAndGet();
            }
            if(count.get() <= 2){
                
-            if(Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())){
-               numbers.addAndGet(Integer.parseInt(obj.getMin_theory()) - Integer.parseInt(obj.getTheory()));
+            if(Integer.parseInt(calculate.extractNumber(obj.getTheory())) < Integer.parseInt(obj.getMin_theory())){
+               numbers.addAndGet(Integer.parseInt(obj.getMin_theory()) - Integer.parseInt(calculate.extractNumber(obj.getTheory())));
                }
            }
            if(numbers.get() <= 7){
-            if(Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())){
-               obj.setTheory(obj.getTheory());
+            if(Integer.parseInt(calculate.extractNumber(obj.getTheory())) < Integer.parseInt(obj.getMin_theory())){
+                String newTheory = (Integer.parseInt(calculate.extractNumber(obj.getTheory()))+"*" +(Integer.parseInt(obj.getMin_theory()) - Integer.parseInt(calculate.extractNumber(obj.getTheory()))));
+               obj.setTheory(newTheory);
               // String grade = calculate.grade(obj.getMax_internal(),obj.getMin_internal(),obj.getInternal(),obj.getMax_theory(),obj.getMin_theory(),obj.getTheory());
               String grade = "";
               String result = "pass";
-              if(Integer.parseInt(obj.getInternal()) < Integer.parseInt(obj.getMin_internal())){
+              if(Integer.parseInt(calculate.extractNumber(obj.getInternal())) < Integer.parseInt(obj.getMin_internal())){
                       obj.setInternal(obj.getInternal()+"F");
                       result = "fail";
                   }
-                  if (Integer.parseInt(obj.getTheory()) < Integer.parseInt(obj.getMin_theory())) {
-                      if (Integer.parseInt(obj.getTheory()) < (Integer.parseInt(obj.getMin_theory()) - 3)) {
-                         obj.setTheory(obj.getTheory()+"F");
-                          result = "fail";
-                      } else {
-                         obj.setTheory(obj.getMin_theory());
-                      }
-                  }
+//                  if (Integer.parseInt(calculate.extractNumber(obj.getTheory())) < Integer.parseInt(obj.getMin_theory())) {
+//                      if (Integer.parseInt(calculate.extractNumber(obj.getTheory())) < (Integer.parseInt(obj.getMin_theory()) - 3)) {
+//                         obj.setTheory(obj.getTheory()+"F");
+//                          result = "fail";
+//                      } else {
+//                         obj.setTheory(obj.getMin_theory());
+//                      }
+//                  }
                  int maxTotal = Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory());
                  //int minTotal = Integer.parseInt(obj.getMin_internal()) + Integer.parseInt(obj.getMin_theory());
-                  Float Total = Float.parseFloat(obj.getInternal()) + Float.parseFloat(obj.getTheory());
+                  Float Total = Float.parseFloat(calculate.extractNumber(obj.getInternal())) + Float.parseFloat(calculate.extractNumber(obj.getTheory()));
           
                   if (result.equals("pass")) {
-          
+         
                       grade = calculate.assignGrade(maxTotal, Total); 
           
                   } else {
@@ -286,49 +294,58 @@ public ResponseEntity<?> setSemesterDates(
 
            AtomicInteger countO = new AtomicInteger(0);
            AtomicInteger countA = new AtomicInteger(0);
-           List<String> listofGrade = UpdatedlistofMarks.stream().map(obj -> obj.getGrade()).toList();
-           UpdatedlistofMarks.stream().map(obj -> {
-                if(obj.getGrade().equals("O")){
-                    countO.incrementAndGet();
-                }
-                return obj;
-            }).toList();
-            UpdatedlistofMarks.stream().map(obj -> {
-                if(obj.getGrade().equals("A+")){
-                    countA.incrementAndGet();
-                }
-                
-                return obj;
-            }).toList();
+//           List<String> listofGrade = UpdatedlistofMarks.stream().map(obj -> obj.getGrade()).toList();
+//           UpdatedlistofMarks.stream().map(obj -> {
+//                if(obj.getGrade().equals("O")){
+//                    countO.incrementAndGet();
+//                }
+//                return obj;
+//            }).toList();
+//            UpdatedlistofMarks.stream().map(obj -> {
+//                if(obj.getGrade().equals("A+")){
+//                    countA.incrementAndGet();
+//                }
+//                
+//                return obj;
+//            }).toList();
             List<StudentMarks> listofUpdatedMarks =UpdatedlistofMarks.stream().map(obj -> {
             
-            
-                if ((listofGrade.size()-countO.get()) <= 2){
+                int grace = (int) (0.10 * Integer.parseInt(obj.getMax_total()));
+                int difference = 0;
+                
+                if(difference < grace){
+                 if ((countO.get()) <= 2){
                    if( obj.getGrade() != "O"){
                     
-                       double value = 0.8 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
-                       double diff = (value - Integer.parseInt(obj.getTotal()));
+                       double value = 0.9 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
+                       double diff = (value - calculate.extractAndSumNumbers(obj.getTotal()));
                        System.out.println("diff : "+ diff);
                       if(diff <= 3 ) {
                         obj.setTotal(obj.getTotal()+"@"+diff);
                         obj.setGrade("0");
+                        difference += diff ;
+                        countO.incrementAndGet();
                       }
                    }
-                
+                }
 
                 }
-                if ((listofGrade.size()-countA.get()) <= 2){
-                    if( obj.getGrade() != "A"){
+              
+                   if(difference < grace){
+                       if ((countO.get()) <= 2){
+                          if( obj.getGrade() != "A"){
                      
                         double value = 0.7 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
-                        double diff = (value - Integer.parseInt(obj.getTotal()));
+                        double diff = (value - calculate.extractAndSumNumbers(obj.getTotal()));
                         System.out.println("diff : "+ diff);
                        if(diff <= 3 ) {
                          obj.setTotal(obj.getTotal()+"@"+diff);
                          obj.setGrade("0");
+                         difference += diff ;
+                         countO.incrementAndGet();
                        }
                     }
-                 
+                       }
  
                  }
                 return obj;

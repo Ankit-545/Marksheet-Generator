@@ -3,6 +3,7 @@ package com.example.Main.Services;
 
 import com.example.Main.Model.Course;
 import com.example.Main.Model.Student;
+import com.example.Main.Model.StudentMarks;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -17,5 +18,7 @@ public interface StudentService {
   // public List<Student> saveByPnr(List<Student> students);
 
     public void deleteByPnrAndSemAndAcademicYear(Student existingStudent);
+
+    public void saveStudent(StudentMarks esm);
 
 }
