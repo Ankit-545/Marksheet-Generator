@@ -125,7 +125,29 @@ public ResponseEntity<?> addSyllabusToCourse(
         return ResponseEntity.ok(subjects);
             }
         
-      
+        
+        @DeleteMapping("/{delete}/{sem}")
+      public ResponseEntity<?> delete(
+        @PathVariable String courseName,
+        @PathVariable String academicYear,
+        @PathVariable String sem) {
+        
+           Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+    if (existingCourse == null) {
+        return ResponseEntity.badRequest().body("Course with the specified name and academic year does not exist.");
+    }
+    
+     for (Syllabus s : existingCourse.getSyllabus()){
+         for (Semester semester : s.getSemesters()){
+             if(semester.getName().equals(sem)){
+                 semesterService.deleteSemester(semester);
+                 return ResponseEntity.ok().body("Syllabus deleted Successfully");
+             }
+         }
+     }
+     return ResponseEntity.badRequest().body("No Syllabus Found");
+          
+      }
         @DeleteMapping("/{sem}")
 public ResponseEntity<?> deleteSemesterByCourseAndYear(
         @PathVariable String courseName,

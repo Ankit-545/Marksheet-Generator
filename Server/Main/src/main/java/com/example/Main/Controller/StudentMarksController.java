@@ -263,10 +263,14 @@ public ResponseEntity<?> setSemesterDates(
 //                         obj.setTheory(obj.getMin_theory());
 //                      }
 //                  }
-                 int maxTotal = Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory());
-                 //int minTotal = Integer.parseInt(obj.getMin_internal()) + Integer.parseInt(obj.getMin_theory());
-                  Float Total = Float.parseFloat(calculate.extractNumber(obj.getInternal())) + Float.parseFloat(calculate.extractNumber(obj.getTheory()));
-          
+              int maxTotal = Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory());
+                       obj.setMax_total(calculate.extractNumber(String.valueOf(maxTotal)));
+                       
+                       int minTotal = Integer.parseInt(obj.getMin_internal()) + Integer.parseInt(obj.getMin_theory());
+                       obj.setMin_total(calculate.extractNumber(String.valueOf(minTotal)));
+                       //int minTotal = Integer.parseInt(sm.getMin_internal()) + Integer.parseInt(sm.getMin_theory());
+                        Float Total = Float.parseFloat(calculate.extractNumber(obj.getInternal())) + Float.parseFloat(calculate.extractNumber(obj.getTheory()));
+                        obj.setTotal(calculate.extractNumber(String.valueOf(Total)));
                   if (result.equals("pass")) {
          
                       grade = calculate.assignGrade(maxTotal, Total); 
@@ -318,7 +322,7 @@ public ResponseEntity<?> setSemesterDates(
                    if( obj.getGrade() != "O"){
                     
                        double value = 0.9 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
-                       double diff = (value - calculate.extractAndSumNumbers(obj.getTotal()));
+                       int diff = (int) (value - calculate.extractAndSumNumbers(obj.getTotal()));
                        System.out.println("diff : "+ diff);
                       if(diff <= 3 ) {
                         obj.setTotal(obj.getTotal()+"@"+diff);
@@ -336,7 +340,7 @@ public ResponseEntity<?> setSemesterDates(
                           if( obj.getGrade() != "A"){
                      
                         double value = 0.7 * (Integer.parseInt(obj.getMax_internal()) + Integer.parseInt(obj.getMax_theory()));
-                        double diff = (value - calculate.extractAndSumNumbers(obj.getTotal()));
+                        int diff = (int) (value - calculate.extractAndSumNumbers(obj.getTotal()));
                         System.out.println("diff : "+ diff);
                        if(diff <= 3 ) {
                          obj.setTotal(obj.getTotal()+"@"+diff);

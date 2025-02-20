@@ -3,6 +3,7 @@ package com.example.Main.ServiceImplementation;
 import com.example.Main.Model.Semester;
 import com.example.Main.Repository.Course.SemesterRepository;
 import com.example.Main.Services.SemesterService;
+import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,7 +39,9 @@ public class SemesterServiceImpl implements SemesterService {
     }
 
     @Override
+    @Transactional
     public void deleteSemester(Semester semester) {
+            semester.setSyllabus(null);
            semesterRepository.delete(semester);
     }
       

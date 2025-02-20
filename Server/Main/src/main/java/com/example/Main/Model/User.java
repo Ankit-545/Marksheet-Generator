@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -69,7 +70,8 @@ public class User {
     private String role;
     
     private Set<String> sem = new HashSet<>();
-
+    
+    @Lob
     private List<String> Subject = new ArrayList<>();
     
     private List<String> subjectCode = new ArrayList<>();
