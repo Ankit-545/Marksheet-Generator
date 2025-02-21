@@ -109,7 +109,7 @@ function StudentProfile() {
   };
 
   return (
-    <div className="container mx-auto p-5 max-w-6xl">
+    <div className="container mx-auto p-5 max-w-max">
       <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Student Profile</h2>
 
       {/* Student Info Section in Table Format */}
@@ -139,140 +139,167 @@ function StudentProfile() {
         </table>
       </div>
 
-      {/* Marks Table */}
-      <div className="overflow-auto" style={{ border: '1px solid #ddd', borderRadius: '8px' }}>
-        <table className="min-w-full border-collapse border border-gray-300">
-          {/* Table Header */}
-          <thead className="sticky top-0 bg-gray-100">
-            <tr>
-              <th className="border p-3" rowSpan="2">Subject Code</th>
-              <th className="border p-3" rowSpan="2">Subject Name</th>
-              <th className="border p-3" rowSpan="2">Applied in MM/YY</th>
-              <th className="border p-3" colSpan="3">Internal Examination</th>
-              <th className="border p-3" colSpan="3">Semester End Examination</th>
-              <th className="border p-3" colSpan="3">Total Marks</th>
-              <th className="border p-3" rowSpan="2">Grade</th>
-              <th className="border p-3" rowSpan="2">Grade Point (G)</th>
-              <th className="border p-3" rowSpan="2">Total Credit (C)</th>
-              <th className="border p-3" rowSpan="2">CG = C*G</th>
-              <th className="border p-3" rowSpan="2">Actions</th> {/* New Column for Actions */}
-            </tr>
-            <tr>
-              <th className="border p-3">Max</th>
-              <th className="border p-3">Min</th>
-              <th className="border p-3">Obtained</th>
-              <th className="border p-3">Max</th>
-              <th className="border p-3">Min</th>
-              <th className="border p-3">Obtained</th>
-              <th className="border p-3">Max</th>
-              <th className="border p-3">Min</th>
-              <th className="border p-3">Obtained</th>
-            </tr>
-          </thead>
+     {/* Marks Table */}
+<div className="overflow-auto" style={{ border: '1px solid #ddd', borderRadius: '8px' }}>
+  <table className="min-w-full border-collapse border border-gray-300">
+    {/* Table Header */}
+    <thead className="sticky top-0 bg-gray-100">
+      <tr>
+        <th className="border p-3" rowSpan="2">Subject Code</th>
+        <th className="border p-3" rowSpan="2">Subject Name</th>
+        <th className="border p-3" rowSpan="2">Applied in MM/YY</th>
+        <th className="border p-3" colSpan="3">Internal Examination</th>
+        <th className="border p-3" colSpan="3">Semester End Examination</th>
+        <th className="border p-3" colSpan="3">Total Marks</th>
+        <th className="border p-3" rowSpan="2">Grade</th>
+        <th className="border p-3" rowSpan="2">Grade Point (G)</th>
+        <th className="border p-3" rowSpan="2">Total Credit (C)</th>
+        <th className="border p-3" rowSpan="2">CG = C*G</th>
+        <th className="border p-3" rowSpan="2">Actions</th> {/* New Column for Actions */}
+      </tr>
+      <tr>
+        <th className="border p-3">Max</th>
+        <th className="border p-3">Min</th>
+        <th className="border p-3">Obtained</th>
+        <th className="border p-3">Max</th>
+        <th className="border p-3">Min</th>
+        <th className="border p-3">Obtained</th>
+        <th className="border p-3">Max</th>
+        <th className="border p-3">Min</th>
+        <th className="border p-3">Obtained</th>
+      </tr>
+    </thead>
 
-          {/* Table Body */}
-          <tbody>
-  {marks.map((mark, index) => {
-    // Check if practical marks exist
-    const hasPractical = mark.max_practical > 0 ; // To determine if practical marks are available
-    const hasTheory = mark.max_theory > 0 ; // To determine if practical marks are available
+    {/* Table Body */}
+    <tbody>
+      {marks.map((mark, index) => {
+        const hasPractical = mark.max_practical > 0; 
+        const hasTheory = mark.max_theory > 0; 
 
-    return (
-      <>
-        {/* First Row: Display Internal Marks and Theory Marks */}
-        {hasTheory && (
-        <tr key={`${index}-1`}>
-          <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
-          <td className="border p-3">{getValueOrZero(mark.subject)}</td>
-          <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
+        return (
+          <>
+            {/* First Row: Display Internal Marks and Theory Marks */}
+            {hasTheory && (
+              <tr key={`${index}-1`}>
+                <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
+                <td className="border p-3 break-words max-w-xs">
+  {getValueOrZero(mark.subject)}
+</td>
+                <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
 
-          {/* Internal marks */}
-          <td className="border p-3">{getValueOrZero(mark.max_internal)}</td>
-          <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
-          <td className="border p-3">{getValueOrZero(mark.internal)}</td>
+                {/* Internal marks */}
+                <td className="border p-3">{getValueOrZero(mark.max_internal)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_internal)}</td>
+                <td className="border p-3">{getValueOrZero(mark.internal)}</td>
 
-          {/* Theory Marks */}
-          <td className="border p-3">{getValueOrZero(mark.max_theory)}</td>
-          <td className="border p-3">{getValueOrZero(mark.min_theory)}</td>
-          <td className="border p-3">{getValueOrZero(mark.theory)}</td>
+                {/* Theory Marks */}
+                <td className="border p-3">{getValueOrZero(mark.max_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_theory)}</td>
+                <td className="border p-3">{getValueOrZero(mark.theory)}</td>
 
-          {/* Total Marks, Grade, Grade Points, Credit, CG */}
-          <td className="border p-3">{getValueOrZero(mark.max_total)}</td>
-            <td className="border p-3">{getValueOrZero(mark.min_total)}</td>
-            <td className="border p-3">{getValueOrZero(mark.total)}</td>
-          
-          <td className="border p-3">{getValueOrZero(mark.grade)}</td>
-          <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
-          <td className="border p-3">{getValueOrZero(mark.credit)}</td>
-          <td className="border p-3">{getValueOrZero(mark.cg)}</td>
+                {/* Total Marks, Grade, Grade Points, Credit, CG */}
+                <td className="border p-3">{getValueOrZero(mark.max_total)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_total)}</td>
+                <td className="border p-3">{getValueOrZero(mark.total)}</td>
 
-          {/* Actions (Delete Button) */}
-          <td className="border p-3 text-center">
-            <button
-              onClick={() =>
-                deleteSubject(formData?.courseName, formData?.academicYear, formData?.semester, mark.subjectCode)
-              }
-              className="text-red-600 hover:text-red-800"
-            >
-              <FaTrashAlt size={20} />
-            </button>
-          </td>
-        </tr>
-        )}
-        {/* Second Row for Practical Marks if available */}
-        {hasPractical && (
-          <tr key={`${index}-2`}>
-        <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
-          <td className="border p-3">{getValueOrZero(mark.subject)}</td>
-          <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
+                <td className="border p-3">{getValueOrZero(mark.grade)}</td>
+                <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
+                <td className="border p-3">{getValueOrZero(mark.credit)}</td>
+                <td className="border p-3">{getValueOrZero(mark.cg)}</td>
 
+                {/* Actions (Delete Button) */}
+                <td className="border p-3 text-center">
+                  <button
+                    onClick={() =>
+                      deleteSubject(formData?.courseName, formData?.academicYear, formData?.semester, mark.subjectCode)
+                    }
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <FaTrashAlt size={20} />
+                  </button>
+                </td>
+              </tr>
+            )}
+            
+            {/* Second Row for Practical Marks if available */}
+            {hasPractical && (
+              <tr key={`${index}-2`}>
+                <td className="border p-3">{getValueOrZero(mark.subjectCode)}</td>
+                <td className="border p-3 break-words">{getValueOrZero(mark.subject)}</td> {/* Subject name wraps */}
+                <td className="border p-3">{getValueOrZero(mark.appliedIn)}</td>
 
-            {/* Replace Internal Marks with Practical Marks */}
-            <td className="border p-3">{getValueOrZero(mark.max_practical)}</td>
-            <td className="border p-3">{getValueOrZero(mark.min_practical)}</td>
-            <td className="border p-3">{getValueOrZero(mark.practical)}</td>
+                {/* Replace Internal Marks with Practical Marks */}
+                <td className="border p-3">{getValueOrZero(mark.max_practical)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_practical)}</td>
+                <td className="border p-3">{getValueOrZero(mark.practical)}</td>
 
-            {/* Leave Theory marks as '-' or empty if practical exists */}
-            <td className="border p-3">-</td>
-            <td className="border p-3">-</td>
-            <td className="border p-3">-</td>
+                {/* Leave Theory marks as '-' or empty if practical exists */}
+                <td className="border p-3">-</td>
+                <td className="border p-3">-</td>
+                <td className="border p-3">-</td>
 
-            {/* Total Marks, Grade, Grade Points, Credit, CG */}
-            <td className="border p-3">{getValueOrZero(mark.max_total)}</td>
-            <td className="border p-3">{getValueOrZero(mark.min_total)}</td>
-            <td className="border p-3">{getValueOrZero(mark.total)}</td>
+                {/* Total Marks, Grade, Grade Points, Credit, CG */}
+                <td className="border p-3">{getValueOrZero(mark.max_total)}</td>
+                <td className="border p-3">{getValueOrZero(mark.min_total)}</td>
+                <td className="border p-3">{getValueOrZero(mark.total)}</td>
 
-            <td className="border p-3">{getValueOrZero(mark.grade)}</td>
-            <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
-            <td className="border p-3">{getValueOrZero(mark.credit)}</td>
-            <td className="border p-3">{getValueOrZero(mark.cg)}</td>
+                <td className="border p-3">{getValueOrZero(mark.grade)}</td>
+                <td className="border p-3">{getValueOrZero(mark.gradePoints)}</td>
+                <td className="border p-3">{getValueOrZero(mark.credit)}</td>
+                <td className="border p-3">{getValueOrZero(mark.cg)}</td>
 
-              {/* Actions (Delete Button) */}
-          <td className="border p-3 text-center">
-            <button
-              onClick={() =>
-                deleteSubject(formData?.courseName, formData?.academicYear, formData?.semester, mark.subjectCode)
-              }
-              className="text-red-600 hover:text-red-800"
-            >
-              <FaTrashAlt size={20} />
-            </button>
-          </td>
-          </tr>
-        )}
-      </>
-    );
-  })}
+                {/* Actions (Delete Button) */}
+                <td className="border p-3 text-center">
+                  <button
+                    onClick={() =>
+                      deleteSubject(formData?.courseName, formData?.academicYear, formData?.semester, mark.subjectCode)
+                    }
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <FaTrashAlt size={20} />
+                  </button>
+                </td>
+              </tr>
+            )}
+          </>
+        );
+      })}
 
-  {/* Last Row for SGPI */}
-  <tr>
-    <td colSpan="13" className="border p-3 text-right font-bold">SGPI</td>
-    <td className="border p-3 font-semibold">{getValueOrZero(student.sgpi)}</td>
-  </tr>
-</tbody>
+      {/* Last Row for SGPI */}
+      <tr>
+  <td colSpan="2" className="border p-3 text-right font-semibold">
+    <div className="flex flex-col items-center">
+      <div className="font-semibold">Credit Points : 
+      {getValueOrZero(student.creditPoints)}</div>
+    </div>
+  </td>
 
-        </table>
-      </div>
+  {/* Result */}
+  <td colSpan="2" className="border p-3 text-right font-semibold">
+    <div className="flex flex-col items-center">
+      <div className="font-semibold">Result:   {getValueOrZero(student.result)}</div>
+    </div>
+  </td>
+
+  {/* CG */}
+  <td  colSpan="2" className="border p-3">
+    <div className="flex flex-col items-center">
+      <div className="font-semibold">CG : {getValueOrZero(student.cg)}</div>
+    </div>
+  </td>
+
+  {/* SGPI */}
+  <td   colSpan="2" className="border p-3">
+    <div className="flex flex-col items-center">
+      <div className="font-semibold">SGPI : {getValueOrZero(student.sgpi)}</div>
+    </div>
+  </td>
+</tr>
+
+    </tbody>
+  </table>
+</div>
+
 
       {/* Back and Download Buttons */}
       <div className="text-center mt-4">

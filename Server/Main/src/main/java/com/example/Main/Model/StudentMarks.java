@@ -45,25 +45,25 @@ public class StudentMarks {
       @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String internal = "0";
       
-      @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+      @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String practical = "0";
 
-     @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+     @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String min_theory = "0";
       
-     @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+     @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String min_internal = "0";
       
-      @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+      @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String min_practical = "0";
       
-      @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+      @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String max_theory = "0";
       
-      @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+      @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String max_internal = "0";
       
-      @Column(nullable = false, columnDefinition = "VARCHAR(255) DEFAULT '0'")
+      @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
       private String max_practical = "0";
       
       private String grade  = "0" ;

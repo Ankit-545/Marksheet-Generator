@@ -6,6 +6,9 @@ import com.example.Main.Model.Student;
 import com.example.Main.Model.StudentMarks;
 import com.example.Main.Repository.Course.StudentRepository;
 import com.example.Main.Services.StudentService;
+
+import jakarta.transaction.Transactional;
+
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +36,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Transactional
     public void deleteByPnrAndSemAndAcademicYear(Student existingStudent) {
         studentRepository.deleteByPnrAndSemAndAcademicYear(existingStudent.getPnr(),existingStudent.getSem(),existingStudent.getAcademicYear());
     }

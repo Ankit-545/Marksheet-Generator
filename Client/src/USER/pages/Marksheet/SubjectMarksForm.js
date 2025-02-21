@@ -109,7 +109,7 @@ const SubjectMarksForm = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl h-screen overflow-y-auto">
+    <div className="container mx-auto p-6 max-w-4xl h-screen overflow-y-hidden">
       <h2 className="text-3xl font-bold text-center text-blue-600 mb-8">Enter Marks</h2>
 
       <div className="bg-white shadow-lg rounded-lg p-6">

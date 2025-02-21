@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 function SyllabusDetailsPage() {
   const location = useLocation();
@@ -17,6 +18,25 @@ function SyllabusDetailsPage() {
       navigate(-1);
     }
   }, [syllabusData, navigate]);
+
+  const handleDeleteAll = async () => {
+    try {
+      const token = localStorage.getItem('jwtToken');
+      await axios.delete(
+        `${process.env.REACT_APP_API}/${courseName}/${academicYear}/syllabus/${semester}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      alert('All subjects deleted successfully!');
+      navigate(-1);  // Navigate back after deletion
+    } catch (error) {
+      console.error('Error deleting syllabus:', error);
+      alert('Failed to delete subjects. Please try again.');
+    }
+  };
 
   if (!syllabusData || syllabusData.length === 0) {
     return <p className="text-center text-red-600">No syllabus data available.</p>;
@@ -86,8 +106,17 @@ function SyllabusDetailsPage() {
         </table>
       </div>
 
-      {/* Go Back Button at the Bottom */}
-      <div className="text-center">
+      {/* Buttons in One Row */}
+      <div className="text-center mt-4 flex justify-center gap-4">
+        {/* Delete All Subjects Button */}
+        <button
+          onClick={handleDeleteAll}
+          className="py-2 px-6 bg-red-600 text-white rounded-md hover:bg-red-700"
+        >
+          Delete All Subjects
+        </button>
+
+        {/* Go Back Button */}
         <button
           onClick={() => navigate(-1)}
           className="py-2 px-6 bg-blue-600 text-white rounded-md hover:bg-blue-700"

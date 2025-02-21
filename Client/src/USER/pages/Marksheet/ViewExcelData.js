@@ -11,6 +11,7 @@ const ViewExcelData = () => {
 
   // State for loading, errors, OTP, and modal
   const [loading, setLoading] = useState(false);
+  const [showLoadingScreen, setShowLoadingScreen] = useState(false);
   const [error, setError] = useState(null);
   const [otpSent, setOtpSent] = useState(false); // Track OTP sent status
   const [otp, setOtp] = useState(["", "", "", "", "", ""]); // Store OTP entered by the user
@@ -58,7 +59,7 @@ const ViewExcelData = () => {
         setTimer(60); // Reset timer to 60 seconds
         setProgress(100); // Reset progress bar
         setIsOtpModalOpen(true); // Open OTP modal
-        alert(response.data);
+    
       } else {
         setError("Failed to send OTP. Please try again.");
         alert(response.data);
@@ -76,84 +77,96 @@ const ViewExcelData = () => {
       setOtpError("Please enter the OTP.");
       return;
     }
-
-    try {
-      const token = localStorage.getItem('jwtToken');
-      const response = await axios.post(
-        `${api}/api/user/verify/${email}/${otpString}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+  
+    const token = localStorage.getItem('jwtToken');
+  
+    // Function to perform the OTP verification
+    const verifyOtp = async () => {
+      try {
+        const response = await axios.post(
+          `${api}/api/user/verify/${email}/${otpString}`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+  
+        if (response.status === 200) {
+          setIsOtpVerified(true);
+          setOtpError(null); // Clear any previous OTP error
+          handleSubmit(); // Proceed with submission
+          alert(response.data);
+        } else {
+          setOtpError("Invalid OTP. Please try again.");
+          alert(response.data);
         }
-      );
-
-      if (response.status === 200) {
-        setIsOtpVerified(true);
-        setOtpError(null); // Clear any previous OTP error
-        handleSubmit(); // Proceed with submission
-        alert(response.data);
-      } else {
-        setOtpError("Invalid OTP. Please try again.");
-        alert(response.data);
+      } catch (error) {
+        setOtpError("Error verifying OTP. Please try again.");
+        alert("Error: " + error.message);
       }
-    } catch (error) {
-      setOtpError("Error verifying OTP. Please try again.");
-      alert("Error: " + error.message);
-    }
+    };
+  
+    // Call the verifyOtp function twice
+    await verifyOtp();  
   };
 
-  // Handle submit functionality
-  const handleSubmit = async () => {
-    if (!isOtpVerified) {
-      // If OTP is not verified yet, trigger OTP sending and show OTP modal
-      if (!otpSent) {
-        sendOtp();
-      }
-      return; // Prevent submission until OTP is verified
+const handleSubmit = async () => {
+  setLoading(true);
+
+  
+
+  if (!isOtpVerified) {
+    if (!otpSent) {
+      sendOtp();
     }
+    return;
+  }
 
-    setLoading(true);
-    setError(null);
+  setLoading(true);
+  setError(null);
+  setShowLoadingScreen(true);
 
-    try {
-      const payload = formatDataForSubmission();
-      payload.selectedDataType = selectedDataType;
-      const token = localStorage.getItem('jwtToken');
-      console.log("Payload:", payload);
-      const response = await axios.post(
-        `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}/${selectedDataType}`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.status === 200) {
-        alert( response.data);
-        navigate(-1); // Navigate to the previous page after successful submission
-      } else {
-        alert( response.data);
+  try {
+    const payload = formatDataForSubmission();
+    payload.selectedDataType = selectedDataType;
+    const token = localStorage.getItem('jwtToken');
+    console.log("Payload:", payload);
+    const response = await axios.post(
+      `${api}/api/student/save/${courseName}/${academicYear}/${semester}/${subjectCode}/${selectedDataType}`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    } catch (error) {
-      setError("Error submitting data. Please try again.");
-      alert("Some issue");
-    } finally {
-      setLoading(false);
+    );
+
+    if (response.status === 200) {
+      setShowLoadingScreen(false);
+      navigate(-1);
+    } else {
+      setShowLoadingScreen(false);
+      alert(response.data);
     }
-  };
+  } catch (error) {
+    setError("Error submitting data. Please try again.");
+    setShowLoadingScreen(false);
+    console.error("Error submitting data:", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleBack = () => {
     navigate(-1); // Navigate to the previous page
   };
 
   const formatDataForSubmission = () => {
-    if (!excelData) return [];
-    const data = excelData.slice(1).filter(row => row.some(cell => cell)); // Skip header row
-
+    
+      if (!excelData) return [];
+      const data = excelData.slice(1).filter(row => row.some(cell => cell));
     console.log("Processed Data:", data);
 
     return data.map((row) => {
@@ -283,10 +296,21 @@ const ViewExcelData = () => {
         <button
           onClick={handleSubmit}
           className={`px-6 py-2 text-white rounded-md shadow ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"}`}
+          disabled={loading}
         >
-          {loading ? "Submitting..." : "Submit"}
+         
+          {loading ? "Loading..." : "Verify OTP &  Submit"}
         </button>
       </div>
+
+      {/*Loading Screen */}
+      {showLoadingScreen && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+    <div className="border-4 border-t-4 border-white rounded-full w-16 h-16 animate-spin"></div>
+  </div>
+)}
+
+
 
       {/* OTP Modal */}
       {otpSent && isOtpModalOpen && (
@@ -294,24 +318,33 @@ const ViewExcelData = () => {
           <div className="bg-white p-6 rounded-lg shadow-xl w-96 max-w-md transform transition-all duration-300">
             <h3 className="text-lg font-semibold text-gray-700 mb-4">Enter OTP</h3>
             <div className="flex justify-between mb-4">
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                  type="text"
-                  value={digit}
-                  onChange={(e) => {
-                    const newOtp = [...otp];
-                    newOtp[index] = e.target.value.slice(0, 1); // Allow only 1 digit
-                    setOtp(newOtp);
-                    if (e.target.value && index < otp.length - 1) {
-                      document.getElementById(`otp-${index + 1}`).focus(); // Focus on next input
-                    }
-                  }}
-                  id={`otp-${index}`}
-                  maxLength="1"
-                  className="w-12 h-12 text-center text-xl border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              ))}
+            {otp.map((digit, index) => (
+  <input
+    key={index}
+    type="text"
+    value={digit}
+    onChange={(e) => {
+      const newOtp = [...otp];
+      newOtp[index] = e.target.value.slice(0, 1); // Allow only 1 digit
+      setOtp(newOtp);
+      if (e.target.value && index < otp.length - 1) {
+        document.getElementById(`otp-${index + 1}`).focus(); // Focus on next input
+      }
+    }}
+    onKeyDown={(e) => {
+      if (e.key === "Backspace" && !otp[index]) {
+        // If Backspace is pressed and the current box is empty, focus on the previous input
+        if (index > 0) {
+          document.getElementById(`otp-${index - 1}`).focus();
+        }
+      }
+    }}
+    id={`otp-${index}`}
+    maxLength="1"
+    className="w-12 h-12 text-center text-xl border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+))}
+
             </div>
             {otpError && (
               <div className="flex items-center text-red-500 text-sm mb-4">
@@ -353,16 +386,18 @@ const ViewExcelData = () => {
                 className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
                 disabled={loading}
               >
-                Verify OTP
+                {isOtpVerified ? 'Submit' : 'Verify OTP'}
               </button>
               <button
                 onClick={() => {
+                  loading && setLoading(false);
                   setOtpSent(false);
                   setIsOtpModalOpen(false); // Close OTP modal
                 }}
                 className="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400"
               >
                 Cancel
+                
               </button>
               <button
                 onClick={() => {

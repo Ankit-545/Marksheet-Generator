@@ -14,22 +14,12 @@ function HomeItem() {
       {/* Main content for desktop users */}
       <div className="lg:block hidden">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-6">
-          {/* Add Student Card */}
-          <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
-            <div className="text-4xl text-blue-500 mb-4">👨‍🎓</div>
-            <h3 className="text-xl font-semibold mb-3">Add Student</h3>
-            <NavLink
-              to="/home/StudentData"
-              className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
-            >
-              Go
-            </NavLink>
-          </div>
+        
 
           {/* See Student Card */}
           <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
             <div className="text-4xl text-blue-500 mb-4">📋</div>
-            <h3 className="text-xl font-semibold mb-3">See Student</h3>
+            <h3 className="text-xl font-semibold mb-3">List of Student</h3>
             <NavLink
               to="/home/ShowStudentData"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
@@ -38,22 +28,12 @@ function HomeItem() {
             </NavLink>
           </div>
 
-          {/* Add Syllabus Card */}
-          <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
-            <div className="text-4xl text-blue-500 mb-4">📖</div>
-            <h3 className="text-xl font-semibold mb-3">Add Syllabus</h3>
-            <NavLink
-              to="/home/AddSyllabus"
-              className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
-            >
-              Go
-            </NavLink>
-          </div>
+        
 
           {/* See Syllabus Card */}
           <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
             <div className="text-4xl text-blue-500 mb-4">📝</div>
-            <h3 className="text-xl font-semibold mb-3">See Syllabus</h3>
+            <h3 className="text-xl font-semibold mb-3">Syllabus Details</h3>
             <NavLink
               to="/home/ShowSyllabusData"
               className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
@@ -74,17 +54,7 @@ function HomeItem() {
             </NavLink>
           </div>
 
-          {/* Compute Marks Card */}
-          <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
-            <div className="text-4xl text-blue-500 mb-4">📊</div>
-            <h3 className="text-xl font-semibold mb-3">Compute Marks</h3>
-            <NavLink
-              to="/home/ComputeMarks"
-              className="text-blue-600 hover:text-blue-800 font-semibold py-2 px-4 border-2 border-blue-600 rounded-lg inline-block mt-3 transition-colors duration-300"
-            >
-              Go
-            </NavLink>
-          </div>
+          
 
           {/* ATKT / Revaluation Card */}
           <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">

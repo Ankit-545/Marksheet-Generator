@@ -338,4 +338,38 @@ public class StudentController {
         return ResponseEntity.ok().body("Subject Marks Deleted Successfully");
     }
 
+
+    @DeleteMapping("/Delete/{courseName}/{academicYear}/{sem}")
+    public ResponseEntity<?> DeleteSem(
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String sem
+ ) {
+
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
+        }
+
+        List<Student> student = studentService.getAllStudentsOf(existingCourse);
+        List<Student> students = student.stream()
+                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .collect(Collectors.toList());
+               if (!students.isEmpty()) {
+                for (Student s : students) {
+                    studentService.deleteByPnrAndSemAndAcademicYear(s);
+                }
+               }
+               else{
+                   return ResponseEntity.badRequest().body("No Students Found");
+               }
+
+               
+        return ResponseEntity.ok().body("Students Deleted Successfully");
+
+                
+    }
+
 }
+
+

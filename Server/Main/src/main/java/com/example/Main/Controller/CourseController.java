@@ -1,11 +1,15 @@
 package com.example.Main.Controller;
 
 import com.example.Main.Model.Course;
-
+import com.example.Main.Model.Semester;
+import com.example.Main.Model.Syllabus;
 import com.example.Main.Services.CourseService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,7 +66,62 @@ public class CourseController {
                                        .collect(Collectors.toList());
         return ResponseEntity.ok(academicYears);
     }
+
+    @GetMapping("/time/{courseName}/{academicYear}/{sem}")
+    public ResponseEntity<?> getCourseTime(@PathVariable String courseName, @PathVariable String academicYear, @PathVariable String sem) {
+        // Fetch course by name and academic year
+        Course course = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (course == null) {
+            return ResponseEntity.badRequest().body("Course not found");
+        }
     
+        // Initialize variable for the end date of the selected semester
+        LocalDateTime endDate = null;
+    
+        // Loop through the syllabus to find the semester and its end date
+        for (Syllabus sy : course.getSyllabus()) {
+            for (Semester s : sy.getSemesters()) {
+                if (s.getName().equals(sem)) {
+                    endDate = s.getEndDate();  // Get the end date of the semester
+                }
+            }
+        }
+    
+        // Check if the end date is found
+        if (endDate == null) {
+            return ResponseEntity.badRequest().body("Semester not found");
+        }
+    
+        // Get the current date and time
+        LocalDateTime now = LocalDateTime.now();
+    
+        // Calculate the remaining time until the course end date
+        Duration remainingTimeUntilEnd = Duration.between(now, endDate);
+    
+        // Check if the current time is before the end date
+        if (now.isBefore(endDate)) {
+            // Format the remaining time until the course ends
+            String remainingEndTime = formatDuration(remainingTimeUntilEnd);
+            return ResponseEntity.ok("Remaining time until course ends: " + remainingEndTime);
+        } else {
+            return ResponseEntity.ok("The course has ended.");
+        }
+    }
+    
+    // Helper method to format duration as a readable string (e.g., "2 days 5 hours")
+    private String formatDuration(Duration duration) {
+        long days = duration.toDays();
+        long hours = duration.toHours() % 24;
+        long minutes = duration.toMinutes() % 60;
+    
+        StringBuilder sb = new StringBuilder();
+    
+        if (days > 0) sb.append(days).append(" days ");
+        if (hours > 0) sb.append(hours).append(" hours ");
+        if (minutes > 0) sb.append(minutes).append(" minutes");
+    
+        return sb.toString();
+    }
       
    
 

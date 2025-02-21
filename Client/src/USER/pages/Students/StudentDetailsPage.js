@@ -13,7 +13,7 @@ function StudentDetailsPage() {
   const [searchQuery, setSearchQuery] = useState(''); // Search query state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  const token = localStorage.getItem("jwtToken");
   // Fetch students data on component mount
   useEffect(() => {
     const fetchStudentsData = async () => {
@@ -23,7 +23,7 @@ function StudentDetailsPage() {
       setError(null);
 
       try {
-        const token = localStorage.getItem("jwtToken");
+        
         const response = await axios.get(
           `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}`,
           {
@@ -58,7 +58,13 @@ function StudentDetailsPage() {
   // Handle delete all students
   const handleDeleteAllStudents = async () => {
     try {
-      await axios.delete(`${process.env.REACT_APP_API}/api/student/delete/all/${formData.courseName}/${formData.academicYear}/${formData.semester}`);
+      await axios.delete(`${process.env.REACT_APP_API}/api/student/Delete/${formData.courseName}/${formData.academicYear}/${formData.semester}`,  {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+
+      );
       // After successful deletion, clear the student data from state
       setStudentData([]);
       setFilteredStudents([]);

@@ -78,7 +78,7 @@ public class UserController {
 
         @GetMapping("/delete/{email}")
         public ResponseEntity<?> deleteUser(
-                @PathVariable String email) {                                         // Del;ete api not working
+                @PathVariable String email) {                                         
             
             User existingUser = userService.getUserByEmail(email);
             if (existingUser != null){
@@ -156,6 +156,24 @@ public class UserController {
        return ResponseEntity.badRequest().body("User is not Registered");
       
     }
+
+    @PutMapping("/ForgotPassword")
+    public ResponseEntity<?> Forgot (@RequestBody Map<String, String> request){
+        User requiredUser = userService.getUserByEmail(request.get("email"));
+        System.out.println("1");
+       if (requiredUser != null){
+           // Check if the old password matches the stored password
+   
+            
+        requiredUser.setPassword(encoder.encode(request.get("newPassword")));
+        userService.save(requiredUser);
+        return ResponseEntity.ok().body("Password Change Successfully");
+            
+       }
+    
+       return ResponseEntity.badRequest().body("User is not Registered");
+      
+    }
     
     
     
@@ -215,5 +233,5 @@ public class UserController {
                                       .collect(Collectors.toList());
         return ResponseEntity.ok(courseNames);
     }
-    
+ 
 }
