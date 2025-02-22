@@ -102,7 +102,7 @@ public class CourseController {
         if (now.isBefore(endDate)) {
             // Format the remaining time until the course ends
             String remainingEndTime = formatDuration(remainingTimeUntilEnd);
-            return ResponseEntity.ok("Remaining time until course ends: " + remainingEndTime);
+            return ResponseEntity.ok(remainingEndTime);
         } else {
             return ResponseEntity.ok("The course has ended.");
         }

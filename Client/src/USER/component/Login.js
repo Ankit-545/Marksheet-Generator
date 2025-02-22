@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useUser } from "../../Context/UserContext"; 
-import { Navigate } from "react-router-dom"; 
+import { useUser } from "../../Context/UserContext";
+import { Navigate } from "react-router-dom";
 import axios from "axios";
 
 function Login() {
@@ -14,7 +14,6 @@ function Login() {
   const [showForgotPasswordModal, setShowForgotPasswordModal] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetError, setResetError] = useState(null);
-  
   const [otp, setOtp] = useState(Array(6).fill(''));
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -25,87 +24,78 @@ function Login() {
   const [otpSent, setOtpSent] = useState(false);
   const [passwordReset, setPasswordReset] = useState(false);
 
- {/* API Handling Functions */}
-const handleAction = async () => {
-  if (!otpSent && !passwordReset) {
-    // Step 1: Send OTP (Send reset link)
-    const res =await axios.get(`${process.env.REACT_APP_API}/api/user/send/ ${resetEmail}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer yourTokenHere', // Include authorization token if needed
-      },
-    });
+  const handleAction = async () => {
+    if (!otpSent && !passwordReset) {
+      // Step 1: Send OTP (Send reset link)
+      try {
+        const res = await axios.post(`${process.env.REACT_APP_API}/api/user/send/${resetEmail}`);
+        if (res.status === 200) {
+          setOtpSent(true); // Show OTP input section
+          setResetError(null); // Reset any previous error
+        } else {
+          setResetError('Failed to send OTP');
+        }
+      } catch (err) {
+        setResetError(err.response?.data?.error || 'Failed to send OTP');
+      }
+    } else if (otpSent && !passwordReset) {
+      // Step 2: Verify OTP
+      const otpString = otp.join(''); // Join OTP array into a single string
+      try {
+        const res = await axios.post(`${process.env.REACT_APP_API}/api/user/verify/${resetEmail}/${otpString}`);
+        if (res.status === 200) {
+          setPasswordReset(true); // Show new password input section
+          setOtpError(null); // Reset OTP error
+        } else {
+          setOtpError('Invalid OTP');
+        }
+      } catch (err) {
+        setOtpError(err.response?.data?.error || 'Invalid OTP');
+      }
+    } else if (passwordReset) {
+      // Step 3: Reset the password
+      if (newPassword !== confirmPassword) {
+        setPasswordError('Passwords do not match');
+        return; // Stop further processing if passwords don't match
+      }
 
-    if (res.ok) {
-      setOtpSent(true); // Show OTP input section
-      setResetError(null); // Reset any previous error
-    } else {
-      const data = await res.json();
-      setResetError(data.error || 'Failed to send OTP');
+      try {
+        const res = await axios.put(`${process.env.REACT_APP_API}/api/user/ForgotPassword`, {
+          email: resetEmail,
+          newPassword
+        });
+
+        if (res.status === 200) {
+          setShowForgotPasswordModal(false); // Close the modal
+          setPasswordError(null); // Reset password error
+          alert('Password reset successfully!'); // Optional success message
+        } else {
+          setPasswordError('Failed to reset password');
+        }
+      } catch (err) {
+        setPasswordError(err.response?.data?.error || 'Failed to reset password');
+      }
     }
-  } else if (otpSent && !passwordReset) {
-    // Step 2: Verify OTP
-    const otpString = otp.join(''); // Join OTP array into a single string
-    const res = await fetch(`/api/user/verify/${resetEmail}/${otpString}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer yourTokenHere', // Include authorization token if needed
-      },
-    });
+  };
 
-    if (res.ok) {
-      setPasswordReset(true); // Show new password input section
-      setOtpError(null); // Reset OTP error
-    } else {
-      const data = await res.json();
-      setOtpError(data.error || 'Invalid OTP');
+  const handleOtpChange = (e, index) => {
+    const value = e.target.value;
+    if (/[^0-9]/.test(value)) return; // Prevent non-numeric input
+
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+
+    if (value && index < otp.length - 1) {
+      document.getElementById(`otp-${index + 1}`).focus(); // Focus next input field automatically
     }
-  } else if (passwordReset) {
-    // Step 3: Reset the password
-    if (newPassword !== confirmPassword) {
-      setPasswordError('Passwords do not match');
-      return; // Stop further processing if passwords don't match
+  };
+
+  const handleKeyDown = (e, index) => {
+    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+      document.getElementById(`otp-${index - 1}`).focus(); // Focus previous input field on backspace
     }
-
-    const res = await fetch('/api/user/resetPassword', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer yourTokenHere', // Include authorization token if needed
-      },
-      body: JSON.stringify({ email: resetEmail, newPassword }),
-    });
-
-    if (res.ok) {
-      setShowForgotPasswordModal(false); // Close the modal
-      // Optionally, show success message or redirect user
-    } else {
-      const data = await res.json();
-      setPasswordError(data.error || 'Failed to reset password');
-    }
-  }
-};
-
-const handleOtpChange = (e, index) => {
-  const value = e.target.value;
-  if (/[^0-9]/.test(value)) return; // Prevent non-numeric input
-
-  const newOtp = [...otp];
-  newOtp[index] = value;
-  setOtp(newOtp);
-
-  if (value && index < otp.length - 1) {
-    document.getElementById(`otp-${index + 1}`).focus(); // Focus next input field automatically
-  }
-};
-
-const handleKeyDown = (e, index) => {
-  if (e.key === 'Backspace' && !otp[index] && index > 0) {
-    document.getElementById(`otp-${index - 1}`).focus(); // Focus previous input field on backspace
-  }
-};
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -227,111 +217,108 @@ const handleKeyDown = (e, index) => {
         </div>
       </div>
 
- {/* Forgot Password Modal */}
-{showForgotPasswordModal && (
-  <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-    <div className="bg-white p-8 rounded-lg shadow-lg w-96">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-6">
-        {otpSent ? "Enter OTP" : "Send OTP"}
-      </h2>
+      {/* Forgot Password Modal */}
+      {showForgotPasswordModal && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+          <div className="bg-white p-8 rounded-lg shadow-lg w-96">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-6">
+              {otpSent ? "Enter OTP" : "Send OTP"}
+            </h2>
 
-      {/* Email Input (Step 1) */}
-      {!otpSent && !passwordReset && (
-        <div>
-          <label htmlFor="resetEmail" className="block text-sm font-medium text-gray-600">
-            Enter your email
-          </label>
-          <input
-            id="resetEmail"
-            name="resetEmail"
-            type="email"
-            required
-            value={resetEmail}
-            onChange={(e) => setResetEmail(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            placeholder="Your email address"
-          />
-          {resetError && <div className="text-red-500 text-sm text-center mt-2">{resetError}</div>}
-        </div>
-      )}
+            {/* Email Input (Step 1) */}
+            {!otpSent && !passwordReset && (
+              <div>
+                <label htmlFor="resetEmail" className="block text-sm font-medium text-gray-600">
+                  Enter your email
+                </label>
+                <input
+                  id="resetEmail"
+                  name="resetEmail"
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Your email address"
+                />
+                {resetError && <div className="text-red-500 text-sm text-center mt-2">{resetError}</div>}
+              </div>
+            )}
 
-      {/* OTP Input (Step 2) */}
-      {otpSent && !passwordReset && (
-        <div>
-          <label htmlFor="otp" className="block text-sm font-medium text-gray-600">
-            Enter OTP
-          </label>
-          <div className="flex space-x-2 mt-2">
-            {/* Create 6 input boxes for OTP */}
-            {otp.map((_, index) => (
-              <input
-                key={index}
-                type="text"
-                id={`otp-${index}`}
-                maxLength="1"
-                value={otp[index] || ''}
-                onChange={(e) => handleOtpChange(e, index)}
-                onFocus={(e) => e.target.select()} // Auto-select the text when the box is focused
-                onKeyDown={(e) => handleKeyDown(e, index)}
-                className="w-12 h-12 text-center text-lg border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              />
-            ))}
+            {/* OTP Input (Step 2) */}
+            {otpSent && !passwordReset && (
+              <div>
+                <label htmlFor="otp" className="block text-sm font-medium text-gray-600">
+                  Enter OTP
+                </label>
+                <div className="flex space-x-2 mt-2">
+                  {/* Create 6 input boxes for OTP */}
+                  {otp.map((_, index) => (
+                    <input
+                      key={index}
+                      type="text"
+                      id={`otp-${index}`}
+                      maxLength="1"
+                      value={otp[index] || ''}
+                      onChange={(e) => handleOtpChange(e, index)}
+                      onFocus={(e) => e.target.select()} // Auto-select the text when the box is focused
+                      onKeyDown={(e) => handleKeyDown(e, index)}
+                      className="w-12 h-12 text-center text-lg border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  ))}
+                </div>
+                {otpError && <div className="text-red-500 text-sm text-center mt-2">{otpError}</div>}
+              </div>
+            )}
+
+            {/* New Password (Step 3) */}
+            {passwordReset && (
+              <div>
+                <label htmlFor="newPassword" className="block text-sm font-medium text-gray-600">
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  id="newPassword"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Enter new password"
+                />
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-600 mt-4">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  placeholder="Confirm your new password"
+                />
+                {passwordError && <div className="text-red-500 text-sm text-center mt-2">{passwordError}</div>}
+              </div>
+            )}
+
+            <div className="mt-6 flex justify-center gap-4">
+              <button
+                onClick={handleAction}
+                className="bg-indigo-600 text-white px-4 py-2 rounded-md"
+              >
+                {otpSent ? 'Verify OTP' : passwordReset ? 'Reset Password' : 'Send OTP'}
+              </button>
+              <button
+                onClick={() => setShowForgotPasswordModal(false)}
+                className="bg-gray-200 text-gray-600 px-4 py-2 rounded-md"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
-          {otpError && <div className="text-red-500 text-sm text-center mt-2">{otpError}</div>}
         </div>
       )}
-
-      {/* New Password (Step 3) */}
-      {passwordReset && (
-        <div>
-          <label htmlFor="newPassword" className="block text-sm font-medium text-gray-600">
-            New Password
-          </label>
-          <input
-            type="password"
-            id="newPassword"
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            placeholder="Enter new password"
-          />
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-600 mt-4">
-            Confirm New Password
-          </label>
-          <input
-            type="password"
-            id="confirmPassword"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            placeholder="Confirm new password"
-          />
-          {passwordError && <div className="text-red-500 text-sm text-center mt-2">{passwordError}</div>}
-        </div>
-      )}
-
-      <div className="flex justify-between mt-6">
-        <button
-          type="button"
-          onClick={() => setShowForgotPasswordModal(false)}
-          className="px-4 py-2 bg-gray-200 rounded-md text-sm text-gray-700"
-        >
-          Close
-        </button>
-
-        <button
-          type="button"
-          onClick={handleAction}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm"
-        >
-          {otpSent && !passwordReset ? "Verify OTP" : passwordReset ? "Reset Password" : "Send OTP"}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
     </div>
   );
 }

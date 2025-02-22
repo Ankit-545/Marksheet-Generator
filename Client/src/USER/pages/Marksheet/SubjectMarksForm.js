@@ -22,6 +22,9 @@ const SubjectMarksForm = () => {
   const [excelData, setExcelData] = useState({});
   const [selectedDataType, setSelectedDataType] = useState(""); // New state to store selected data type (Theory/Practical/Internal)
   const [isDataSent, setIsDataSent] = useState({});
+  
+  // State for remaining time
+  const [timeLeft, setTimeLeft] = useState("");
 
   // Effect to update `formData` when `selectedFilters` change
   useEffect(() => {
@@ -108,8 +111,44 @@ const SubjectMarksForm = () => {
     });
   };
 
+  // Function to fetch the time remaining from the API
+  const fetchRemainingTime = async () => {
+    try {
+      const token = localStorage.getItem('jwtToken');  // Get the JWT token from localStorage
+      const response = await axios.get(
+        `${process.env.REACT_APP_API}/api/courses/time/${formData.courseName}/${formData.academicYear}/${formData.semester}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,  // Add authorization header if needed
+          },
+        }
+      );
+      
+      setTimeLeft(response.data); // Set the time left from the response
+    } catch (err) {
+      console.error("Error fetching time left:", err);
+    }
+  };
+
+  // Fetch time every minute
+  useEffect(() => {
+    fetchRemainingTime(); // Fetch immediately on mount
+
+    const interval = setInterval(() => {
+      fetchRemainingTime(); // Fetch every minute
+    }, 10000); // 60000 ms = 1 minute
+
+    // Cleanup interval on component unmount
+    return () => clearInterval(interval);
+  }, [formData.courseName, formData.academicYear, formData.semester]);
+
   return (
     <div className="container mx-auto p-6 max-w-4xl h-screen overflow-y-hidden">
+      {/* Display the time left at the top */}
+      <div className="text-center mb-6">
+        <h3 className="text-xl font-semibold text-red-600">Time Left: {timeLeft}</h3>
+      </div>
+
       <h2 className="text-3xl font-bold text-center text-blue-600 mb-8">Enter Marks</h2>
 
       <div className="bg-white shadow-lg rounded-lg p-6">
