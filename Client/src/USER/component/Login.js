@@ -148,7 +148,7 @@ const handleKeyDown = (e, index) => {
   }
 
   return (
-    <div className="bg-pink-100 flex items-center justify-center min-h-screen">
+    <div className="bg-grey-100 flex items-center justify-center min-h-screen">
       <div className="border-2 border-black bg-white p-8 rounded-lg shadow-lg">
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
           <div className="sm:mx-auto sm:w-full sm:max-w-sm">

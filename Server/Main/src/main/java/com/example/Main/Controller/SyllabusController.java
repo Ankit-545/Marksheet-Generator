@@ -68,7 +68,7 @@ public ResponseEntity<?> addSyllabusToCourse(
             .anyMatch(existingSemester -> existingSemester.getName() != null && existingSemester.getName().equalsIgnoreCase(newSemester.getName()));
 
         if (semesterExists) {
-            return ResponseEntity.badRequest().body("A semester with the same name already exists for this course and academic year.");
+            return ResponseEntity.badRequest().body("Semester already exists for this course and academic year.");
         }
     }
 

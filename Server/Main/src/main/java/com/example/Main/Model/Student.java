@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import jakarta.persistence.Column;
 
 @Entity
 @Table(name = "student")
@@ -59,4 +60,11 @@ public class Student {
     private String SGPI ;
     
     private String result ;
+
+        
+    @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
+    private String grandTotal = "0" ;
+    
+    @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
+    private String grandObtained = "0";
 }

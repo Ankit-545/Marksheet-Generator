@@ -51,6 +51,7 @@ function Direction() {
           <Route path="AddSyllabus" element={<AddSyllabus />} />
          <Route path="syllabus-details" element={<SyllabusDetails />} />
          <Route path="GiveAccess" element={<GiveAccess/>} />
+         <Route path='ComputeMarks' element={<ComputeMarks />} />
         </Route>
 
 
@@ -71,7 +72,7 @@ function Direction() {
           <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
           <Route path='UserProfileView' element={<UserProfileView />} />
           <Route path='DownloadTemplate' element={<DownloadTemplate />} />
-          <Route path='ComputeMarks' element={<ComputeMarks />} />
+          
           <Route  path='ATKT' element={<ATKT />} />
         </Route>
        

@@ -125,7 +125,7 @@ const CreateUser = () => {
 
     const { firstName, lastName, email, password, courseName, academicYear, semester, subjectName, subjectCode, userType } = formData;
 
-    if (!firstName || !lastName || !email || !password || subjectName.length === 0) {
+    if (!firstName || !lastName || !email || !password ) {
       alert("Please fill in all the fields before submitting.");
       return;
     }

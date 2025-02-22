@@ -11,17 +11,17 @@ public class Calculate {
 
         int value = Math.round((float) (Total / maxTotal) * 100);
 
-        if (value >= 80) {
+        if (value >= 90) {
             return "O";
-        } else if (value >= 70) {
+        } else if (value >= 80) {
             return "A+";
-        } else if (value >= 60) {
+        } else if (value >= 70) {
             return "A";
-        } else if (value >= 55) {
+        } else if (value >= 60) {
             return "B+";
-        } else if (value >= 50) {
+        } else if (value >= 55) {
             return "B";
-        } else if (value >= 45) {
+        } else if (value >= 50) {
             return "C";
         } else if (value >= 40) {
             return "D";
@@ -113,5 +113,17 @@ public String extractNumber(String input) {
         return 0.0;  // Return 0 if the input doesn't match the expected format
     }
 }
+
+  public int extract (String input){
+       if (input.contains("*")) {
+        String[] parts = input.split("\\*"); // Escape '*' since it's a special character in regex
+        if (parts.length == 2) {
+            int firstNumber = Integer.parseInt(extractNumber(parts[0]));
+            int secondNumber = Integer.parseInt(extractNumber(parts[1]));
+            return firstNumber + secondNumber;
+        }
+    }
+       return Integer.parseInt(extractNumber(input));
+  }
 
 }

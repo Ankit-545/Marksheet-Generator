@@ -13,7 +13,7 @@ function HomeItem() {
 
       {/* Main content for desktop users */}
       <div className="lg:block hidden">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 p-6">
         
 
           {/* See Student Card */}
@@ -57,7 +57,7 @@ function HomeItem() {
           
 
           {/* ATKT / Revaluation Card */}
-          <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
+          {/* <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">
             <div className="text-4xl text-blue-500 mb-4">⚖️</div>
             <h3 className="text-xl font-semibold mb-3">ATKT / Revaluation</h3>
             <NavLink
@@ -66,7 +66,7 @@ function HomeItem() {
             >
               Go
             </NavLink>
-          </div>
+          </div> */}
 
           {/* User Profile Card */}
           <div className="bg-gray-100 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10">

@@ -63,9 +63,11 @@ public class UserController {
     public ResponseEntity<?> createUser(@RequestBody User user,
             @PathVariable String course) {
         Course singleCourse = courseService.getCourseByName(course);
+          if(singleCourse != null){
          singleCourse.getUser().add(user);
        
         user.getCourse().add(singleCourse);
+          }
         User existingUser = userService.getUserByEmail(user.getEmail());
         if (existingUser != null){
             return ResponseEntity.badRequest().body("Email : " + user.getEmail() + " is already registered");

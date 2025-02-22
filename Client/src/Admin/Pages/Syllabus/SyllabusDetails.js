@@ -69,7 +69,7 @@ function SyllabusDetails() {
     } catch (error) {
       console.error('Error submitting data:', error);
       setError(error);
-      alert("Failed to save Syllabus");
+      alert(error.response.data);
     }
   };
 
@@ -157,7 +157,7 @@ function SyllabusDetails() {
       {/* Error Display */}
       {error && (
         <div className="mt-4">
-          <h3 className="text-red-600">Error: {error.message}</h3>
+          <h3 className="text-red-600">Error: {error.response.data}</h3>
         </div>
       )}
     </div>

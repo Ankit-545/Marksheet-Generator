@@ -83,7 +83,7 @@ public class StudentController {
             existingStudent = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
             if (existingStudent != null) {
                 return ResponseEntity.badRequest()
-                        .body("Student with PNR " + student.getPnr() + " already exists for semester " + student.getSem());
+                        .body("Student with PNR " + student.getPnr() + " already exists for " + student.getSem());
             }
             student.setCourse(existingCourse);
         }

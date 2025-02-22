@@ -39,5 +39,12 @@ public class CourseServiceImpl implements CourseService {
     public Course getCourseByName(String name) {
      return courseRepository.findByName(name);
     }
+
+    
+    @Override
+    @Transactional
+    public void deleteCourse(Course existingCourse) {
+        courseRepository.delete(existingCourse);
+    }
     
 }

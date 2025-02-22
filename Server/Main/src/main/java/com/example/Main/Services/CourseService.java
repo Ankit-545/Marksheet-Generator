@@ -18,7 +18,8 @@ public interface CourseService {
     public Course getCourseByName(String name);
 
     
-    
+    public void deleteCourse(Course existingCourse);
+
    
 
 

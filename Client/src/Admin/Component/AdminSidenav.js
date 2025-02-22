@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { FaUser, FaRegEdit, FaSchool, FaUsers, FaSignOutAlt, FaUserPlus, FaBook, FaKey } from 'react-icons/fa'; // Added FaKey for the Give Access icon
+import { FaUser, FaRegEdit, FaSchool, FaUsers, FaSignOutAlt, FaUserPlus, FaBook, FaKey  , FaIdCardAlt } from 'react-icons/fa'; // Added FaKey for the Give Access icon
 
 function AdminSidenav({ onSelect }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -43,22 +43,22 @@ function AdminSidenav({ onSelect }) {
         
           <nav className="mt-4 flex-grow space-y-4">
             {/* ATKT Link with Icon */}
-            <NavLink
+            {/* <NavLink
               to="/admin/ATKT"
               className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
               onClick={() => handleLinkClick('ATKT')}
             >
               <FaRegEdit className="mr-4 text-xl text-black" /> ATKT
-            </NavLink>
+            </NavLink> */}
 
             {/* Revaluation Link with Icon */}
-            <NavLink
+            {/* <NavLink
               to="/Admin/Revaluation"
               className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
               onClick={() => handleLinkClick('Revaluation')}
             >
               <FaRegEdit className="mr-4 text-xl text-black" /> Revaluation
-            </NavLink>
+            </NavLink> */}
 
             {/* Student Data Link with Icon */}
             <NavLink
@@ -112,6 +112,13 @@ function AdminSidenav({ onSelect }) {
               onClick={() => handleLinkClick('Give Access')}
             >
               <FaKey className="mr-4 text-xl text-black" /> Give Access to User
+            </NavLink>
+            <NavLink
+              to="/Admin/ComputeMarks"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Give Access')}
+            >
+              <FaIdCardAlt className="mr-4 text-xl text-black" /> Generate Marksheet
             </NavLink>
           </nav>
         </aside>

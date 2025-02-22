@@ -267,7 +267,7 @@ function Nav() {
               {dropdownOpen.marksheet && (
                 <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5 z-50">
                   <div className="py-1" role="menu" aria-orientation="vertical">
-                    {['Marksheet', 'Add Marks', 'Generate Marksheet'].map((option, index) => (
+                    {['Marksheet', 'Add Marks'].map((option, index) => (
                       <NavLink
                         key={index}
                         to={option === 'Add Marks' ? '/home/SubjectMarksForm' : option === 'Generate Marksheet' ? '/home/ComputeMarks' : '#'}
