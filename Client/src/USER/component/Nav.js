@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useFilterContext } from './FilterContext'; // Import the useFilterContext hook
-import { useUser } from "../../Context/UserContext";  // Access user data from context
+import { useUser  } from "../../Context/UserContext";  // Access user data from context
 
 function Nav() {
   const location = useLocation();
-  const { user, logout } = useUser();  // Assuming you are getting the user context here
+  const { user, logout } = useUser ();  // Assuming you are getting the user context here
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -23,9 +23,6 @@ function Nav() {
   });
 
   const [dropdownOpen, setDropdownOpen] = useState({
-    student: false,
-    syllabus: false,
-    marksheet: false,
     course: false,
     year: false,
     semester: false,
@@ -64,45 +61,32 @@ function Nav() {
     fetchFilters();
   }, [filters.semesters]);
 
-  // Function to update dropdown based on current location
-  const updateDropdownFromRoute = () => {
-    const path = location.pathname;
+  {/* Student Button */}
+<button
+  onClick={() => selectOption('student', selectedFilters.student)}
+  className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
+>
+  {selectedFilters.student || 'Student'}
+</button>
 
-    if (path.includes('/home/StudentData')) {
-      updateSelectedFilters('student', 'Add Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/ShowStudentData')) {
-      updateSelectedFilters('student', 'See Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/AddSyllabus')) {
-      updateSelectedFilters('syllabus', 'Add Syllabus');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/ShowSyllabusData')) {
-      updateSelectedFilters('syllabus', 'See Syllabus');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    } else if (path.includes('/home/SubjectMarksForm')) {
-      updateSelectedFilters('marksheet', 'Add Marks');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-    } else if (path.includes('/home/ComputeMarks')) {
-      updateSelectedFilters('marksheet', 'Generate Marksheet');
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-    } else {
-      // Reset dropdowns to default when not on these pages
-      updateSelectedFilters('student', 'Student');
-      updateSelectedFilters('syllabus', 'Syllabus');
-      updateSelectedFilters('marksheet', 'Marksheet');
-    }
-  };
+{/* Syllabus Button */}
+<button
+  onClick={() => selectOption('syllabus', selectedFilters.syllabus)}
+  className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
+>
+  {selectedFilters.syllabus || 'Syllabus'}
+</button>
 
-  useEffect(() => {
-    updateDropdownFromRoute(); // Update dropdown when route changes
-  }, [location]); // Re-run on location change
+{/* Marksheet Button */}
+<button
+  onClick={() => selectOption('marksheet', selectedFilters.marksheet)}
+  className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
+>
+  {selectedFilters.marksheet || 'Marksheet'}
+</button>
+
+
+ 
 
   // Function to toggle dropdown visibility
   const toggleDropdown = (dropdown) => {
@@ -172,116 +156,32 @@ function Nav() {
               Home
             </NavLink>
 
-            {/* Student Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => toggleDropdown('student')}
-                className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300 flex items-center space-x-2"
-              >
-                <span>{selectedFilters.student || 'Student'}</span>
-                <svg
-                  className={`w-4 h-4 transform ${dropdownOpen.student ? 'rotate-180' : 'rotate-0'}`}
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2"
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              {dropdownOpen.student && (
-                <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5 z-50">
-                  <div className="py-1" role="menu" aria-orientation="vertical">
-                    {['Student', 'See Student'].map((option, index) => (
-                      <NavLink
-                        key={index}
-                        to={option === 'See Student' ? '/home/ShowStudentData' : '#'}
-                        onClick={() => selectOption('student', option)}
-                        className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
-                        role="menuitem"
-                      >
-                        {option}
-                      </NavLink>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Student Button */}
+            <NavLink
+              to="/home/StudentForm"
+              onClick={() => selectOption('View Student')}
+              className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
+            >
+              See Student
+            </NavLink>
 
-            {/* Syllabus Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => toggleDropdown('syllabus')}
-                className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300 flex items-center space-x-2"
-              >
-                <span>{selectedFilters.syllabus || 'Syllabus'}</span>
-                <svg
-                  className={`w-4 h-4 transform ${dropdownOpen.syllabus ? 'rotate-180' : 'rotate-0'}`}
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2"
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              {dropdownOpen.syllabus && (
-                <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5 z-50">
-                  <div className="py-1" role="menu" aria-orientation="vertical">
-                    {['Syllabus', 'See Syllabus'].map((option, index) => (
-                      <NavLink
-                        key={index}
-                        to={option === 'See Syllabus' ? '/home/ShowSyllabusData' : '#'}
-                        onClick={() => selectOption('syllabus', option)}
-                        className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
-                        role="menuitem"
-                      >
-                        {option}
-                      </NavLink>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Syllabus Button */}
+            <NavLink
+              to="/home/ShowSyllabusForm"
+              onClick={() => selectOption('View Syllabus')}
+              className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
+            >
+              See Syllabus
+            </NavLink>
 
-            {/* Marksheet Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => toggleDropdown('marksheet')}
-                className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300 flex items-center space-x-2"
-              >
-                <span>{selectedFilters.marksheet || 'Marksheet'}</span>
-                <svg
-                  className={`w-4 h-4 transform ${dropdownOpen.marksheet ? 'rotate-180' : 'rotate-0'}`}
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2"
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              {dropdownOpen.marksheet && (
-                <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-green-600 ring-1 ring-gray-300 ring-opacity-5 z-50">
-                  <div className="py-1" role="menu" aria-orientation="vertical">
-                    {['Marksheet', 'Add Marks'].map((option, index) => (
-                      <NavLink
-                        key={index}
-                        to={option === 'Add Marks' ? '/home/SubjectMarksForm' : option === 'Generate Marksheet' ? '/home/ComputeMarks' : '#'}
-                        onClick={() => selectOption('marksheet', option)}
-                        className="block w-full px-4 py-2 text-sm text-black hover:bg-gray-700"
-                        role="menuitem"
-                      >
-                        {option}
-                      </NavLink>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Marksheet Button */}  
+            <NavLink
+              to="/home/SubjectMarksForm"
+              onClick={() => selectOption('marksheet')}
+              className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
+            >
+             MarkSheet
+            </NavLink>
 
             {/* Filter Dropdowns (Course, Year, Semester) */}
             {['course', 'year', 'semester'].map((filter) => (

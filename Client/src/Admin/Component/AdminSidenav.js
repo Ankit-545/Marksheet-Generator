@@ -96,6 +96,14 @@ function AdminSidenav({ onSelect }) {
               <FaUserPlus className="mr-4 text-xl text-black" /> Add Student
             </NavLink>
 
+            <NavLink
+              to="/Admin/ShowStudentData"
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('Add Student')}
+            >
+              <FaUserPlus className="mr-4 text-xl text-black" /> View Student
+            </NavLink>
+
             {/* Add Syllabus Link with Icon */}
             <NavLink
               to="/Admin/AddSyllabus"
@@ -103,6 +111,15 @@ function AdminSidenav({ onSelect }) {
               onClick={() => handleLinkClick('Add Syllabus')}
             >
               <FaBook className="mr-4 text-xl text-black" /> Add Syllabus
+            </NavLink>
+
+            {/* Add Syllabus Link with Icon */}
+            <NavLink
+              to="/Admin/ShowSyllabusData "
+              className="flex items-center px-5 py-3 rounded-lg text-black hover:bg-green-600 transition-all ease-in-out"
+              onClick={() => handleLinkClick('View Syllabus')}
+            >
+              <FaBook className="mr-4 text-xl text-black" /> View Syllabus
             </NavLink>
 
             {/* New Link: Give Access to User with Icon */}

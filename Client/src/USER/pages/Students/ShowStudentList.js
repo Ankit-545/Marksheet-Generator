@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FaSearch } from 'react-icons/fa';  // Adding a search icon
 
-function StudentDetailsPage() {
+function ShowStudentList() {
   const location = useLocation();
   const navigate = useNavigate();
   const { formData } = location.state || {}; // Get formData (courseName, semester, academicYear)
@@ -45,15 +45,15 @@ function StudentDetailsPage() {
     fetchStudentsData();
   }, [formData]);
 
-  // Handle student click
+  {/*// Handle student click
   const handleStudentClick = (student) => {
-    navigate('/home/StudentProfile', {
+    navigate('/Home/StudentProfile', {
       state: {
         student, // Passing the selected student data
         formData, // Passing formData (courseName, semester, academicYear)
       }
     });
-  };
+  };*/}
 
   // Handle delete all students
   const handleDeleteAllStudents = async () => {
@@ -162,7 +162,7 @@ function StudentDetailsPage() {
               <tr
                 key={index}
                 className="cursor-pointer hover:bg-gray-100"
-                onClick={() => handleStudentClick(student)}
+               // onClick={() => handleStudentClick(student)}
               >
                 <td className="border px-4 py-2">{student.name}</td>
                 <td className="border px-4 py-2">{student.pnr}</td>
@@ -197,4 +197,4 @@ function StudentDetailsPage() {
   );
 }
 
-export default StudentDetailsPage;
+export default ShowStudentList;

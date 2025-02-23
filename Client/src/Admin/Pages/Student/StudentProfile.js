@@ -155,7 +155,6 @@ function StudentProfile() {
         <th className="border p-3" rowSpan="2">Grade Point (G)</th>
         <th className="border p-3" rowSpan="2">Total Credit (C)</th>
         <th className="border p-3" rowSpan="2">CG = C*G</th>
-        <th className="border p-3" rowSpan="2">Actions</th> {/* New Column for Actions */}
       </tr>
       <tr>
         <th className="border p-3">Max</th>
@@ -207,17 +206,7 @@ function StudentProfile() {
                 <td className="border p-3">{getValueOrZero(mark.credit)}</td>
                 <td className="border p-3">{getValueOrZero(mark.cg)}</td>
 
-                {/* Actions (Delete Button) */}
-                <td className="border p-3 text-center">
-                  <button
-                    onClick={() =>
-                      deleteSubject(formData?.courseName, formData?.academicYear, formData?.semester, mark.subjectCode)
-                    }
-                    className="text-red-600 hover:text-red-800"
-                  >
-                    <FaTrashAlt size={20} />
-                  </button>
-                </td>
+              
               </tr>
             )}
             
@@ -248,17 +237,7 @@ function StudentProfile() {
                 <td className="border p-3">{getValueOrZero(mark.credit)}</td>
                 <td className="border p-3">{getValueOrZero(mark.cg)}</td>
 
-                {/* Actions (Delete Button) */}
-                <td className="border p-3 text-center">
-                  <button
-                    onClick={() =>
-                      deleteSubject(formData?.courseName, formData?.academicYear, formData?.semester, mark.subjectCode)
-                    }
-                    className="text-red-600 hover:text-red-800"
-                  >
-                    <FaTrashAlt size={20} />
-                  </button>
-                </td>
+                
               </tr>
             )}
           </>

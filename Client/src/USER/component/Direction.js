@@ -3,21 +3,21 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Home from './Home';
 import CourseDataForm from '../../Admin/Pages/Course/CourseDataForm';
 import ShowCourse from '../../Admin/Pages/Course/ShowCourse';
-import StudentData from '../pages/Students/StudentData';
+import StudentData from '../../Admin/Pages/Student/StudentData';
 import MarkSheet from '../pages/Marksheet/ViewExcelData';
 import AddSyllabus from '../../Admin/Pages/Syllabus/AddSyllabus';
 import SyllabusDetails from '../../Admin/Pages/Syllabus/SyllabusDetails';
 import StudentDetail from '../../Admin/Pages/Student/StudentDetail';
+import SyllabusDetailsPage from '../../Admin/Pages/Syllabus/SyllabusDetailsPage';
 import Startpage from './Startpage';
 import Login from './Login';
 import AddStudent from '../../Admin/Pages/Student/AddStudent';
-import ShowStudentData from '../pages/Students/ShowStudentData';
-import StudentDetailsPage from '../pages/Students/StudentDetailsPage';
-import ShowSyllabusData from '../pages/Syllabus/ShowSyllabusData';
-import SyllabusDetailsPage from '../pages/Syllabus/SyllabusDetailsPage';
+import ShowStudentData from '../../Admin/Pages/Student/ShowStudentData';
+import StudentDetailsPage from '../../Admin/Pages/Student/StudentDetailsPage';
+import ShowSyllabusData from '../../Admin/Pages/Syllabus/ShowSyllabusData';
 import SubjectMarksForm from '../pages/Marksheet/SubjectMarksForm';
 import ViewExcelData from '../pages/Marksheet/ViewExcelData';
-import StudentProfile from '../pages/Students/StudentProfile';
+import StudentProfile from '../../Admin/Pages/Student/StudentProfile';
 import AdminHome from '../../Admin/Component/AdminHome';
 import CreateUser from '../../Admin/Pages/User/createUser';
 import HomeItem from '../pages/Home/HomeItem';
@@ -27,8 +27,11 @@ import UserAcess from '../../Admin/Pages/User Acess/UserAcess';
 import DownloadTemplate from '../pages/Template/DownloadTemplate';
 import AdminProfile from '../../Admin/Component/AdminProfile';
 import ComputeMarks from '../pages/Marksheet/ComputeMarks';
-import ATKT from '../pages/Marksheet/ATKT';
 import GiveAccess from '../../Admin/Pages/User Acess/GiveUser';
+import ShowStudentForm from '../pages/Students/ShowStudentForm';
+import ShowStudentList from '../pages/Students/ShowStudentList';
+import ShowSyllabusDetails from '../pages/Syllabus/ShowSyllabusDetail';
+import ShowSyllabusForm from '../pages/Syllabus/ShowSyllabusForm';
 
 
 function Direction() {
@@ -52,6 +55,13 @@ function Direction() {
          <Route path="syllabus-details" element={<SyllabusDetails />} />
          <Route path="GiveAccess" element={<GiveAccess/>} />
          <Route path='ComputeMarks' element={<ComputeMarks />} />
+         <Route path="ShowStudentData" element={<ShowStudentData />} />
+         <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
+         <Route path="StudentProfile" element={<StudentProfile />} />
+         <Route path="ShowSyllabusData" element={<ShowSyllabusData />} />
+          <Route path="SyllabusDetailsPage" element={<SyllabusDetailsPage />} />
+
+
         </Route>
 
 
@@ -61,19 +71,17 @@ function Direction() {
         {/* User Pages */}
         <Route path="/home" element={<Home />}>
         <Route index element={<HomeItem />} />
-          <Route path="ShowSyllabusData" element={<ShowSyllabusData />} />
-          <Route path="SyllabusDetailsPage" element={<SyllabusDetailsPage />} />
-          <Route path="StudentProfile" element={<StudentProfile />} />
-        
           <Route path="ViewExcelData" element={<ViewExcelData />} />
           <Route path="SubjectMarksForm" element={<SubjectMarksForm />} />
          
           <Route path="ShowStudentData" element={<ShowStudentData />} />
-          <Route path="StudentDetailsPage" element={<StudentDetailsPage />} />
           <Route path='UserProfileView' element={<UserProfileView />} />
           <Route path='DownloadTemplate' element={<DownloadTemplate />} />
-          
-          <Route  path='ATKT' element={<ATKT />} />
+          <Route path='StudentForm' element={<ShowStudentForm />} />
+          <Route path='StudentList' element={<ShowStudentList />} />
+          <Route path='ShowSyllabusDetails' element={<SyllabusDetails />} />
+          <Route path='ShowSyllabusForm' element={<ShowSyllabusForm />} /> 
+        
         </Route>
        
 

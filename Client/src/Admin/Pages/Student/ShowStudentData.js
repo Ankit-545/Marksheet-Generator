@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFilterContext } from '../../component/FilterContext';
+import { useFilterContext } from '../../../USER/component/FilterContext';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -56,7 +56,7 @@ function ShowStudentData() {
 
 
       }));
-      navigate('/home/StudentDetailsPage', { state: { studentData: filteredData  , formData : formData} });
+      navigate('/Admin/StudentDetailsPage', { state: { studentData: filteredData  , formData : formData} });
       
     } catch (err) {
       console.error('Error fetching student data:', err);

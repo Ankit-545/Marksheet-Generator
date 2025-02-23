@@ -3,7 +3,7 @@ import { useFilterContext } from '../../component/FilterContext';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-function ShowSyllabusData() {
+function ShowSyllabusForm() {
   const { selectedFilters } = useFilterContext();
   const navigate = useNavigate();
 
@@ -48,7 +48,7 @@ function ShowSyllabusData() {
       console.log('API Response:', response.data);
 
       // Pass data to SyllabusDetailsPage
-      navigate('/home/SyllabusDetailsPage', {
+      navigate('/Home/ShowSyllabusDetails', {
         state: {
           syllabusData: response.data,
           courseName,
@@ -117,4 +117,4 @@ function ShowSyllabusData() {
   );
 }
 
-export default ShowSyllabusData;
+export default ShowSyllabusForm;
