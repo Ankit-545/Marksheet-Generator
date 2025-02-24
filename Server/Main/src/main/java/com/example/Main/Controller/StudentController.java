@@ -11,21 +11,33 @@ import com.example.Main.Services.CourseService;
 import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
-
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -57,6 +69,7 @@ public class StudentController {
     public ResponseEntity<?> addStudentToCourse(
             @PathVariable String courseName,
             @PathVariable String academicYear,
+            @PathVariable String semester,
             @RequestBody List<Student> students) {
 
         // Check if the course exists
@@ -66,24 +79,13 @@ public class StudentController {
             return ResponseEntity.badRequest()
                     .body("A course with the specified name and academic year does not exist.");
         }
-        // for (Syllabus syllabus : existingCourse.getSyllabus()) {
-        // for (Semester semester : syllabus.getSemesters()) {
-        // for (Student stud : students) {
-        // if (semester.getName().equals(stud.getSem())) {
-        // return ResponseEntity.badRequest()
-        // .body("Semester already have students");
-        // }
-        // }
-        // }
-        // break;
-        // }
 
         Student existingStudent;
         for (Student student : students) {
-            existingStudent = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
+            existingStudent = studentService.findByPnr(student.getPnr());
             if (existingStudent != null) {
                 return ResponseEntity.badRequest()
-                        .body("Student with PNR " + student.getPnr() + " already exists for " + student.getSem());
+                        .body("Student with PNR " + student.getPnr() + " already exists ");
             }
             student.setCourse(existingCourse);
         }
@@ -92,45 +94,157 @@ public class StudentController {
 
         return ResponseEntity.ok("Student Saved Sucessfully" + students);
     }
-
-    @PostMapping("/delete/{courseName}/{academicYear}/{sem}/{pnr}")
-    public ResponseEntity<?> DeleteStudentToCourse(
-            @PathVariable String courseName,
-            @PathVariable String academicYear,
-            @PathVariable String sem,
-            @PathVariable String pnr
-            
-            ) {
-
-       
+    
+     // Endpoint to handle multiple file uploads
+    @PostMapping("/upload/{courseName}/{academicYear}")
+    public ResponseEntity<?> uploadStudentPhotos(MultipartHttpServletRequest request , @PathVariable String courseName,
+            @PathVariable String academicYear) {
+          // Check if the course exists
         Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
 
         if (existingCourse == null) {
             return ResponseEntity.badRequest()
                     .body("A course with the specified name and academic year does not exist.");
         }
-    
-      
-          Student existingStudent = studentService.findByPnrAndSem(pnr, sem);
-            if (existingStudent != null) {
-               studentService.deleteByPnrAndSemAndAcademicYear(existingStudent);
-               return ResponseEntity.ok().body("Student Deleted Successfully");
-                        
+         List<Student> students = studentService.getAllStudentsOf(existingCourse).stream().filter(stud -> stud.isActive()).collect(Collectors.toList());
+        for(Student s : students){
+            s.getPnr();
+        }
+        try {
+            // Define the directory where the images will be saved
+            String uploadDirectory = "D:/student_photos/";
+
+            // Create Path object using Paths.get() from uploadDirectory String
+            Path path =  Paths.get(uploadDirectory);
+
+            // Ensure the directory exists, create it if not
+            if (!Files.exists(path)) {
+                Files.createDirectories(path);
             }
+
+            // Get all files from the request
+            Iterator<String> fileNames = request.getFileNames();
+            while (fileNames.hasNext()) {
+                String fileName = fileNames.next();
+                MultipartFile file = request.getFile(fileName);
+                if (file != null) {
+                    // Extract the PNR from the filename (assuming the filename is PNR.extension)
+                    String originalFileName = file.getOriginalFilename();
+                    String pnr = originalFileName.split("\\.")[0];  // Extract PNR before the file extension
+                    String extension = originalFileName.split("\\.")[1];  // Extract file extension
+
+                    // Save the image with PNR as filename
+                    Path filePath = (Path) Paths.get(uploadDirectory, pnr + "." + extension);
+                    file.transferTo(filePath.toFile());
+
+                    // Construct the file URL to store in the database (you can use a relative path or full path)
+                    String fileUrl = "D:/student_photos/" + pnr + "." + extension;
+
+                    // Find the student by PNR and update profile URL
+                    Student student = studentService.findByPnr(pnr);
+                    
+                     // Check if the student with the PNR exists in the list of active students
+                Optional<Student> studentOpt = students.stream().filter(st -> st.getPnr().equals(pnr)).findFirst();
+
+                if (!studentOpt.isPresent()) {
+                    // If no student is found with the given PNR, return an error response
+                    return ResponseEntity.badRequest().body("No active student found with PNR: " + pnr);
+                }
+                    if (student != null) {
+                        student.setProfile(fileUrl); // Update profile with the file path
+                        studentService.save(student); // Save updated student entity
+                    }
+                }
+            }
+
+          
+        } catch (IOException e) {
+            e.printStackTrace();
+         return   ResponseEntity.badRequest().body("Failed to upload files!");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return  ResponseEntity.badRequest().body("An unexpected error occurred!");
             
-            return ResponseEntity.badRequest().body("Student Not Found");
+        }
+         return  ResponseEntity.ok().body("Files uploaded and URLs updated successfully!");
     }
 
-        @PostMapping("/delete/{courseName}/{academicYear}")
+    
+     @GetMapping("/student/{pnr}/image")
+    public ResponseEntity<Resource> getStudentImage(@PathVariable String pnr) {
+        try {
+            // Find student by PNR from your database (assuming you have a method for that)
+            Student student = studentService.findByPnr(pnr); // Find the student by their PNR
+
+            if (student == null || student.getProfile() == null) {
+                // Return 404 if student not found or image not found
+                return ResponseEntity.notFound().build();
+            }
+
+            // Get the file path (which is already stored in the student's profile)
+            String filePath = student.getProfile();  // e.g., D:/student_photos/23031151037.jpeg
+
+            // Check if the file exists
+            Path imagePath = Paths.get(filePath).normalize();
+            Resource resource = new UrlResource(imagePath.toUri());
+
+            if (resource.exists() && resource.isReadable()) {
+                // Determine the file extension (if needed)
+                String extension = filePath.substring(filePath.lastIndexOf(".") + 1);
+                MediaType mediaType = MediaType.IMAGE_JPEG;  // Default to JPEG. Adjust for your file type.
+
+                if (extension.equalsIgnoreCase("png")) {
+                    mediaType = MediaType.IMAGE_PNG;
+                } else if (extension.equalsIgnoreCase("gif")) {
+                    mediaType = MediaType.IMAGE_GIF;
+                }
+
+                // Return the image resource with proper content type
+                return ResponseEntity.ok()
+                        .contentType(mediaType)
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filePath + "\"")
+                        .body(resource);
+            } else {
+                return ResponseEntity.notFound().build(); // Image not found
+            }
+
+        } catch (IOException e) {
+            // Handle error, e.g., if the file path is incorrect
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    
+    // For deleting the particular student
+    @PutMapping("/delete/{courseName}/{academicYear}/{pnr}")
+    public ResponseEntity<?> DeleteStudentToCourse(
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String pnr
+            ) {
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest()
+                    .body("A course with the specified name and academic year does not exist.");
+        }
+    
+          Student existingStudent = studentService.findByPnr(pnr);
+            if (existingStudent != null) {
+                existingStudent.setActive(false);
+               studentService.save(existingStudent);
+               return ResponseEntity.ok().body("Student Deleted Successfully");           
+            }
+            return ResponseEntity.badRequest().body("Student Not Found");
+    }
+    // Deleting the list of the student 
+        @PutMapping("/delete/{courseName}/{academicYear}")
     public ResponseEntity<?> DeleteStudents(
             @PathVariable String courseName,
             @PathVariable String academicYear,
             @RequestBody List<Student> students
             ) {
-
        
         Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
-
         if (existingCourse == null) {
             return ResponseEntity.badRequest()
                     .body("A course with the specified name and academic year does not exist.");
@@ -139,16 +253,20 @@ public class StudentController {
       
             Student existingStudent;
         for (Student student : students) {
-            existingStudent = studentService.findByPnrAndSem(student.getPnr(), student.getSem());
+            existingStudent = studentService.findByPnr(student.getPnr());
             if (existingStudent != null) {
-               studentService.deleteByPnrAndSemAndAcademicYear(existingStudent);
-               return ResponseEntity.ok().body("Student Deleted Successfully");
-                        
+                 existingStudent.setActive(false);
+               studentService.save(existingStudent);        
+            }
+            else{
+               return ResponseEntity.badRequest().body("Student with PNR "+ student.getPnr()+" Not Found"); 
             }
         } 
-            return ResponseEntity.badRequest().body("Student Not Found");
+         return ResponseEntity.ok().body("Student Deleted Successfully");
+            
     }
     
+    // Returns the list of student of particular course and adcademic year
     @GetMapping("/get/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> getSyllabusByCourse(
             @PathVariable String courseName,
@@ -162,11 +280,12 @@ public class StudentController {
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
         List<Student> students = student.stream()
-                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .filter(stud -> stud.isActive())
                 .collect(Collectors.toList());
-        for (Student s : students) {
-            s.setCourse(existingCourse);
-        }
+//   Already written code don't know why this is written 
+//        for (Student s : students) {
+//            s.setCourse(existingCourse);
+//        }
 
         return ResponseEntity.ok(students);
     }
@@ -186,25 +305,13 @@ public class StudentController {
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
         List<Student> students = student.stream()
-                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .filter(stud -> stud.isActive())
                 .collect(Collectors.toList());
 
-        // for (Student s : students) {
-        //     for (StudentMarks sm : s.getMarks()) {
-        //         if (sm.getSubjectCode().equals(subjectCode)) {
-        //             return ResponseEntity.badRequest().body("Subject Marks Already exists.");
-        //         }
-                
-        //     }
-        //     break;
-        // }
          System.out.println("Subject Marks is not exists");
 
 
         Student st;
-                  
-        
-        
     
     LocalDateTime startDate = LocalDateTime.now();
     LocalDateTime endDate = LocalDateTime.now().minusDays(1);
@@ -234,7 +341,7 @@ public class StudentController {
             for (Student ss : studentmarks) {
                 if (s.getPnr().equals(ss.getPnr())) {
                     System.out.println("PNR Matched");
-                    st = studentService.findByPnrAndSem(s.getPnr(), s.getSem());
+                    st = studentService.findByPnr(s.getPnr());
 
                     // Update marks for the student
                 
@@ -242,7 +349,7 @@ public class StudentController {
                         for (StudentMarks esm : s.getMarks()){
                     System.out.println("ESM : "+esm);
                         //
-                           if (esm.getSubjectCode().equals(subjectCode)) {
+                           if (esm.getSubjectCode().equals(subjectCode) && esm.getSemester().equals(sem)) {
                                System.out.println("SUBJECT CODE FOUND");
                                subjectCodeFound = true;
                         switch (type) {
@@ -279,23 +386,17 @@ public class StudentController {
                         newMarks.setPractical(sm.getPractical());
                         newMarks.setSubjectCode(subjectCode);
                         newMarks.setCredit(sm.getCredit());
+                        newMarks.setSemester(sem);
                         newMarks.setStudent(st);
                         st.getMarks().add(newMarks); // Add marks to the student
-                        
-                           }
+                        }
                     }
 
-
-                 
                     st.setCourse(existingCourse); // Set course for the student
                     lsm.add(st); // Add the student with updated marks to the list
-
                     break;
-                }
-                  
-
+                }                 
             }
-
         }
     }
     else{
@@ -322,12 +423,12 @@ public class StudentController {
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
         List<Student> students = student.stream()
-                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
+                .filter(stud -> stud.isActive())
                 .collect(Collectors.toList());
 
         for (Student s : students) {
             for (StudentMarks sm : s.getMarks()) {
-                if (sm.getSubjectCode().equals(subjectCode)) {
+                if (sm.getSubjectCode().equals(subjectCode) && sm.getSemester().equals(sem)) {
                     System.out.println("delete SM:" + sm);
                     studentMarksService.delete(sm);
                 }
@@ -339,36 +440,6 @@ public class StudentController {
     }
 
 
-    @DeleteMapping("/Delete/{courseName}/{academicYear}/{sem}")
-    public ResponseEntity<?> DeleteSem(
-            @PathVariable String courseName,
-            @PathVariable String academicYear,
-            @PathVariable String sem
- ) {
-
-        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
-        if (existingCourse == null) {
-            return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
-        }
-
-        List<Student> student = studentService.getAllStudentsOf(existingCourse);
-        List<Student> students = student.stream()
-                .filter(stud -> stud.getSem().equalsIgnoreCase(sem))
-                .collect(Collectors.toList());
-               if (!students.isEmpty()) {
-                for (Student s : students) {
-                    studentService.deleteByPnrAndSemAndAcademicYear(s);
-                }
-               }
-               else{
-                   return ResponseEntity.badRequest().body("No Students Found");
-               }
-
-               
-        return ResponseEntity.ok().body("Students Deleted Successfully");
-
-                
-    }
 
 }
 

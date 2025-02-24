@@ -15,10 +15,10 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     // public List<Student> saveByPnr(List<Student> student);
 
-    public Student findByPnrAndSem(String pnr, String Sem);
-
-    public void deleteByPnrAndSemAndAcademicYear(String pnr, String sem, String academicYear);
+    public Student findByPnr(String pnr);
 
     public void save(StudentMarks esm);
+
+    public Student findFirstByPnr(String pnr);
 
 }

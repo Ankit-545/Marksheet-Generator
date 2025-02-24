@@ -32,6 +32,7 @@ public class StudentMarks {
     @JsonBackReference
       private Student student;
     
+      private String semester ;
       
       private String subject;
       

@@ -3,6 +3,7 @@ package com.example.Main.Model;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -19,6 +20,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.MapKeyColumn;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
 @Table(name = "student")
@@ -31,6 +36,7 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long studentId;
 
+    @Column(unique = true)
     private String pnr;
 
     private String seatNo;
@@ -39,7 +45,11 @@ public class Student {
 
     private String academicYear;
 
-    private String sem;
+     @ElementCollection
+    @MapKeyColumn( name = "sem" , nullable = true) // Making the 'key' column nullable
+    @Column(name = "sgpi", nullable = true) // Making the 'value' column nullable
+     @CollectionTable(name = "student_sem", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> sem = new HashMap<>(); // Using HashMap
 
     @ManyToOne // Many student can belong to one course
     @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
@@ -67,4 +77,7 @@ public class Student {
     
     @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
     private String grandObtained = "0";
+    
+    @Column( columnDefinition = "boolean DEFAULT true ")
+    private boolean isActive = true ;
 }
