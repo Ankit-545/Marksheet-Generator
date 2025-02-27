@@ -45,6 +45,8 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public void deleteCourse(Course existingCourse) {
+        existingCourse.setSyllabus(null);
+        existingCourse.setUser(null);
         courseRepository.delete(existingCourse);
     }
     

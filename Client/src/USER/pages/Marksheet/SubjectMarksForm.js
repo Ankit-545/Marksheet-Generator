@@ -143,7 +143,7 @@ const SubjectMarksForm = () => {
   }, [formData.courseName, formData.academicYear, formData.semester]);
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl h-screen overflow-y-hidden">
+    <div className="container mx-auto p-6 max-w-4xl max-h-max overflow-y-hidden">
       {/* Display the time left at the top */}
       <div className="text-center mb-6">
         <h3 className="text-xl font-semibold text-red-600">Time Left: {timeLeft}</h3>

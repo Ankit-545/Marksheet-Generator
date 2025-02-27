@@ -123,13 +123,13 @@ public class CourseController {
         return sb.toString();
     }
       
-      @DeleteMapping("/Delete")
-    public ResponseEntity<?> deleteCourse(@RequestBody Course course) {
+      @DeleteMapping("/Delete/{courseName}/{academicYear}")
+    public ResponseEntity<?> deleteCourse(@PathVariable String courseName, @PathVariable String academicYear) {
         
-         Course existingCourse = courseService.getCourseByNameAndAcademicYear(course.getName(), course.getAcademicYear());
+         Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
     if (existingCourse == null ) {
         // If a course with the same name and academic year already exists, return a conflict response
-        return ResponseEntity.badRequest().body("A course with the name "+course.getName()+ " and academic year "+ course.getAcademicYear() +" does not exists.");
+        return ResponseEntity.badRequest().body("A course with the name "+courseName+ " and academic year "+ academicYear +" does not exists.");
     }
     else{
         courseService.deleteCourse(existingCourse);

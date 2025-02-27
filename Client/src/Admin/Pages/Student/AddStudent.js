@@ -1,108 +1,129 @@
 import React, { useState, useEffect } from 'react';
-import { useFilterContext } from '../../../USER/component/FilterContext'; // Import useFilterContext hook
+import { useFilterContext } from '../../../USER/component/FilterContext'; 
 import * as XLSX from 'xlsx';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate hook
+import { useNavigate } from 'react-router-dom'; 
 
 function AddStudent() {
-  const { selectedFilters } = useFilterContext(); // Access selected filters from the context
-  const navigate = useNavigate(); // Initialize navigate function
+  const { selectedFilters } = useFilterContext(); 
+  const navigate = useNavigate(); 
 
-  // Initial state is set based on the selected filters from the context
   const [formData, setFormData] = useState({
-    courseName: selectedFilters.course || '',  // Initialize with course from context
-    academicYear: selectedFilters.year || '',  // Initialize with year from context
-    semester: selectedFilters.semester || '',  // Initialize with semester from context
+    courseName: selectedFilters.course || '',
+    academicYear: selectedFilters.year || '',
+    semester: selectedFilters.semester || '',
     file: null,
   });
 
-  const [excelData, setExcelData] = useState(null); // Store parsed excel data
+  const [imageData, setImageData] = useState([]); // State for storing image files
+  const [excelData, setExcelData] = useState(null); 
 
-  // Whenever selectedFilters change, update the formData state accordingly
   useEffect(() => {
     setFormData({
       courseName: selectedFilters.course || '',
       academicYear: selectedFilters.year || '',
       semester: selectedFilters.semester || '',
-      file: null, // Reset file when filters change
+      file: null, 
     });
   }, [selectedFilters]);
 
-  // Handle file selection and parse the file to extract data
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (!file) return;
-
+    
+    // Ensure a file is selected
+    if (!file) {
+      alert("No file selected.");
+      return;
+    }
+  
+    // Check if the file has a valid MIME type and extension
+    const fileType = file.type;
+    const fileName = file.name;
+    const validExtensions = ['.xlsx', '.xls'];  // Add .xls for older Excel files
+  
+    const fileExtension = fileName.slice(fileName.lastIndexOf('.')).toLowerCase();
+  
+    if (!validExtensions.includes(fileExtension) || fileType !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+      alert("Please upload a valid Excel file (.xlsx).");
+      return;
+    }
+  
+    // Update state with the selected file
     setFormData((prevState) => ({
       ...prevState,
       file: file,
     }));
-
-    // Validate file type (only accept .xlsx files)
-    if (file.type !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
-      alert("Please upload a valid .xlsx file.");
-      return;
-    }
-
+  
+    // Use FileReader to read the file contents
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const binaryStr = e.target.result;
-        const workbook = XLSX.read(binaryStr, { type: 'binary' });
+        const arrayBuffer = e.target.result;
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });  // Use 'array' type for ArrayBuffer
         const worksheet = workbook.Sheets[workbook.SheetNames[0]];
         const data = XLSX.utils.sheet_to_json(worksheet);
-        setExcelData(data); // Store parsed data
+        setExcelData(data);
+        console.log("Excel Data:", data);  // Log the parsed data for verification
       } catch (error) {
         console.error("Error reading the Excel file:", error);
         alert("Error reading the file. Please try again.");
       }
     };
+  
+    reader.readAsArrayBuffer(file);  // Use readAsArrayBuffer instead of readAsBinaryString
+  };
+  
 
-    reader.readAsBinaryString(file);
+// this function is used to handle the image change
+
+  const handleImageChange = (e) => {
+    const files = e.target.files;
+    if (files.length === 0) return;
+
+    setImageData([...files]); 
   };
 
-  // Function to validate form fields and check the course, year, and semester
-  const validateForm = () => {
-    
-
-    // Check if any of the required fields is empty or if file is missing
+  const validateForm = (formType) => {
     const { courseName, academicYear, semester, file } = formData;
-    if (courseName === 'Select Course' || academicYear === 'Select Year' || semester === 'Select Semester') {
-      alert('Please select all fields before submitting.');
-      console.log(courseName , academicYear , semester);
-      return; // Prevent form submission
+    if (formType === 'studentData') {
+      if (courseName === 'Select Course' || academicYear === 'Select Year' || semester === 'Select Semester') {
+        alert('Please select all fields before submitting.');
+        return false; 
+      }
+      if (!file) {
+        alert("Please upload a valid Excel file.");
+        return false;
+      }
+    } else if (formType === 'imageUpload') {
+      if (imageData.length === 0) {
+        alert('Please upload at least one image.');
+        return false;
+      }
     }
-    // Log the submitted filters
-    const query = `Course: ${courseName}, Year: ${academicYear}, Semester: ${semester}`;
-    console.log('Submitted Filters:', query);
 
-    return true; // Allow form submission
+    return true;
   };
 
-  // Handle form submission
-  const handleSubmit = (e) => {
-    e.preventDefault(); // Prevent the default form submission
+  const handleSubmit = (e, formType) => {
+    e.preventDefault();
 
-    // Check if any of the filters are still set to the default 'Select' option
-    const { courseName, academicYear, semester, file } = formData;
-    if (courseName === 'Select Course' || academicYear === 'Select Year' || semester === 'Select Semester') {
-      alert('Please select all fields before submitting.');
-      console.log(courseName , academicYear , semester);
-      return; // Prevent form submission
-    }
-    // Log the submitted filters
-    const query = `Course: ${courseName}, Year: ${academicYear}, Semester: ${semester}`;
-    console.log('Submitted Filters:', query);
-    
-
-    // Proceed with form submission if validation passes
-    if (validateForm()) {
-      // If validation is successful, navigate to the syllabus details page
-      navigate('/Admin/StudentDetail', {
-        state: {
-          formData, // Pass form data
-          excelData, // Pass parsed excel data
-        }
-      });
+    if (validateForm(formType)) {
+      if (formType === 'studentData') {
+        navigate('/Admin/StudentDetail', {
+          state: {
+            formData,
+            excelData,
+          }
+        });
+      } else if (formType === 'imageUpload') {
+        // Handle image data submission
+        console.log("Images Submitted:", imageData);
+        navigate('/Admin/DetailStudentImg', {
+          state: {
+            formData,
+            imageData,
+          }
+        });
+      }
     }
   };
 
@@ -110,65 +131,106 @@ function AddStudent() {
     <div className="container mx-auto p-8 max-w-4xl">
       <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">Add Student</h2>
 
-      <form onSubmit={handleSubmit} className="bg-white shadow-lg rounded-lg p-8 space-y-6">
-
-        <div className="mb-6">
-          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="courseName">Course Name</label>
-          <input
-            type="text"
-            id="courseName"
-            name="courseName"
-            value={formData.courseName}
-            readOnly
-            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
-          />
+      {/* Common Fields (Course Name, Year, Semester) */}
+      <div className="mb-8">
+       
+        <div className="flex space-x-6">
+          <div className="flex-1">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Course Name</label>
+            <input
+              type="text"
+              value={formData.courseName}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Academic Year</label>
+            <input
+              type="text"
+              value={formData.academicYear}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Semester</label>
+            <input
+              type="text"
+              value={formData.semester}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
+            />
+          </div>
         </div>
+      </div>
 
-        <div className="mb-6">
-          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="academicYear">Academic Year</label>
-          <input
-            type="text"
-            id="academicYear"
-            name="academicYear"
-            value={formData.academicYear}
-            readOnly
-            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
-          />
-        </div>
+      {/* Student Data Upload Card */}
+      <div className="bg-white shadow-lg rounded-lg p-8 space-y-6 mb-8">
+        <h3 className="text-2xl font-semibold text-green-600 mb-4">Upload Student Data</h3>
+        <p className="text-sm text-gray-600 mb-4 text-red-600">
+          * Please Select the Course Name , academicYear, Semester then upload the files*
+        </p>
+        <form onSubmit={(e) => handleSubmit(e, 'studentData')}>
 
-        <div className="mb-6">
-          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="semester">Semester</label>
-          <input
-            type="text"
-            id="semester"
-            name="semester"
-            value={formData.semester}
-            readOnly
-            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
-          />
-        </div>
+          <div className="mb-6">
+            <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="file">Upload Student Data</label>
+            <input
+              type="file"
+              id="file"
+              accept=".xlsx"
+              onChange={handleFileChange}
+              required
+              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+            />
+          </div>
 
-        <div className="mb-6">
-          <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="file">Upload Student Data</label>
-          <input
-            type="file"
-            id="file"
-            accept=".xlsx"
-            onChange={handleFileChange}
-            required
-            className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
-          />
-        </div>
+          <div className="text-center">
+            <button
+              type="submit"
+              className="py-2 px-6 text-white bg-green-600 rounded-md hover:bg-green-700"
+            >
+              Submit Student Data
+            </button>
+          </div>
+        </form>
+      </div>
 
-        <div className="text-center">
-          <button
-            type="submit"
-            className="py-2 px-6 text-white bg-green-600 rounded-md hover:bg-green-700"
-          >
-            Submit
-          </button>
-        </div>
-      </form>
+      {/* Image Upload Card */}
+      <div className="bg-white shadow-lg rounded-lg p-8 space-y-6">
+        <h3 className="text-2xl font-semibold text-green-600 mb-4">Upload Student Images</h3>
+        <p className="text-sm text-gray-600 mb-4 text-red-600">
+          * Please upload only existing student images. Ensure the file names are correct and the images match the student data.<br/>
+          You can upload a single image, select multiple images, or upload an entire folder of images.*
+        </p>
+        <form onSubmit={(e) => handleSubmit(e, 'imageUpload')}>
+
+  <div className="mb-6">
+    <label className="block text-lg font-medium text-gray-700 mb-2" htmlFor="images">Upload Student Image(s)</label>
+    <input
+      type="file"
+      id="images"
+      accept="image/*"        // Accept only image files
+      multiple                // Allow multiple images
+      webkitdirectory         // Allow folder selection
+      onChange={handleImageChange}
+      required
+      className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600"
+    />
+  </div>
+
+  <div className="text-center">
+    <button
+      type="submit"
+      className="py-2 px-6 text-white bg-green-600 rounded-md hover:bg-green-700"
+    >
+      Submit Images
+    </button>
+  </div>
+</form>
+
+      </div>
+      
     </div>
   );
 }

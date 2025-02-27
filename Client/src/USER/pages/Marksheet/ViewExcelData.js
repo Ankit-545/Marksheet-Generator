@@ -97,7 +97,7 @@ const ViewExcelData = () => {
           setIsOtpVerified(true);
           setOtpError(null); // Clear any previous OTP error
           handleSubmit(); // Proceed with submission
-          alert(response.data);
+         
         } else {
           setOtpError("Invalid OTP. Please try again.");
           alert(response.data);
@@ -171,24 +171,24 @@ const handleSubmit = async () => {
 
     return data.map((row) => {
       let temp = 0;
-      let pnr, name, seatNo, theory, practical, internal;
+      let pnr, applied ,name, seatNo, theory, practical, internal;
 
       // Conditionally destructure based on selectedDataType
       switch (selectedDataType) {
         case "theory":
-          [pnr, name, seatNo, theory] = row; // Destructure with only relevant values
+          [pnr, applied, name, seatNo, theory] = row; // Destructure with only relevant values
           temp = theory;
           break;
         case "practical":
-          [pnr, name, seatNo, practical] = row; // Destructure with only relevant values
+          [pnr, applied, name, seatNo, practical] = row; // Destructure with only relevant values
           temp = practical;
           break;
         case "internal":
-          [pnr, name, seatNo, internal] = row; // Destructure with only relevant values
+          [pnr, applied, name, seatNo, internal] = row; // Destructure with only relevant values
           temp = internal;
           break;
         default:
-          [pnr, name, seatNo, theory, practical, internal] = row; // Default destructuring
+          [pnr, applied, name, seatNo, theory, practical, internal] = row; // Default destructuring
           temp = 0; // Default temp value
           break;
       }
@@ -197,6 +197,7 @@ const handleSubmit = async () => {
       return {
         pnr: pnr || "-",
         seatNo: seatNo || "-",
+        applied: applied || "-",
         name: name || "-",
         academicYear: academicYear || "-",
         sem: semester || "-",
@@ -384,8 +385,7 @@ const handleSubmit = async () => {
               <button
                 onClick={handleVerifyOtp}
                 className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-                disabled={loading}
-              >
+                >
                 {isOtpVerified ? 'Submit' : 'Verify OTP'}
               </button>
               <button

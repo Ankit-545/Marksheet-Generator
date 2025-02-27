@@ -69,7 +69,6 @@ public class StudentController {
     public ResponseEntity<?> addStudentToCourse(
             @PathVariable String courseName,
             @PathVariable String academicYear,
-            @PathVariable String semester,
             @RequestBody List<Student> students) {
 
         // Check if the course exists
@@ -349,7 +348,7 @@ public class StudentController {
                         for (StudentMarks esm : s.getMarks()){
                     System.out.println("ESM : "+esm);
                         //
-                           if (esm.getSubjectCode().equals(subjectCode) && esm.getSemester().equals(sem)) {
+                           if (esm.getSubjectCode().equals(subjectCode) /*&& esm.getSemester().equals(sem)*/) {
                                System.out.println("SUBJECT CODE FOUND");
                                subjectCodeFound = true;
                         switch (type) {
@@ -428,7 +427,7 @@ public class StudentController {
 
         for (Student s : students) {
             for (StudentMarks sm : s.getMarks()) {
-                if (sm.getSubjectCode().equals(subjectCode) && sm.getSemester().equals(sem)) {
+                if (sm.getSubjectCode().equals(subjectCode) /*&& sm.getSemester().equals(sem)*/) {
                     System.out.println("delete SM:" + sm);
                     studentMarksService.delete(sm);
                 }

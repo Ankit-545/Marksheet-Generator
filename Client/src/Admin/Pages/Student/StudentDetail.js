@@ -22,7 +22,7 @@ function StudentDetail() {
         seatNo: student.seatNo,
         name: student.Name,
         academicYear: formData.academicYear,
-        sem: formData.semester,
+        //sem: formData.semester,
       }));
 
       setPayload(newPayload);

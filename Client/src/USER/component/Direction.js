@@ -32,6 +32,8 @@ import ShowStudentForm from '../pages/Students/ShowStudentForm';
 import ShowStudentList from '../pages/Students/ShowStudentList';
 import ShowSyllabusDetails from '../pages/Syllabus/ShowSyllabusDetail';
 import ShowSyllabusForm from '../pages/Syllabus/ShowSyllabusForm';
+import DetailStudentImg from '../../Admin/Pages/Student/DetailStudentImg';
+import Digitalsign from '../../Admin/Pages/User Acess/Digitalsign';
 
 
 function Direction() {
@@ -60,6 +62,8 @@ function Direction() {
          <Route path="StudentProfile" element={<StudentProfile />} />
          <Route path="ShowSyllabusData" element={<ShowSyllabusData />} />
           <Route path="SyllabusDetailsPage" element={<SyllabusDetailsPage />} />
+          <Route path='DetailStudentImg' element={<DetailStudentImg />} />
+          <Route path='Digitalsign' element={<Digitalsign />} />
 
 
         </Route>
