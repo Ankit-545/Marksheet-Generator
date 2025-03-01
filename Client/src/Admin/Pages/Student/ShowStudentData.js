@@ -37,7 +37,7 @@ function ShowStudentData() {
 
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}/${semester}`,{
+      const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}`,{
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -49,7 +49,7 @@ function ShowStudentData() {
         prnNumber: student.pnr,
         SeatNo : student.seatNo,
         academicYear : student.academicYear,
-        Sem  : student.sem
+        // Sem  : student.sem
        
       
         

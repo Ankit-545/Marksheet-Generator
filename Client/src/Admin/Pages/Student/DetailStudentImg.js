@@ -1,9 +1,70 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import axios from 'axios';
 
 function DetailStudentImg() {
   const { state } = useLocation();
-  const { formData, imageData } = state;  // Extract form data and image data
+  const { formData, imageData } = state || {};  // Handle missing state gracefully
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const api = process.env.REACT_APP_API;
+
+  // Function to handle the form submission
+  const handleSubmit = async () => {
+    if (!imageData || imageData.length === 0) {
+      alert("Please upload at least one image.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    // Form data to be sent to the backend
+    const formDataToSend = new FormData();
+
+    // Append image files
+    imageData.forEach((image) => {
+      formDataToSend.append("images", image);
+    });
+
+    try {
+      // Getting the token from localStorage
+      const token = localStorage.getItem('jwtToken');
+      if (!token) {
+        alert("You are not authenticated.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Sending the request using axios
+      const response = await axios.post(
+        `${api}/api/student/upload/${formData.courseName}/${formData.academicYear}`,
+        formDataToSend,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        alert('Images uploaded successfully!');
+      } else {
+        alert('Failed to upload images.');
+      }
+    } catch (error) {
+      console.error("Error uploading images:", error);
+
+      // Handle error based on status code or type
+      if (error.response && error.response.data) {
+        alert(`Error: ${error.response.data.message || 'An error occurred.'}`);
+      } else {
+        alert('An error occurred while uploading images.');
+      }
+    }
+
+    setIsSubmitting(false);
+  };
 
   return (
     <div className="container mx-auto p-8 max-w-4xl">
@@ -46,6 +107,19 @@ function DetailStudentImg() {
             <p>No images uploaded.</p>
           )}
         </div>
+      </div>
+
+      {/* Submit Button */}
+      <div className="flex justify-center">
+        <button
+          onClick={handleSubmit}
+          disabled={isSubmitting}
+          className={`px-6 py-3 mt-4 text-white bg-green-600 rounded-md hover:bg-green-700 transition ${
+            isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
+        >
+          {isSubmitting ? 'Uploading...' : 'Submit'}
+        </button>
       </div>
     </div>
   );

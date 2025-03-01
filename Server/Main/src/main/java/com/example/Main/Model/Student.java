@@ -24,7 +24,6 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.MapKeyColumn;
 import java.util.HashMap;
 import java.util.Map;
-
 @Entity
 @Table(name = "student")
 @Data
@@ -45,39 +44,60 @@ public class Student {
 
     private String academicYear;
 
-     @ElementCollection
-    @MapKeyColumn( name = "sem" , nullable = true) // Making the 'key' column nullable
-    @Column(name = "sgpi", nullable = true) // Making the 'value' column nullable
-     @CollectionTable(name = "student_sem", joinColumns = @JoinColumn(name = "student_student_id"))
-    private Map<String, String> sem = new HashMap<>(); // Using HashMap
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "sem", nullable = true)
+    @Column(name = "sgpi", nullable = true)
+    @CollectionTable(name = "student_sem", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> sem = new HashMap<>(); // Using HashMap for 'sem'
 
-    @ManyToOne // Many student can belong to one course
+    @ManyToOne
     @JoinColumn(name = "course_id", nullable = false) // Foreign key to Course
     @JsonBackReference
     private Course course;
 
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonManagedReference
-    @ToString.Exclude // Prevents circular reference in toString
+    @ToString.Exclude
     private List<StudentMarks> marks = new ArrayList<>();
-    
-    private String profile ;
 
-    private String creditPoints ;
-    
-    private String CG ;
-    
-    private String SGPI ;
-    
-    private String result ;
+    private String profile;
 
-        
-    @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
-    private String grandTotal = "0" ;
-    
-    @Column( columnDefinition = "VARCHAR(255) DEFAULT '0'")
-    private String grandObtained = "0";
-    
-    @Column( columnDefinition = "boolean DEFAULT true ")
-    private boolean isActive = true ;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "creditPoints_key", nullable = true)
+    @Column(name = "creditPoints_value", nullable = true)
+    @CollectionTable(name = "student_credit_points", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> creditPoints = new HashMap<>(); // Using HashMap for 'creditPoints'
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "CG_key", nullable = true)
+    @Column(name = "CG_value", nullable = true)
+    @CollectionTable(name = "student_cg", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> CG = new HashMap<>(); // Using HashMap for 'CG'
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "SGPI_key", nullable = true)
+    @Column(name = "SGPI_value", nullable = true)
+    @CollectionTable(name = "student_sgpi", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> SGPI = new HashMap<>(); // Using HashMap for 'SGPI'
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "result_key", nullable = true)
+    @Column(name = "result_value", nullable = true)
+    @CollectionTable(name = "student_result", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> result = new HashMap<>(); // Using HashMap for 'result'
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "grandTotal_key", nullable = true)
+    @Column(name = "grandTotal_value", nullable = true)
+    @CollectionTable(name = "student_grand_total", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> grandTotal = new HashMap<>(); // Using HashMap for 'grandTotal'
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "grandObtained_key", nullable = true)
+    @Column(name = "grandObtained_value", nullable = true)
+    @CollectionTable(name = "student_grand_obtained", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> grandObtained = new HashMap<>(); // Using HashMap for 'grandObtained'
+
+    @Column(columnDefinition = "boolean DEFAULT true")
+    private boolean isActive = true;
 }

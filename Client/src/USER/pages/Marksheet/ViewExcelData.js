@@ -197,12 +197,13 @@ const handleSubmit = async () => {
       return {
         pnr: pnr || "-",
         seatNo: seatNo || "-",
-        applied: applied || "-",
+        
         name: name || "-",
         academicYear: academicYear || "-",
-        sem: semester || "-",
+        sem: {},
         marks: [
           {
+            applied: applied || "-",
             [selectedDataType]: temp || 0, // Default to 0 if temp is not set
           },
         ],

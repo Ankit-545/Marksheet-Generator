@@ -169,7 +169,7 @@ public class StudentController {
     }
 
     
-     @GetMapping("/student/{pnr}/image")
+     @GetMapping("/{pnr}/image")
     public ResponseEntity<Resource> getStudentImage(@PathVariable String pnr) {
         try {
             // Find student by PNR from your database (assuming you have a method for that)
@@ -266,11 +266,10 @@ public class StudentController {
     }
     
     // Returns the list of student of particular course and adcademic year
-    @GetMapping("/get/{courseName}/{academicYear}/{sem}")
+    @GetMapping("/get/{courseName}/{academicYear}")
     public ResponseEntity<?> getSyllabusByCourse(
             @PathVariable String courseName,
-            @PathVariable String academicYear,
-            @PathVariable String sem) {
+            @PathVariable String academicYear) {
 
         Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
         if (existingCourse == null) {
@@ -279,7 +278,7 @@ public class StudentController {
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
         List<Student> students = student.stream()
-                .filter(stud -> stud.isActive())
+                .filter(stud -> stud.isActive() )
                 .collect(Collectors.toList());
 //   Already written code don't know why this is written 
 //        for (Student s : students) {
@@ -287,6 +286,37 @@ public class StudentController {
 //        }
 
         return ResponseEntity.ok(students);
+    }
+    
+        // Returns the list of student Marks of student of particular  course and adcademic year
+    @GetMapping("/get/{courseName}/{academicYear}/{sem}/{pnr}")
+    public ResponseEntity<?> getStudentMarks(
+            @PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String sem,
+            @PathVariable String pnr) {
+
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
+        }
+
+        List<Student> student = studentService.getAllStudentsOf(existingCourse);
+        Student students = (Student) student.stream()
+                .filter(stud -> stud.isActive() && stud.getPnr().equals(pnr) )
+                .findFirst()
+                .orElse(null);
+         if (students == null) {
+        return ResponseEntity.badRequest().body("No active student found with the given PNR '" + pnr + "'.");
+    }
+         
+         List<StudentMarks> sm = students.getMarks().stream()
+            .filter(mark -> mark.getSemester().equals(sem))
+            .collect(Collectors.toList());
+        if(sm.isEmpty()){
+             return ResponseEntity.badRequest().body("No marks found for student in " + sem + ".");
+        }
+        return ResponseEntity.ok(sm);
     }
 
     @PostMapping("/save/{courseName}/{academicYear}/{sem}/{subjectCode}/{type}")

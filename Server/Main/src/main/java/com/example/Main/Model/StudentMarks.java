@@ -37,6 +37,8 @@ public class StudentMarks {
       private String subject;
       
       private String credit ;
+
+      private String applied ;
     
       private String subjectCode ;
       

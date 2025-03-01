@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -87,6 +88,7 @@ public ResponseEntity<?> setSemesterDates(
 
 // =================================================================================================================================================
 
+    @Transactional
     @PostMapping("/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> compute(@PathVariable String courseName,
             @PathVariable String academicYear,
@@ -130,8 +132,8 @@ public ResponseEntity<?> setSemesterDates(
         
        List<SubjectMarks> subjectMarks = new ArrayList<>();
        for(Student s : students){
-         s.setGrandTotal("0");
-         s.setGrandObtained("0");
+           s.getGrandTotal().put(sem, "0");
+           s.getGrandObtained().put(sem,"0");
            for (StudentMarks sm : s.getMarks()){
               for (Subject subject : sub){
                 if (sm.getSubjectCode().equals(subject.getSubjectCode())&& sm.getSemester().equals(sem)){
@@ -183,8 +185,8 @@ public ResponseEntity<?> setSemesterDates(
                       sm.setGradePoints(gp);
                       String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(sm.getCredit()));
                       sm.setCg(cg);
-                            s.setGrandTotal(String.valueOf(Integer.parseInt(s.getGrandTotal())+Integer.parseInt(sm.getMax_total())));
-                      s.setGrandObtained(String.valueOf(Integer.parseInt(s.getGrandObtained())+Integer.parseInt(calculate.extractNumber(sm.getTotal()))));
+                      s.getGrandTotal().put(sem,String.valueOf(Integer.parseInt(s.getGrandTotal().get(sem))+Integer.parseInt(sm.getMax_total())));
+                      s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+Integer.parseInt(calculate.extractNumber(sm.getTotal()))));
                         }
                       
                     else{
@@ -209,8 +211,8 @@ public ResponseEntity<?> setSemesterDates(
                         sm.setGradePoints(gp);
                         String cg = String.valueOf(Integer.parseInt(gp) * Integer.parseInt(sm.getCredit()));
                         sm.setCg(cg);
-                        s.setGrandTotal(String.valueOf(Integer.parseInt(s.getGrandTotal())+Integer.parseInt(sm.getMax_total())));
-                        s.setGrandObtained(String.valueOf(Integer.parseInt(s.getGrandObtained())+Integer.parseInt(calculate.extractNumber(sm.getTotal()))));                         
+                         s.getGrandTotal().put(sem,String.valueOf(Integer.parseInt(s.getGrandTotal().get(sem))+Integer.parseInt(sm.getMax_total())));
+                      s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+Integer.parseInt(calculate.extractNumber(sm.getTotal()))));
                     } 
                     System.out.println(sm.getSubject()+" : "+sm.getStudent());   
                     studentMarksService.save(sm);
@@ -242,6 +244,7 @@ public ResponseEntity<?> setSemesterDates(
                    
                         String newTheory = theory+"*" +(minTheory - theory);
                         obj.setTheory(newTheory);
+                        count.incrementAndGet();
                         // String grade = calculate.grade(obj.getMax_internal(),obj.getMin_internal(),obj.getInternal(),obj.getMax_theory(),obj.getMin_theory(),obj.getTheory());
                         String grade = "";
                         String result = "pass";
@@ -252,7 +255,7 @@ public ResponseEntity<?> setSemesterDates(
                
                      
                         Float Total = Float.parseFloat(String.valueOf(internal + calculate.extract(newTheory)));
-                        obj.setTotal(String.valueOf(Total));
+    // not required      obj.setTotal(String.valueOf(Total));
                         if (result.equals("pass")) {
                           grade = calculate.assignGrade(maxTotal, Total); 
                           }
@@ -278,6 +281,7 @@ public ResponseEntity<?> setSemesterDates(
                    
                         String newInternal = internal+"*" +(minInternal - internal);
                         obj.setInternal(newInternal);
+                        count.incrementAndGet();
                         // String grade = calculate.grade(obj.getMax_internal(),obj.getMin_internal(),obj.getInternal(),obj.getMax_theory(),obj.getMin_theory(),obj.getTheory());
                         String grade = "";
                         String result = "pass";
@@ -287,7 +291,7 @@ public ResponseEntity<?> setSemesterDates(
                       }
                     
                     Float Total = Float.parseFloat(String.valueOf(theory + calculate.extract(newInternal)));
-                    obj.setTotal(calculate.extractNumber(String.valueOf(Total)));
+        //not required             obj.setTotal(calculate.extractNumber(String.valueOf(Total)));
                      if (result.equals("pass")) {
                       grade = calculate.assignGrade(maxTotal, Total); 
                      }
@@ -348,7 +352,7 @@ public ResponseEntity<?> setSemesterDates(
                int maxPractical = Integer.parseInt(obj.getMax_practical());
                int practical = Integer.parseInt(calculate.extractNumber(obj.getPractical()));
                
-                int grace = (int) (0.10 * Integer.parseInt(obj.getStudent().getGrandTotal()));
+                int grace = (int) (0.10 * Integer.parseInt(obj.getStudent().getGrandTotal().get(sem)));
                 int difference = 0;
                 
                 if(difference < grace){
@@ -363,7 +367,7 @@ public ResponseEntity<?> setSemesterDates(
                         obj.setGrade("O");
                         obj.setGradePoints("10");
                         obj.setCg(String.valueOf(Integer.parseInt(obj.getCredit())* 10));
-                        s.setGrandObtained(String.valueOf(Integer.parseInt(s.getGrandObtained())+ diff));
+                        s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+ diff));
                         difference += diff ;
                      //   countO.incrementAndGet();
                       }
@@ -377,7 +381,7 @@ public ResponseEntity<?> setSemesterDates(
                         obj.setGrade("O");
                         obj.setGradePoints("10");
                         obj.setCg(String.valueOf(Integer.parseInt(obj.getCredit())* 10));
-                        s.setGrandObtained(String.valueOf(Integer.parseInt(s.getGrandObtained())+ diff));
+                        s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+ diff));
                         difference += diff ;
                       //  countO.incrementAndGet();
                       } 
@@ -400,7 +404,7 @@ public ResponseEntity<?> setSemesterDates(
                          obj.setGrade("A+");
                          obj.setGradePoints("9");
                          obj.setCg(String.valueOf(Integer.parseInt(obj.getCredit())* 9));
-                         s.setGrandObtained(String.valueOf(Integer.parseInt(s.getGrandObtained())+ diff));
+                         s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+ diff));
                          difference += diff ;
                       //   countO.incrementAndGet();
                        }
@@ -414,7 +418,7 @@ public ResponseEntity<?> setSemesterDates(
                          obj.setGrade("A+");
                          obj.setGradePoints("9");
                          obj.setCg(String.valueOf(Integer.parseInt(obj.getCredit())* 9));
-                         s.setGrandObtained(String.valueOf(Integer.parseInt(s.getGrandObtained())+ diff));
+                         s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+ diff));
                          difference += diff ;
                     //     countO.incrementAndGet();
                        }  
@@ -432,26 +436,26 @@ public ResponseEntity<?> setSemesterDates(
          
          String CreditPoints = String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of credit : "+CreditPoints); 
-          s.setCreditPoints(CreditPoints);
+          s.getCreditPoints().put(sem,CreditPoints);
           
  
            
             List<Integer> CG = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
-         System.out.println("Credit : "+CreditPoint); 
+         System.out.println("CG : "+CG); 
          
          String CGs = String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of cg : "+CGs); 
-          s.setCG(CGs);          
+          s.getCG().put(sem,CGs);          
           float spg = (float)(Integer.parseInt(CGs)/Integer.parseInt(CreditPoints));
           String spgi = String.valueOf(spg);
           System.out.println("spgi : "+ spgi);
-          s.setSGPI(spgi);
-         Map<String, String> newSem = new HashMap<>();
-        newSem.put(sem, spgi); 
-        s.setSem(newSem);
+          s.getSGPI().put(sem,spgi);
+        
+        s.getSem().put(sem, spgi);
+    
           String Result = String.valueOf(calculate.assignGrade(spgi));
           System.out.println("result : "+Result);
-          s.setResult(Result);
+          s.getResult().put(sem,Result);
          
           
        }
