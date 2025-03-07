@@ -220,7 +220,7 @@ const handleSubmit = async () => {
         </p>
         <button
           onClick={handleBack}
-          className="block mx-auto px-6 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700"
+          className="block mx-auto px-6 py-2 bg-green-600 text-white rounded-md shadow hover:bg-green-700"
         >
           Go Back
         </button>
@@ -232,7 +232,7 @@ const handleSubmit = async () => {
 
   return (
     <div className="container mx-auto p-6 max-w-5xl bg-gray-50 min-h-screen overflow-hidden">
-      <h2 className="text-3xl font-extrabold text-center text-blue-600 mb-6">View Syllabus Data</h2>
+      <h2 className="text-3xl font-extrabold text-center text-green-600 mb-6">View Syllabus Data</h2>
 
       <div className="mb-6 bg-white shadow-md rounded-lg p-6 text-lg leading-relaxed">
         <h3 className="text-2xl font-semibold text-gray-800 mb-4">Course Information</h3>
@@ -343,7 +343,7 @@ const handleSubmit = async () => {
     }}
     id={`otp-${index}`}
     maxLength="1"
-    className="w-12 h-12 text-center text-xl border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+    className="w-12 h-12 text-center text-xl border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
   />
 ))}
 
@@ -372,7 +372,7 @@ const handleSubmit = async () => {
             <div className="relative pt-2 mb-4">
               <div className="absolute top-0 left-0 w-full h-2 bg-gray-200 rounded-full"></div>
               <div
-                className="absolute top-0 left-0 h-2 bg-blue-500 rounded-full"
+                className="absolute top-0 left-0 h-2 bg-green-500 rounded-full"
                 style={{ width: `${progress}%` }}
               ></div>
             </div>
@@ -385,7 +385,7 @@ const handleSubmit = async () => {
             <div className="flex justify-between">
               <button
                 onClick={handleVerifyOtp}
-                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
                 >
                 {isOtpVerified ? 'Submit' : 'Verify OTP'}
               </button>

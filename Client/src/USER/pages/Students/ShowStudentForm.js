@@ -37,7 +37,7 @@ function ShowStudentForm() {
 
     try {
       const token = localStorage.getItem('jwtToken');
-      const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}/${semester}`,{
+      const response = await axios.get(`${process.env.REACT_APP_API}/api/student/get/${courseName}/${academicYear}`,{
         headers: {
           Authorization: `Bearer ${token}`,
         },

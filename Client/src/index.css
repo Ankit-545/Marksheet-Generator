@@ -12,17 +12,17 @@ code {
     monospace;
 }
 
-/* Apply background to the entire body */
+/* Apply background to the entire body 
 body {
   background-image: url('https://kccollege.edu.in/wp-content/uploads/2021/06/HSNCU-Logo.svg');
-  background-size: 35%; /* Adjust the percentage for smaller image */
+  background-size: 35%; /* Adjust the percentage for smaller image 
   background-position: center;
   background-repeat: no-repeat;
   height: 100vh;
   position: relative;
 }
 
-/* Add a semi-transparent overlay */
+/* Add a semi-transparent overlay 
 body::before {
   content: '';
   position: absolute;
@@ -30,6 +30,7 @@ body::before {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(255, 255, 255, 0.9); /* Overlay to dim background */
-  z-index: -1; /* Ensure overlay stays behind content */
+  background-color: rgba(255, 255, 255, 0.9); /* Overlay to dim background 
+  z-index: -1; /* Ensure overlay stays behind content 
 }
+*/

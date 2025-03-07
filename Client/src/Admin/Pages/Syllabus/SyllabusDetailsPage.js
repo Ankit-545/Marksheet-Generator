@@ -44,7 +44,7 @@ function SyllabusDetailsPage() {
 
   return (
     <div className="container mx-auto p-6 max-w-7xl space-y-6">
-      <h2 className="text-3xl font-semibold text-center text-blue-600">Syllabus Details</h2>
+      <h2 className="text-3xl font-semibold text-center text-green-600">Syllabus Details</h2>
 
       {/* Course Information as a Table with 2 Rows */}
       <div className="bg-gray-100 p-4 rounded-lg mb-6">
@@ -119,7 +119,7 @@ function SyllabusDetailsPage() {
         {/* Go Back Button */}
         <button
           onClick={() => navigate(-1)}
-          className="py-2 px-6 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          className="py-2 px-6 bg-green-600 text-white rounded-md hover:bg-green-700"
         >
           Go Back
         </button>
