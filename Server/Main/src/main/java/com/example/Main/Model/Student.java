@@ -43,6 +43,8 @@ public class Student {
     private String name;
 
     private String academicYear;
+    
+    private String abcNumber ;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @MapKeyColumn(name = "sem", nullable = true)
@@ -97,6 +99,12 @@ public class Student {
     @Column(name = "grandObtained_value", nullable = true)
     @CollectionTable(name = "student_grand_obtained", joinColumns = @JoinColumn(name = "student_student_id"))
     private Map<String, String> grandObtained = new HashMap<>(); // Using HashMap for 'grandObtained'
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @MapKeyColumn(name = "marksheet_key", nullable = true)
+    @Column(name = "marksheet_value", nullable = true)
+    @CollectionTable(name = "student_marksheet", joinColumns = @JoinColumn(name = "student_student_id"))
+    private Map<String, String> marksheet = new HashMap<>(); // Using HashMap for 'grandObtained'
 
     @Column(columnDefinition = "boolean DEFAULT true")
     private boolean isActive = true;

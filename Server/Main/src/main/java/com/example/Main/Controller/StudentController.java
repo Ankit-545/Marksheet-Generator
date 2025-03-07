@@ -141,7 +141,7 @@ public class StudentController {
 
                     // Find the student by PNR and update profile URL
                     Student student = studentService.findByPnr(pnr);
-                    
+                    System.out.println("Student :"+ student);
                      // Check if the student with the PNR exists in the list of active students
                 Optional<Student> studentOpt = students.stream().filter(st -> st.getPnr().equals(pnr)).findFirst();
 

@@ -62,7 +62,7 @@ public class UserController {
     @PostMapping("/create/{course}")
     public ResponseEntity<?> createUser(@RequestBody User user,
             @PathVariable String course) {
-        Course singleCourse = courseService.getCourseByName(course);
+        Course singleCourse = courseService.getCourseByNameAndAcademicYear(course, course);
           if(singleCourse != null){
          singleCourse.getUser().add(user);
        

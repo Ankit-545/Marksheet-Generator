@@ -21,9 +21,14 @@ function DetailStudentImg() {
     // Form data to be sent to the backend
     const formDataToSend = new FormData();
 
+     // Append the selected images to FormData
+    //  formData.images.forEach((image, index) => {
+    //   formDataToSend.append(`images[${index}]`, image); // Add images with index for differentiation
+    // });
+
     // Append image files
-    imageData.forEach((image) => {
-      formDataToSend.append("images", image);
+    imageData.forEach((image, index) => {
+      formDataToSend.append(`images[${index}]`, image);
     });
 
     try {

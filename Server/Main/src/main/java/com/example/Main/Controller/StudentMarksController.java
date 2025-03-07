@@ -9,14 +9,17 @@ import com.example.Main.Model.StudentMarks;
 import com.example.Main.Model.Subject;
 import com.example.Main.Model.SubjectMarks;
 import com.example.Main.Model.Syllabus;
+import com.example.Main.PdfGeneratorService;
 import com.example.Main.Services.CourseService;
 import com.example.Main.Services.SemesterService;
 import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
 import com.example.Main.Services.SyllabusService;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +27,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,6 +36,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -46,6 +52,9 @@ public class StudentMarksController {
     private final SemesterService semesterService ;
     private final StudentService studentService;
     private final StudentMarksService studentMarksService ;
+    
+    @Autowired
+    private PdfGeneratorService pdfGeneratorService;
 
     @Autowired
     public StudentMarksController(SyllabusService syllabusService, CourseService courseService, SubjectService subjectService, SemesterService semesterService, StudentService studentService, StudentMarksService studentMarksService) {
@@ -434,7 +443,7 @@ public ResponseEntity<?> setSemesterDates(
             List<Integer> CreditPoint = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCredit())).toList();
          System.out.println("Credit : "+CreditPoint); 
          
-         String CreditPoints = String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
+         String CreditPoints = CreditPoint.contains("0") ? "-" : String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of credit : "+CreditPoints); 
           s.getCreditPoints().put(sem,CreditPoints);
           
@@ -443,7 +452,7 @@ public ResponseEntity<?> setSemesterDates(
             List<Integer> CG = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
          System.out.println("CG : "+CG); 
          
-         String CGs = String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
+         String CGs = CG.contains("0") ? "-" :String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of cg : "+CGs); 
           s.getCG().put(sem,CGs);          
           float spg = (float)(Integer.parseInt(CGs)/Integer.parseInt(CreditPoints));
@@ -451,7 +460,7 @@ public ResponseEntity<?> setSemesterDates(
           System.out.println("spgi : "+ spgi);
           s.getSGPI().put(sem,spgi);
         
-        s.getSem().put(sem, spgi);
+          s.getSem().put(sem, spgi);
     
           String Result = String.valueOf(calculate.assignGrade(spgi));
           System.out.println("result : "+Result);
@@ -468,6 +477,38 @@ public ResponseEntity<?> setSemesterDates(
          
            return ResponseEntity.ok("ok"+ students);
     }
+    
+     @GetMapping("/pdf")
+    public ResponseEntity<?> generateMarksheetPdf(
+           ) throws IOException {
+             Course existingCourse = courseService.getCourseByNameAndAcademicYear("BSC IT","2025-26");
+             
+              if (existingCourse == null) {
+        return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
+    }
+ 
+             
+              List<Student> student = studentService.getAllStudentsOf(existingCourse)
+                                    .stream()
+                                    .filter(stud -> stud.isActive())
+                                    .collect(Collectors.toList());
+        for (Student s : student){
+            
+         
+        // Example Table Data (Replace with dynamic student marks data)
+        
+           byte[] pdfBytes = pdfGeneratorService.generateMarksheetPdf(s,"Semester 1","October 25-26");
+     return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=marksheet.pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+                
+        }
+
+        return ResponseEntity.ok().body("OK");
+    }
+    
+    
 }
   
     

@@ -39,6 +39,42 @@ function StudentProfile() {
     doc.text(`Examination Seat No: ${getValueOrZero(student.seatNo)}`, 14, 70);
     doc.text(`Name: ${getValueOrZero(student.name)}`, 14, 80);
 
+    const profile = async (student) => {
+      try {
+        // Get the JWT token from local storage
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+          alert('User is not authenticated. Please log in again.');
+          return;
+        }
+    
+        // Call the API to fetch the student's image
+        const response = await axios.get(
+          `${process.env.REACT_APP_API}/api/student/${student.pnr}/image`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            responseType: 'blob', // Important to fetch the image as a blob
+          }
+        );
+    
+        // Create an object URL for the image blob
+        const imageUrl = URL.createObjectURL(response.data);
+    
+        // You can now use `imageUrl` to display the image in the UI
+        console.log('Image URL:', imageUrl);
+    
+        // Example: Update the UI with the image
+        // document.getElementById('studentImage').src = imageUrl; // Assuming there's an <img id="studentImage">
+      } catch (error) {
+        console.error('Error fetching image:', error);
+        alert('Failed to load image. Please try again later.');
+      }
+    };
+    
+
+
     // Marks Table
     doc.autoTable({
       head: [
@@ -134,13 +170,18 @@ function StudentProfile() {
               <td className="border p-2">{getValueOrZero(student.seatNo)}</td>
               <td className="border p-2 font-semibold">Name of the Student</td>
               <td className="border p-2">{getValueOrZero(student.name)}</td>
+              <td className="py-2 px-4 border-b">
+              
+              </td>
+
             </tr>
+
           </tbody>
         </table>
       </div>
 
      {/* Marks Table */}
-<div className="overflow-auto" style={{ border: '1px solid #ddd', borderRadius: '8px' }}>
+<div className="overflow-auto text-xs" style={{ border: '1px solid #ddd', borderRadius: '8px' }}>
   <table className="min-w-full border-collapse border border-gray-300">
     {/* Table Header */}
     <thead className="sticky top-0 bg-gray-100">
@@ -174,7 +215,7 @@ function StudentProfile() {
       {marks.map((mark, index) => {
         const hasPractical = mark.max_practical > 0; 
         const hasTheory = mark.max_theory > 0; 
-
+       // @GetMapping("/get/{courseName}/{academicYear}/{sem}/{pnr}")
         return (
           <>
             {/* First Row: Display Internal Marks and Theory Marks */}
@@ -249,28 +290,28 @@ function StudentProfile() {
   <td colSpan="2" className="border p-3 text-right font-semibold">
     <div className="flex flex-col items-center">
       <div className="font-semibold">Credit Points : 
-      {getValueOrZero(student.creditPoints)}</div>
+      {getValueOrZero(student.creditPoints[formData?.semester])}</div>
     </div>
   </td>
 
   {/* Result */}
   <td colSpan="2" className="border p-3 text-right font-semibold">
     <div className="flex flex-col items-center">
-      <div className="font-semibold">Result:   {getValueOrZero(student.result)}</div>
+      <div className="font-semibold">Result:   {getValueOrZero(student.result[formData?.semester])}</div>
     </div>
   </td>
 
   {/* CG */}
   <td  colSpan="2" className="border p-3">
     <div className="flex flex-col items-center">
-      <div className="font-semibold">CG : {getValueOrZero(student.cg)}</div>
+      <div className="font-semibold">CG : {getValueOrZero(student.cg[formData?.semester])}</div>
     </div>
   </td>
 
   {/* SGPI */}
   <td   colSpan="2" className="border p-3">
     <div className="flex flex-col items-center">
-      <div className="font-semibold">SGPI : {getValueOrZero(student.sgpi)}</div>
+      <div className="font-semibold">SGPI : {getValueOrZero(student.sgpi[formData?.semester])}</div>
     </div>
   </td>
 </tr>

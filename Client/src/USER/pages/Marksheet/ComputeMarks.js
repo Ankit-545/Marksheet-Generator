@@ -62,7 +62,7 @@ function ComputeMarks() {
 
   return (
     <div className="container mx-auto p-6 max-w-4xl h-screen overflow-y-auto">
-      <h2 className="text-3xl font-bold text-center text-blue-600 mb-8">Compute Marks</h2>
+      <h2 className="text-3xl font-bold text-center text-green-600 mb-8">Compute Marks</h2>
 
       <div className="bg-white shadow-lg rounded-lg p-6">
         {/* Displaying pre-filled data */}
@@ -113,7 +113,7 @@ function ComputeMarks() {
           <button
             onClick={computeMarks}  // Call computeMarks function on button click
             disabled={loading}
-            className={`py-2 px-4 text-white bg-blue-600 rounded-md hover:bg-blue-700 ${
+            className={`py-2 px-4 text-white bg-green-600 rounded-md hover:bg-green-700 ${
               loading ? "cursor-not-allowed opacity-50" : ""
             }`}
           >
