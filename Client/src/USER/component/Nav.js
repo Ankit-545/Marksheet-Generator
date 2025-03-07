@@ -162,7 +162,7 @@ function Nav() {
               onClick={() => selectOption('View Student')}
               className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
             >
-              See Student
+              View Student
             </NavLink>
 
             {/* Syllabus Button */}
@@ -171,7 +171,7 @@ function Nav() {
               onClick={() => selectOption('View Syllabus')}
               className="rounded-md px-4 py-2 text-sm font-medium text-black hover:bg-gray-300"
             >
-              See Syllabus
+              View Syllabus
             </NavLink>
 
             {/* Marksheet Button */}  

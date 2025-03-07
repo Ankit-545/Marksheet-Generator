@@ -66,7 +66,7 @@ function ShowSyllabusForm() {
 
   return (
     <div className="container mx-auto p-8 max-w-4xl">
-      <h2 className="text-3xl font-semibold text-center text-blue-600 mb-8">View Syllabus Details</h2>
+      <h2 className="text-3xl font-semibold text-center text-green-600 mb-8">View Syllabus Details</h2>
 
       <div className="bg-white shadow-lg rounded-lg p-8 space-y-6">
         {/* Display selected course, year, and semester */}
@@ -103,7 +103,7 @@ function ShowSyllabusForm() {
           <button
             type="button"
             onClick={fetchSyllabusData}
-            className="py-2 px-6 text-white bg-blue-600 rounded-md hover:bg-blue-700"
+            className="py-2 px-6 text-white bg-green-600 rounded-md hover:bg-blue-700"
           >
             Fetch Syllabus Data
           </button>

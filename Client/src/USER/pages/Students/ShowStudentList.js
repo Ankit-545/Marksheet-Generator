@@ -25,7 +25,7 @@ function ShowStudentList() {
       try {
         
         const response = await axios.get(
-          `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}/${formData.semester}`,
+          `${process.env.REACT_APP_API}/api/student/get/${formData.courseName}/${formData.academicYear}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

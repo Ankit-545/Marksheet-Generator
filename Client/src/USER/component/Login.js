@@ -138,13 +138,13 @@ function Login() {
   }
 
   return (
-    <div className="bg-grey-100 flex items-center justify-center min-h-screen">
-      <div className="border-2 border-black bg-white p-8 rounded-lg shadow-lg">
-        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
+    <div className="bg-[#f0f4f3] flex items-center justify-center  min-h-screen">
+      <div className="border-2 border-black bg-[#4c867d] p-8 rounded-lg shadow-lg">
+        <div className="flex min-h-full flex-col justify-center px-6 py-12  lg:px-8">
           <div className="sm:mx-auto sm:w-full sm:max-w-sm">
             <img
-              className="mx-auto h-20 w-auto"
-              src="https://th.bing.com/th/id/OIP.5hWSGTNFS8U-o-RZfvPnNAAAAA?rs=1&pid=ImgDetMain"
+              className="mx-auto h-20 w-auto "
+              src="https://cdn.iconscout.com/icon/premium/png-256-thumb/online-certificate-3343080-2845801.png"
               alt="University"
             />
             <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
@@ -180,7 +180,7 @@ function Login() {
                   <div className="text-sm">
                     <a
                       href="#"
-                      className="font-semibold text-indigo-600 hover:text-indigo-500"
+                      className="font-semibold text-green-600 hover:text-green-500"
                       onClick={(e) => { e.preventDefault(); setShowForgotPasswordModal(true); }}
                     >
                       Forgot password?
@@ -206,7 +206,7 @@ function Login() {
               <div>
                 <button
                   type="submit"
-                  className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  className="flex w-full justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600"
                   disabled={loading}
                 >
                   {loading ? "Signing in..." : "Sign in"}

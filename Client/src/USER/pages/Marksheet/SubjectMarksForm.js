@@ -149,7 +149,7 @@ const SubjectMarksForm = () => {
         <h3 className="text-xl font-semibold text-red-600">Time Left: {timeLeft}</h3>
       </div>
 
-      <h2 className="text-3xl font-bold text-center text-blue-600 mb-8">Enter Marks</h2>
+      <h2 className="text-3xl font-bold text-center text-green-600 mb-8">Enter Marks</h2>
 
       <div className="bg-white shadow-lg rounded-lg p-6">
         {/* Display form data */}

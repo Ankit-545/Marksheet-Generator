@@ -34,6 +34,7 @@ import ShowSyllabusDetails from '../pages/Syllabus/ShowSyllabusDetail';
 import ShowSyllabusForm from '../pages/Syllabus/ShowSyllabusForm';
 import DetailStudentImg from '../../Admin/Pages/Student/DetailStudentImg';
 import Digitalsign from '../../Admin/Pages/User Acess/Digitalsign';
+import Homepage from '../../Admin/Component/Homepage';
 
 
 function Direction() {
@@ -64,6 +65,7 @@ function Direction() {
           <Route path="SyllabusDetailsPage" element={<SyllabusDetailsPage />} />
           <Route path='DetailStudentImg' element={<DetailStudentImg />} />
           <Route path='Digitalsign' element={<Digitalsign />} />
+          <Route path='/admin' element={<Homepage/>}/>
 
 
         </Route>
@@ -83,7 +85,7 @@ function Direction() {
           <Route path='DownloadTemplate' element={<DownloadTemplate />} />
           <Route path='StudentForm' element={<ShowStudentForm />} />
           <Route path='StudentList' element={<ShowStudentList />} />
-          <Route path='ShowSyllabusDetails' element={<SyllabusDetails />} />
+          <Route path='ShowSyllabusDetails' element={<ShowSyllabusDetails />} />
           <Route path='ShowSyllabusForm' element={<ShowSyllabusForm />} /> 
         
         </Route>
