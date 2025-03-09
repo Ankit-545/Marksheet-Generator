@@ -16,7 +16,11 @@ import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
 import com.example.Main.Services.SyllabusService;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,8 +30,11 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -101,7 +108,7 @@ public ResponseEntity<?> setSemesterDates(
     @PostMapping("/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> compute(@PathVariable String courseName,
             @PathVariable String academicYear,
-            @PathVariable String sem){
+            @PathVariable String sem) throws IOException{
         
     // Check if the course exists
     Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
@@ -120,7 +127,7 @@ public ResponseEntity<?> setSemesterDates(
               sub.addAll(ss.getSubjects());
              startDate = ss.getStartDate();
              endDate = ss.getEndDate();
-              System.out.println("sub : "+sub);
+            //  System.out.println("sub : "+sub);
                break;
            }
        }
@@ -144,6 +151,7 @@ public ResponseEntity<?> setSemesterDates(
            s.getGrandTotal().put(sem, "0");
            s.getGrandObtained().put(sem,"0");
            for (StudentMarks sm : s.getMarks()){
+               if(sm.getSemester().equals(sem)){
               for (Subject subject : sub){
                 if (sm.getSubjectCode().equals(subject.getSubjectCode())&& sm.getSemester().equals(sem)){
                       subjectMarks.clear();
@@ -223,20 +231,29 @@ public ResponseEntity<?> setSemesterDates(
                          s.getGrandTotal().put(sem,String.valueOf(Integer.parseInt(s.getGrandTotal().get(sem))+Integer.parseInt(sm.getMax_total())));
                       s.getGrandObtained().put(sem,String.valueOf(Integer.parseInt(s.getGrandObtained().get(sem))+Integer.parseInt(calculate.extractNumber(sm.getTotal()))));
                     } 
-                    System.out.println(sm.getSubject()+" : "+sm.getStudent());   
+                  //  System.out.println(sm.getSubject()+" : "+sm.getStudent());   
                     studentMarksService.save(sm);
                 }         
-               }       
+               }
+               }
               }
            
            // Level 2
-        List<StudentMarks> listOfMarks = s.getMarks();
-        System.out.println("Start of Level 2, ListOFMarks : "+listOfMarks);
-        AtomicInteger count = new AtomicInteger(1);
-        AtomicInteger numbers = new AtomicInteger(0);
+        List<StudentMarks> listOfMarks = new ArrayList<>();
+        for (StudentMarks sm : s.getMarks()){
+            if(sm.getSemester().equals(sem)){
+                listOfMarks.add(sm);
+            }
+        }
+       // System.out.println("Start of Level 2, ListOFMarks : "+listOfMarks);
+        
+       AtomicInteger count = new AtomicInteger(1);
+       AtomicInteger numbers = new AtomicInteger(0);
         
            List<StudentMarks> UpdatedlistofMarks = listOfMarks.stream().map( obj ->  
            {
+                
+      
                int maxTheory = Integer.parseInt(obj.getMax_theory());
                int minTheory = Integer.parseInt(obj.getMin_theory());
                int theory =Integer.parseInt(calculate.extractNumber(obj.getTheory()));
@@ -244,13 +261,16 @@ public ResponseEntity<?> setSemesterDates(
                int minInternal = Integer.parseInt(obj.getMin_internal());
                int internal = Integer.parseInt(calculate.extractNumber(obj.getInternal()));
                int maxTotal = Integer.parseInt(obj.getMax_total());
+               System.out.println("Theory: " + theory + " MinTheory: " + minTheory);
+
                 if(theory < minTheory ){
-                    count.incrementAndGet();
-                if(count.get() <= 1){
-                    numbers.addAndGet(minTheory - theory);
-                }
-                if(numbers.get() <= (0.10*maxTheory)){
-                   
+                    System.out.println("Enter in if ");
+                if(count.get() <= 1 ){
+                     System.out.println("Count <= 1 ");
+                    numbers.set(minTheory - theory);
+                System.out.println("Numbers is "+ numbers.get() +"And  10 % of MAxtheory : "+ (0.10*maxTheory));
+                   if(numbers.get() <= (0.10*maxTheory)){
+                           System.out.println("Enter innner if "); 
                         String newTheory = theory+"*" +(minTheory - theory);
                         obj.setTheory(newTheory);
                         count.incrementAndGet();
@@ -278,13 +298,14 @@ public ResponseEntity<?> setSemesterDates(
                     obj.setCg(cg);
                     
                 }
+               }
             }
            //for internal marks 
            if(internal < minInternal){
-                count.incrementAndGet();
+             
                 if(count.get() <= 1){
-                    numbers.addAndGet(minInternal - internal);
-                 }
+                    numbers.set(minInternal - internal);
+                 
                
                 if(numbers.get() <= (0.10*maxInternal)){
                    
@@ -314,6 +335,7 @@ public ResponseEntity<?> setSemesterDates(
                  obj.setCg(cg);
                 
              }
+            }
            }
            // for practical subject
 //           if(Integer.parseInt(calculate.extractNumber(obj.getPractical())) < Integer.parseInt(obj.getMin_practical())){
@@ -351,7 +373,7 @@ public ResponseEntity<?> setSemesterDates(
 //           }
            return obj;
         }).toList();
-
+   //  System.out.println("After level 2 : "+ s.getMarks());
            // Level 3
         //   AtomicInteger countO = new AtomicInteger(1);
 
@@ -443,29 +465,34 @@ public ResponseEntity<?> setSemesterDates(
             List<Integer> CreditPoint = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCredit())).toList();
          System.out.println("Credit : "+CreditPoint); 
          
-         String CreditPoints = CreditPoint.contains("0") ? "-" : String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
-      System.out.println("sum of credit : "+CreditPoints); 
-          s.getCreditPoints().put(sem,CreditPoints);
-          
- 
-           
             List<Integer> CG = listofUpdatedMarks.stream().map(cp -> Integer.parseInt(cp.getCg())).toList();
          System.out.println("CG : "+CG); 
          
-         String CGs = CG.contains("0") ? "-" :String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
+          String CreditPoints = CG.contains(0) ? "-" : String.valueOf(CreditPoint.stream().mapToInt(Integer::intValue).sum());
+      System.out.println("sum of credit : "+CreditPoints); 
+          s.getCreditPoints().put(sem,CreditPoints);
+         
+         String CGs = CG.contains(0) ? "-" :String.valueOf(CG.stream().mapToInt(Integer::intValue).sum());
       System.out.println("sum of cg : "+CGs); 
-          s.getCG().put(sem,CGs);          
-          float spg = (float)(Integer.parseInt(CGs)/Integer.parseInt(CreditPoints));
-          String spgi = String.valueOf(spg);
+          s.getCG().put(sem,CGs);  
+           String spgi= "-";
+          if(!CGs.equals("-")){
+          float spg = (float)(Integer.parseInt(CGs)/(float)Integer.parseInt(CreditPoints));
+           spgi = String.valueOf(spg);
+          }
           System.out.println("spgi : "+ spgi);
           s.getSGPI().put(sem,spgi);
         
           s.getSem().put(sem, spgi);
-    
-          String Result = String.valueOf(calculate.assignGrade(spgi));
+          String Result = "F";
+          if(!spgi.equals("-")){
+          Result = String.valueOf(calculate.assignGrade(spgi));
+          }
           System.out.println("result : "+Result);
           s.getResult().put(sem,Result);
-         
+          
+          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,"October 25-26");
+         s.getMarksheet().put(sem, pdf);
           
        }
     }
@@ -497,7 +524,7 @@ public ResponseEntity<?> setSemesterDates(
          
         // Example Table Data (Replace with dynamic student marks data)
         
-           byte[] pdfBytes = pdfGeneratorService.generateMarksheetPdf(s,"Semester 1","October 25-26");
+           String pdfBytes = pdfGeneratorService.generateMarksheetPdf(s,"Semester 1","October 25-26");
      return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=marksheet.pdf")
                 .contentType(MediaType.APPLICATION_PDF)
@@ -507,6 +534,127 @@ public ResponseEntity<?> setSemesterDates(
 
         return ResponseEntity.ok().body("OK");
     }
+    
+ // ================================================================================================================================================================================
+ 
+    @GetMapping("/heelo")
+    public ResponseEntity<?> heelo(){
+        return ResponseEntity.ok().body("Hello");
+    }
+     @GetMapping("/{courseName}/{academicYear}/{sem}/{pnr}")
+    public ResponseEntity<?> getPdfFile(@PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String sem,
+            @PathVariable String pnr) {
+        // Get the file URL from the database
+        System.out.println("YUP");
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
+        }
+
+        List<Student> student = studentService.getAllStudentsOf(existingCourse);
+        Student students = (Student) student.stream()
+                .filter(stud -> stud.isActive() && stud.getPnr().equals(pnr) )
+                .findFirst()
+                .orElse(null);
+         if (students == null) {
+        return ResponseEntity.badRequest().body("No active student found with the given PNR '" + pnr + "'.");
+    }
+        String fileUrl = students.getMarksheet().get(sem);// This is where the URL is stored in the DB
+        
+        if (fileUrl == null || fileUrl.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+
+        try {
+            // Construct the full file path, assuming the file is located in D: directory
+            Path filePath = Paths.get(fileUrl).normalize();
+
+            // Check if the file exists
+            Resource resource = new UrlResource(filePath.toUri());
+            if (resource.exists() && resource.isReadable()) {
+                // Set the content disposition as attachment to prompt the user to download the file
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filePath.getFileName().toString() + "\"")
+                        .body(resource);
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Marksheet Not found ");
+            }
+        } catch (IOException ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }  
+    
+    
+    @GetMapping("/{courseName}/{academicYear}/{sem}")
+    public ResponseEntity<?> getALLPdfFile(@PathVariable String courseName,
+            @PathVariable String academicYear,
+            @PathVariable String sem) throws IOException {
+        // Get the file URL from the database
+       
+        Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
+        if (existingCourse == null) {
+            return ResponseEntity.badRequest().body("A course with the given name and academic year does not exist.");
+        }
+
+       List<Student> students = studentService.getAllStudentsOf(existingCourse)
+               .stream()
+               .filter(stud -> stud.isActive())
+               .collect(Collectors.toList());
+             
+               
+         if (students == null) {
+        return ResponseEntity.badRequest().body("No active student found ");
+    }
+        List<String> fileUrl  = new ArrayList<>();
+        
+        for (Student s : students){
+            if(s.getMarksheet().get(sem) != null ){
+            fileUrl.add(s.getMarksheet().get(sem));
+            }
+        }
+            
+        
+        if (fileUrl == null || fileUrl.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Marksheet not found ");
+        }
+        
+            String uploadDirectory = "D:/merged_files/";
+
+            // Create Path object using Paths.get() from uploadDirectory String
+            Path path =  Paths.get(uploadDirectory);
+
+            // Ensure the directory exists, create it if not
+            if (!Files.exists(path)) {
+                Files.createDirectories(path);
+            }
+        // Define the path for the merged output PDF
+        String outputPdfPath = "D:/merged_files/" + courseName + "_" + academicYear + "_" + sem + ".pdf";
+
+        try {
+            // Merge the PDFs
+            pdfGeneratorService.mergePdfs(fileUrl, outputPdfPath);
+
+            // Serve the merged PDF as a response
+            File file = new File(outputPdfPath);
+            if (file.exists()) {
+                Resource resource = new UrlResource(file.toURI());
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"")
+                        .body(resource);
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error merging PDF files.");
+            }
+
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error while processing the PDFs: " + e.getMessage());
+        }
+    }  
+    
+    
+
+    
     
     
 }

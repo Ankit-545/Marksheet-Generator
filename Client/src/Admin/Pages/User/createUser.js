@@ -164,7 +164,7 @@ const CreateUser = () => {
     try {
       const token = localStorage.getItem('jwtToken');
       console.log("Payyloadd : ",payload);
-      const response = await axios.post(`${process.env.REACT_APP_API}/api/user/create/${courseName}`, payload, {
+      const response = await axios.post(`${process.env.REACT_APP_API}/api/user/create/${courseName}/${academicYear}`, payload, {
         headers: {
        
           Authorization: `Bearer ${token}`,

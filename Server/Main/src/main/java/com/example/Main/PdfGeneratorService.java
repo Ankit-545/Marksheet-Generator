@@ -15,8 +15,10 @@ import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
+import com.itextpdf.kernel.utils.PdfMerger;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.element.Cell;
@@ -26,6 +28,11 @@ import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
@@ -34,7 +41,7 @@ public class PdfGeneratorService {
       @Autowired
       private static Calculate calculate ;
 
-  public byte[] generateMarksheetPdf(Student student,String sem, String monthYearExam) throws IOException {
+  public String generateMarksheetPdf(Student student,String sem, String monthYearExam) throws IOException {
 
       
     // Step 1: Get the student image using the @GetMapping API
@@ -94,11 +101,11 @@ public class PdfGeneratorService {
     
     studentTable.addCell(new Cell().add(new Paragraph()
         .add(new Text("SEMESTER : ").setBold())  // Key in bold
-        .add(new Text(sem).setBold())));             // Value in normal text
+        .add(new Text(sem).setBold()))).setTextAlignment(TextAlignment.CENTER);             // Value in normal text
     
     studentTable.addCell(new Cell().add(new Paragraph()
         .add(new Text("Month & Year of Examination: ").setBold())  // Key in bold
-        .add(new Text(monthYearExam).setBold())));  // Value in normal text
+        .add(new Text(monthYearExam).setBold()))).setTextAlignment(TextAlignment.CENTER);  // Value in normal text
 
     studentTable.addCell(new Cell().add(new Paragraph("PNR").setBold().setTextAlignment(TextAlignment.CENTER)));  // Key in bold
     
@@ -162,15 +169,15 @@ public class PdfGeneratorService {
         marksTable.addCell(new Cell().add(new Paragraph(smRecord.getSubjectCode())));
         marksTable.addCell(new Cell().add(new Paragraph(smRecord.getSubject())));
         marksTable.addCell(new Cell().add(new Paragraph(smRecord.getApplied() != null ? smRecord.getApplied() : "")));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals('0') ? smRecord.getMax_internal() : smRecord.getMax_practical())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals('0') ? smRecord.getMin_internal() : smRecord.getMin_practical())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals('0') ? smRecord.getInternal() : smRecord.getPractical())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_theory().equals('0') ? "-" : smRecord.getMax_theory())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_theory().equals('0') ? "-" : smRecord.getMin_theory())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_theory().equals('0') ? "-" : smRecord.getTheory())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals('0') ? smRecord.getMax_total() : smRecord.getMax_practical())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals('0') ? smRecord.getMin_total() : smRecord.getMin_practical())));
-        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals('0') ? smRecord.getTotal() : smRecord.getPractical())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals("0") ? smRecord.getMax_internal() : smRecord.getMax_practical())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals("0") ? smRecord.getMin_internal() : smRecord.getMin_practical())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals("0") ? smRecord.getInternal() : smRecord.getPractical())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_theory().equals("0") ? "-" : smRecord.getMax_theory())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_theory().equals("0") ? "-" : smRecord.getMin_theory())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_theory().equals("0") ? "-" : smRecord.getTheory())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals("0") ? smRecord.getMax_total() : smRecord.getMax_practical())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals("0") ? smRecord.getMin_total() : smRecord.getMin_practical())));
+        marksTable.addCell(new Cell().add(new Paragraph(smRecord.getMax_practical().equals("0") ? smRecord.getTotal() : smRecord.getPractical())));
         marksTable.addCell(new Cell().add(new Paragraph(smRecord.getGrade())));
         marksTable.addCell(new Cell().add(new Paragraph(smRecord.getGradePoints())));
         marksTable.addCell(new Cell().add(new Paragraph(smRecord.getCredit())));
@@ -185,7 +192,7 @@ public class PdfGeneratorService {
       
     }
     marksTable.addCell(new Cell(1,3).add(new Paragraph("Remarks : ").setBold()
-            .add(new Paragraph(!student.getResult().get(sem).equals('F') ? "SUCCESSFUL" : "-").setBold())));
+            .add(new Paragraph((!student.getResult().get(sem).equals("F") ? "SUCCESSFUL" : "-")).setBold())));
     marksTable.addCell(new Cell(1,6).add(new Paragraph("Grade : ").setBold()
             .add(new Paragraph(student.getResult().get(sem)).setBold())));
     marksTable.addCell(new Cell(1,3).add(new Paragraph("Total : ").setBold()
@@ -204,31 +211,54 @@ public class PdfGeneratorService {
     // Step 6: Adding SGPI & Grade (same as before)
     Table resultTable = new Table(7);
     resultTable.setWidth(UnitValue.createPercentValue(100));
-    resultTable.addCell(new Cell().add(new Paragraph("SEM I : Credits Earned =  " + student.getCreditPoints().get("Semester 1")).setBold().setBorderRight(Border.NO_BORDER)));
-    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ student.getSGPI().get("Semester 1")).setBorderLeft(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SEM I : Credits Earned =  " + (student.getCreditPoints().get("Semester 1") != null ? student.getCreditPoints().get("Semester 1") : "-")).setBold())).setBorder(Border.NO_BORDER);
+    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ (student.getSGPI().get("Semester 1") != null ? student.getSGPI().get("Semester 1"): "-" )))).setBorder(Border.NO_BORDER);
     
-    resultTable.addCell(new Cell().add(new Paragraph("SEM III : Credits Earned =  " + student.getCreditPoints().get("Semester 3")).setBold().setBorderRight(Border.NO_BORDER)));
-    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ student.getSGPI().get("Semester 3")).setBorderLeft(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SEM III : Credits Earned =  " + (student.getCreditPoints().get("Semester 3") != null ? student.getCreditPoints().get("Semester 3") : "-")).setBold().setBorderRight(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ (student.getSGPI().get("Semester 3") != null ? student.getSGPI().get("Semester 3"): "-" )).setBorderLeft(Border.NO_BORDER)));
     
-    resultTable.addCell(new Cell().add(new Paragraph("SEM V : Credits Earned =  " + student.getCreditPoints().get("V")).setBold().setBorderRight(Border.NO_BORDER)));
-    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ student.getSGPI().get("V")).setBorderLeft(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SEM V : Credits Earned =  " + (student.getCreditPoints().get("Semester 5") != null ? student.getCreditPoints().get("Semester 5") : "-")).setBold().setBorderRight(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+(student.getSGPI().get("Semester 5") != null ? student.getSGPI().get("Semester 5"): "-" )).setBorderLeft(Border.NO_BORDER)));
     
         resultTable.addCell(new Cell().add(new Paragraph("CGPA = " + check_cgpa(student)).setBold()));
         
     
-    resultTable.addCell(new Cell().add(new Paragraph("SEM II : Credits Earned =  " + student.getCreditPoints().get("Semester 2")).setBold().setBorderRight(Border.NO_BORDER)));
-    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ student.getSGPI().get("Semester 2")).setBorderLeft(Border.NO_BORDER)));
-     resultTable.addCell(new Cell().add(new Paragraph("SEM IV : Credits Earned =  " + student.getCreditPoints().get("IV")).setBold().setBorderRight(Border.NO_BORDER)));
-    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ student.getSGPI().get("IV")).setBorderLeft(Border.NO_BORDER)));
-     resultTable.addCell(new Cell().add(new Paragraph("SEM VI : Credits Earned =  " + student.getCreditPoints().get("VI")).setBold().setBorderRight(Border.NO_BORDER)));
-    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ student.getSGPI().get("VI")).setBorderLeft(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SEM II : Credits Earned =  " + (student.getCreditPoints().get("Semester 2") != null ? student.getCreditPoints().get("Semester 2") : "-")).setBold().setBorderRight(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ (student.getSGPI().get("Semester 2") != null ? student.getSGPI().get("Semester 2"): "-" )).setBorderLeft(Border.NO_BORDER)));
+     resultTable.addCell(new Cell().add(new Paragraph("SEM IV : Credits Earned =  " + (student.getCreditPoints().get("Semester 4") != null ? student.getCreditPoints().get("Semester 4") : "-")).setBold().setBorderRight(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ (student.getSGPI().get("Semester 4") != null ? student.getSGPI().get("Semester 4"): "-" )).setBorderLeft(Border.NO_BORDER)));
+     resultTable.addCell(new Cell().add(new Paragraph("SEM VI : Credits Earned =  " + (student.getCreditPoints().get("Semester 6") != null ? student.getCreditPoints().get("Semester 6") : "-")).setBold().setBorderRight(Border.NO_BORDER)));
+    resultTable.addCell(new Cell().add(new Paragraph("SGPI = "+ (student.getSGPI().get("Semester 6") != null ? student.getSGPI().get("Semester 6"): "-" )).setBorderLeft(Border.NO_BORDER)));
     
     resultTable.addCell(new Cell().add(new Paragraph(" Final Grade: " +  finalGrade(check_cgpa(student))).setBold()));
 
     document.add(resultTable);
     document.close();
+    
+     String uploadDirectory = "D:/studentMarksheet/";
 
-    return outputStream.toByteArray();
+            // Create Path object using Paths.get() from uploadDirectory String
+            Path path =  Paths.get(uploadDirectory);
+
+            // Ensure the directory exists, create it if not
+            if (!Files.exists(path)) {
+                Files.createDirectories(path);
+            }
+
+    // Step 4: Define the full path for the PDF file
+    String filePath = uploadDirectory + student.getPnr() + "_ " + sem + ".pdf"; // Dynamic file name based on student PNR and semester
+    System.out.println("Saving PDF to: " + filePath);
+
+    // Step 5: Write the PDF to the specified path
+    try (FileOutputStream fileOutputStream = new FileOutputStream(new File(filePath))) {
+        fileOutputStream.write(outputStream.toByteArray()); // Write the byte array to the file
+        System.out.println("PDF saved successfully to " + filePath);
+    } catch (IOException e) {
+        e.printStackTrace(); // Log error details
+        throw new IOException("Failed to save the PDF to the specified location", e);
+    }
+
+    return filePath;
 }
 
    // Fetch the image from the provided URL using HttpURLConnection
@@ -314,5 +344,26 @@ public class PdfGeneratorService {
          return "";
          
      }
+
+    public void mergePdfs(List<String> fileUrl, String outputPdfPath) throws IOException {
+        
+          PdfWriter writer = new PdfWriter(outputPdfPath);
+        // Create a PdfDocument object
+        PdfDocument pdf = new PdfDocument(writer);
+        // Create a document object
+        Document document = new Document(pdf);
+
+        PdfMerger merger = new PdfMerger(pdf);
+
+        // Loop through each file and merge them
+        for (String pdfPath : fileUrl) {
+            PdfDocument toMerge = new PdfDocument(new PdfReader(pdfPath));
+            merger.merge(toMerge, 1, toMerge.getNumberOfPages());
+            toMerge.close();
+        }
+
+        // Close the document
+        document.close();  
+ }
 
 }
