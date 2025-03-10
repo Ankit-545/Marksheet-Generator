@@ -3,6 +3,7 @@ package com.example.Main.Controller;
 
 import com.example.Main.Calculate;
 import com.example.Main.Model.Course;
+import com.example.Main.Model.Marksheet;
 import com.example.Main.Model.Semester;
 import com.example.Main.Model.Student;
 import com.example.Main.Model.StudentMarks;
@@ -20,6 +21,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -112,7 +114,15 @@ public class Revaluation {
     public ResponseEntity<?> compute(@PathVariable String courseName,
             @PathVariable String academicYear,
             @PathVariable String sem,
-            @RequestBody List<String> pnr ) throws IOException{
+            @RequestBody Marksheet marksheet ) throws IOException{
+        
+         byte[] collegeLogo = Base64.getDecoder().decode(marksheet.getCollegeLogo());
+        byte[] universityLogo = Base64.getDecoder().decode(marksheet.getUniversityLogo());
+        byte[] checkedBy = Base64.getDecoder().decode(marksheet.getCheckedBy());
+        byte[] collegeSeal = Base64.getDecoder().decode(marksheet.getSealUniversity());
+        byte[] principal = Base64.getDecoder().decode(marksheet.getPrincipal());
+        byte[] BOEE = Base64.getDecoder().decode(marksheet.getDirectorBOEE());
+        
         
     // Check if the course exists
     Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
@@ -139,7 +149,7 @@ public class Revaluation {
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
          students =  student.stream()
-                                    .filter(stud -> stud.isActive() && pnr.contains(stud.getPnr()))
+                                    .filter(stud -> stud.isActive() && marksheet.getPnr().contains(stud.getPnr()))
                                     .collect(Collectors.toList());
        System.out.println("variable students : "+ students);
         
@@ -490,7 +500,8 @@ public class Revaluation {
           System.out.println("result : "+Result);
           s.getResult().put(sem,Result);
           
-          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,"October 25-26");
+          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,marksheet.getUniversity() , marksheet.getCollege() , marksheet.getCollegeAddress() ,marksheet.getCurrentYear() , marksheet.getPlace() , marksheet.getDate() , universityLogo , collegeLogo , collegeSeal ,checkedBy , principal , BOEE );
+         
            File oldFile = new File(s.getMarksheet().get(sem));
         File newFile = new File("ATKT_" + s.getMarksheet().get(sem));
 

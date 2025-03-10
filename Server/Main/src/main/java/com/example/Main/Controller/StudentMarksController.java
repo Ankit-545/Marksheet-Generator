@@ -3,6 +3,7 @@ package com.example.Main.Controller;
 
 import com.example.Main.Calculate;
 import com.example.Main.Model.Course;
+import com.example.Main.Model.Marksheet;
 import com.example.Main.Model.Semester;
 import com.example.Main.Model.Student;
 import com.example.Main.Model.StudentMarks;
@@ -24,6 +25,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +45,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -108,7 +112,16 @@ public ResponseEntity<?> setSemesterDates(
     @PostMapping("/{courseName}/{academicYear}/{sem}")
     public ResponseEntity<?> compute(@PathVariable String courseName,
             @PathVariable String academicYear,
-            @PathVariable String sem) throws IOException{
+            @PathVariable String sem,
+            @RequestBody Marksheet marksheet) throws IOException{
+        
+        byte[] collegeLogo = Base64.getDecoder().decode(marksheet.getCollegeLogo());
+        byte[] universityLogo = Base64.getDecoder().decode(marksheet.getUniversityLogo());
+        byte[] checkedBy = Base64.getDecoder().decode(marksheet.getCheckedBy());
+        byte[] collegeSeal = Base64.getDecoder().decode(marksheet.getSealUniversity());
+        byte[] principal = Base64.getDecoder().decode(marksheet.getPrincipal());
+        byte[] BOEE = Base64.getDecoder().decode(marksheet.getDirectorBOEE());
+        
         
     // Check if the course exists
     Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
@@ -491,7 +504,7 @@ public ResponseEntity<?> setSemesterDates(
           System.out.println("result : "+Result);
           s.getResult().put(sem,Result);
           
-          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,"October 25-26");
+          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,marksheet.getUniversity() , marksheet.getCollege() , marksheet.getCollegeAddress() ,marksheet.getCurrentYear() , marksheet.getPlace() , marksheet.getDate() , universityLogo , collegeLogo , collegeSeal ,checkedBy , principal , BOEE );
          s.getMarksheet().put(sem, pdf);
           
        }
@@ -505,35 +518,35 @@ public ResponseEntity<?> setSemesterDates(
            return ResponseEntity.ok("ok"+ students);
     }
     
-     @GetMapping("/pdf")
-    public ResponseEntity<?> generateMarksheetPdf(
-           ) throws IOException {
-             Course existingCourse = courseService.getCourseByNameAndAcademicYear("BSC IT","2025-26");
-             
-              if (existingCourse == null) {
-        return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
-    }
- 
-             
-              List<Student> student = studentService.getAllStudentsOf(existingCourse)
-                                    .stream()
-                                    .filter(stud -> stud.isActive())
-                                    .collect(Collectors.toList());
-        for (Student s : student){
-            
-         
-        // Example Table Data (Replace with dynamic student marks data)
-        
-           String pdfBytes = pdfGeneratorService.generateMarksheetPdf(s,"Semester 1","October 25-26");
-     return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=marksheet.pdf")
-                .contentType(MediaType.APPLICATION_PDF)
-                .body(pdfBytes);
-                
-        }
-
-        return ResponseEntity.ok().body("OK");
-    }
+//     @GetMapping("/pdf")
+//    public ResponseEntity<?> generateMarksheetPdf(
+//           ) throws IOException {
+//             Course existingCourse = courseService.getCourseByNameAndAcademicYear("BSC IT","2025-26");
+//             
+//              if (existingCourse == null) {
+//        return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
+//    }
+// 
+//             
+//              List<Student> student = studentService.getAllStudentsOf(existingCourse)
+//                                    .stream()
+//                                    .filter(stud -> stud.isActive())
+//                                    .collect(Collectors.toList());
+//        for (Student s : student){
+//            
+//         
+//        // Example Table Data (Replace with dynamic student marks data)
+//        
+//           String pdfBytes = pdfGeneratorService.generateMarksheetPdf(s,"Semester 1","October 25-26");
+//     return ResponseEntity.ok()
+//                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=marksheet.pdf")
+//                .contentType(MediaType.APPLICATION_PDF)
+//                .body(pdfBytes);
+//                
+//        }
+//
+//        return ResponseEntity.ok().body("OK");
+//    }
     
  // ================================================================================================================================================================================
  

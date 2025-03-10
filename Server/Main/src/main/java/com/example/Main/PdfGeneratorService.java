@@ -41,7 +41,8 @@ public class PdfGeneratorService {
       @Autowired
       private static Calculate calculate ;
 
-  public String generateMarksheetPdf(Student student,String sem, String monthYearExam) throws IOException {
+  public String generateMarksheetPdf(Student student,String sem, String University , String College , String Address ,String display, String place , String date ,
+          byte[] universityBytes , byte[] collegeBytes , byte[] collegeSeal , byte[] checkedBy , byte [] principal , byte[] BOEE ) throws IOException {
 
       
     // Step 1: Get the student image using the @GetMapping API
@@ -63,28 +64,30 @@ public class PdfGeneratorService {
 
     
 
-    Table mainTable = new Table(2);
+    Table mainTable = new Table(4);
     mainTable.setWidth(UnitValue.createPercentValue(100));
     mainTable.setBorder(Border.NO_BORDER);
 
-//   document.add(new Paragraph("B.Sc. (Information Technology) - Marksheet")
-//            .setBold().setFontSize(16).setTextAlignment(TextAlignment.CENTER));
-//    
-//   
+       Image university = new Image(ImageDataFactory.create(universityBytes));
+        university.setWidth(80f);
+        university.setHeight(80f);
+        mainTable.addCell(new Cell().add(university).setBorder(Border.NO_BORDER)); 
+           Image college = new Image(ImageDataFactory.create(collegeBytes));
+        college.setWidth(80f);
+        college.setHeight(80f);
+        mainTable.addCell(new Cell().add(college).setBorder(Border.NO_BORDER)); 
+        
+   
+    mainTable.addCell(new Cell().add(new Paragraph(University).setBold().setFontSize(16).setTextAlignment(TextAlignment.CENTER))
+            .add(new Paragraph(College).setBold().setFontSize(14).setTextAlignment(TextAlignment.CENTER))
+            .add(new Paragraph(Address).setBold().setFontSize(10).setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER));
     if (imageBytes != null) {
         Image image = new Image(ImageDataFactory.create(imageBytes));
         image.setWidth(80f);
         image.setHeight(80f);
-
-        // Add image to the second column
-        mainTable.addCell(new Cell().add(new Paragraph("B.Sc. (Information Technology) - Marksheet")
-            .setBold().setFontSize(16).setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER)); // Add student table in the first column
         mainTable.addCell(new Cell().add(image).setBorder(Border.NO_BORDER)); // Add the image in the second column
     } else {
         System.out.println("Image not found or not retrievable for PNR: " + student.getPnr());
-        // In case image is not found, only the student table will be added
-        mainTable.addCell(new Cell().add(new Paragraph("B.Sc. (Information Technology) - Marksheet")
-            .setBold().setFontSize(16).setTextAlignment(TextAlignment.CENTER)));
         mainTable.addCell(new Cell().add(new Paragraph("No Image Available")));
     }
 
@@ -105,7 +108,7 @@ public class PdfGeneratorService {
     
     studentTable.addCell(new Cell().add(new Paragraph()
         .add(new Text("Month & Year of Examination: ").setBold())  // Key in bold
-        .add(new Text(monthYearExam).setBold()))).setTextAlignment(TextAlignment.CENTER);  // Value in normal text
+        .add(new Text(display).setBold()))).setTextAlignment(TextAlignment.CENTER);  // Value in normal text
 
     studentTable.addCell(new Cell().add(new Paragraph("PNR").setBold().setTextAlignment(TextAlignment.CENTER)));  // Key in bold
     
@@ -233,6 +236,33 @@ public class PdfGeneratorService {
     resultTable.addCell(new Cell().add(new Paragraph(" Final Grade: " +  finalGrade(check_cgpa(student))).setBold()));
 
     document.add(resultTable);
+    
+    Table last = new Table(5);
+     last.setWidth(UnitValue.createPercentValue(100)).setBorder(Border.NO_BORDER);
+     
+     last.addCell(new Cell().add(new Paragraph("Place : "+ place).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER))
+     .add(new Paragraph("\nDate : "+ date).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER)));
+     
+     Image seal = new Image(ImageDataFactory.create(collegeSeal));
+        seal.setWidth(80f);
+        seal.setHeight(80f);
+        last.addCell(new Cell().add(seal).setBorder(Border.NO_BORDER)); 
+     
+     Image  checked_by = new Image(ImageDataFactory.create(checkedBy));
+        checked_by.setWidth(80f);
+        checked_by.setHeight(80f);
+        last.addCell(new Cell().add(checked_by).setBorder(Border.NO_BORDER)); 
+        
+         Image Principal = new Image(ImageDataFactory.create(principal));
+        Principal.setWidth(80f);
+        Principal.setHeight(80f);
+        last.addCell(new Cell().add(Principal).setBorder(Border.NO_BORDER)); 
+        
+        Image Board = new Image(ImageDataFactory.create(BOEE));
+        Board.setWidth(80f);
+        Board.setHeight(80f);
+        last.addCell(new Cell().add(Board).setBorder(Border.NO_BORDER)); 
+        document.add(last);
     document.close();
     
      String uploadDirectory = "D:/studentMarksheet/";
