@@ -79,7 +79,7 @@ function GiveAccess() {
   return (
     <div className="container mx-auto p-6">
       <div className="max-w-lg mx-auto bg-white shadow-lg rounded-lg p-6">
-        <h1 className="text-2xl font-bold mb-6 text-center">Give User Access</h1>
+        <h1 className="text-2xl font-bold mb-6 text-green-600 text-center">Give User Access</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Fields Container using Flexbox */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

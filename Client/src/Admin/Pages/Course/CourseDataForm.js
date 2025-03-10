@@ -123,7 +123,7 @@ const CourseDataForm = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 py-6 px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col items-center justify-center min-h-screen  py-6 px-4 sm:px-6 lg:px-8">
       {/* Create Course Card */}
       <div className="w-full max-w-lg bg-white shadow-lg rounded-lg p-8 space-y-6 mb-8">
         <h2 className="text-2xl font-semibold text-center text-green-600 mb-8">Create Course</h2>
@@ -132,7 +132,7 @@ const CourseDataForm = () => {
 
         {error && <p className="text-red-500 text-sm text-center mb-4">{error}</p>}
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} >
   <div className="mb-6">
     <label htmlFor="year" className="block text-lg font-medium text-gray-700 mb-2">
       Year
@@ -193,7 +193,7 @@ const CourseDataForm = () => {
 
       {/* Display All Courses Card */}
       <div className="w-full max-w-lg bg-white shadow-lg rounded-lg p-8 space-y-6">
-        <h2 className="text-2xl font-semibold text-center text-blue-600 mb-4">Courses Available</h2>
+        <h2 className="text-2xl font-semibold text-center text-green-600 mb-4">Courses Available</h2>
         <p className="text-lg text-center mb-4">Total Courses: {totalCourses}</p>
 
         <div className="space-y-4">

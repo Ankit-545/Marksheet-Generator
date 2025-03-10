@@ -1,15 +1,39 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaUserAlt } from 'react-icons/fa';  // Import human icon for default image
+import axios from 'axios';  // Import axios
 
 function StudentProfile() {
   const location = useLocation();
   const navigate = useNavigate();
   const { student, formData } = location.state || {}; // Get student and formData from state
+  const [studentImage, setStudentImage] = useState(null); // State to store student image URL
 
-  if (!student) {
-    return <p>No student data provided.</p>;
-  }
+  useEffect(() => {
+    // If student data is available, fetch the student image from the API
+    if (student && student.pnr) {
+      const fetchStudentImage = async () => {
+        try {
+          // Axios call to fetch image from API
+          const response = await axios.get(`${process.env.REACT_APP_API}/api/student/${student.pnr}/image`, { responseType: 'blob' });
+          
+          // If image is found
+          if (response.status === 200) {
+            const imageUrl = URL.createObjectURL(response.data); // Create a local URL for the image
+            setStudentImage(imageUrl); // Set the image URL in the state
+          } else {
+            console.error('Failed to fetch image');
+            setStudentImage(null); // Fallback to default image if there is an issue
+          }
+        } catch (error) {
+          console.error('Error fetching image:', error);
+          setStudentImage(null); // In case of any error, fallback to default image
+        }
+      };
+      
+      fetchStudentImage(); // Call the function to fetch the image
+    }
+  }, [student?.pnr]); // Only fetch image when student data is available or pnr changes
 
   // Function to handle empty or undefined values and show '0'
   const getValueOrZero = (value) => {
@@ -24,9 +48,9 @@ function StudentProfile() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
         {/* Student Image */}
         <div className="flex justify-center items-center">
-          {student?.image ? (
+          {studentImage ? (
             <img
-              src={student.image}
+              src={studentImage}
               alt="Student"
               className="rounded-full w-32 h-32 object-cover"
             />
@@ -58,63 +82,58 @@ function StudentProfile() {
           <div>
             <strong className="font-semibold">Programme:</strong> {getValueOrZero(formData?.courseName)}
           </div>
-         
           <div>
             <strong className="font-semibold">Academic Year:</strong> {getValueOrZero(formData?.academicYear)}
           </div>
         </div>
       </div>
 
-    {/* Third Row: SGPI & CG */}
-<div className="bg-white p-6 shadow rounded mb-8">
-  <h3 className="text-xl font-semibold mb-4">SGPI & CG</h3>
-  
-  {/* Table for SGPI and CG for each semester */}
-  <table className="min-w-full table-auto border-collapse">
-    <thead>
-      <tr>
-        <th className="border p-2 text-left">Semester</th>
-        <th className="border p-2 text-left">SGPI</th>
-      </tr>
-    </thead>
-    <tbody>
-      {/* Sem 1 */}
-      <tr>
-        <td className="border p-2">Sem 1</td>
-        <td className="border p-2">{getValueOrZero(student.sgpi?.sem1)}</td>
+      {/* Third Row: SGPI & CG */}
+      <div className="bg-white p-6 shadow rounded mb-8">
+        <h3 className="text-xl font-semibold mb-4">SGPI & CG</h3>
         
-      </tr>
-      {/* Sem 2 */}
-      <tr>
-        <td className="border p-2">Sem 2</td>
-        <td className="border p-2">{getValueOrZero(student.sgpi?.sem2)}</td>
-        
-      </tr>
-      {/* Sem 3 */}
-      <tr>
-        <td className="border p-2">Sem 3</td>
-        <td className="border p-2">{getValueOrZero(student.sgpi?.sem3)}</td>
-      
-      </tr>
-      {/* Sem 4 */}
-      <tr>
-        <td className="border p-2">Sem 4</td>
-        <td className="border p-2">{getValueOrZero(student.sgpi?.sem4)}</td>
-      </tr>
-      {/* Sem 5 */}
-      <tr>
-        <td className="border p-2">Sem 5</td>
-        <td className="border p-2">{getValueOrZero(student.sgpi?.sem5)}</td>
-      </tr>
-      {/* Sem 6 */}
-      <tr>
-        <td className="border p-2">Sem 6</td>
-        <td className="border p-2">{getValueOrZero(student.sgpi?.sem6)}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
+        {/* Table for SGPI and CG for each semester */}
+        <table className="min-w-full table-auto border-collapse">
+          <thead>
+            <tr>
+              <th className="border p-2 text-left">Semester</th>
+              <th className="border p-2 text-left">SGPI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {/* Sem 1 */}
+            <tr>
+              <td className="border p-2">Sem 1</td>
+              <td className="border p-2">{getValueOrZero(student.sgpi?.sem1)}</td>
+            </tr>
+            {/* Sem 2 */}
+            <tr>
+              <td className="border p-2">Sem 2</td>
+              <td className="border p-2">{getValueOrZero(student.sgpi?.sem2)}</td>
+            </tr>
+            {/* Sem 3 */}
+            <tr>
+              <td className="border p-2">Sem 3</td>
+              <td className="border p-2">{getValueOrZero(student.sgpi?.sem3)}</td>
+            </tr>
+            {/* Sem 4 */}
+            <tr>
+              <td className="border p-2">Sem 4</td>
+              <td className="border p-2">{getValueOrZero(student.sgpi?.sem4)}</td>
+            </tr>
+            {/* Sem 5 */}
+            <tr>
+              <td className="border p-2">Sem 5</td>
+              <td className="border p-2">{getValueOrZero(student.sgpi?.sem5)}</td>
+            </tr>
+            {/* Sem 6 */}
+            <tr>
+              <td className="border p-2">Sem 6</td>
+              <td className="border p-2">{getValueOrZero(student.sgpi?.sem6)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       {/* Back Button */}
       <div className="text-center mt-4">

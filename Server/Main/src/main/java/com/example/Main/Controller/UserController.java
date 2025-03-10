@@ -1,13 +1,7 @@
 
 package com.example.Main.Controller;
 
-import com.example.Main.Model.Course;
-import com.example.Main.Model.User;
-import com.example.Main.Services.CourseService;
-import com.example.Main.Services.JWTService;
-import com.example.Main.Services.UserService;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,6 +21,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.example.Main.Model.Course;
+import com.example.Main.Model.User;
+import com.example.Main.Services.CourseService;
+import com.example.Main.Services.JWTService;
+import com.example.Main.Services.UserService;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -59,10 +59,11 @@ public class UserController {
     
     
         // Endpoint to create a new course
-    @PostMapping("/create/{course}")
+    @PostMapping("/create/{course}/{academicYear}")
     public ResponseEntity<?> createUser(@RequestBody User user,
-            @PathVariable String course) {
-        Course singleCourse = courseService.getCourseByName(course);
+            @PathVariable String course,
+            @PathVariable String academicYear) {
+        Course singleCourse = courseService.getCourseByNameAndAcademicYear(course, academicYear);
           if(singleCourse != null){
          singleCourse.getUser().add(user);
        
