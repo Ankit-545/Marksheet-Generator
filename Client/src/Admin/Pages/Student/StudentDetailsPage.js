@@ -66,15 +66,16 @@ const handleDeleteAllStudents = async () => {
       seatNo: student.seatNo, // Optional, depending on your backend requirements.
     }));
 
-    const response = await axios.put(
-      `${process.env.REACT_APP_API}/api/student/Delete/${formData.courseName}/${formData.academicYear}`,
+    const response = await axios.delete(
+      `${process.env.REACT_APP_API}/api/student/delete/${formData.courseName}/${formData.academicYear}`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-        data: { students: studentsToDelete }, // Send the student list in the body of the DELETE request
+        data: studentsToDelete,
       }
     );
+    
 
     // After successful deletion, clear the student data from state
     setStudentData([]);

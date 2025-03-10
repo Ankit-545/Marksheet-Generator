@@ -24,4 +24,6 @@ public interface StudentService {
 
     public void save(Student existingStudent);
 
+    public void delete(Student s);
+
 }

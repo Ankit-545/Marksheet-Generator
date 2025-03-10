@@ -8,11 +8,13 @@ const CourseDataForm = () => {
   const [courseCode, setCourseCode] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteSuccess, setDeleteSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [courses, setCourses] = useState([]); // New state for courses
   const [totalCourses, setTotalCourses] = useState(0); // New state for total number of courses
   const api = process.env.REACT_APP_API;
-   const { selectedFilters } = useFilterContext(); 
+  const { selectedFilters } = useFilterContext(); 
 
 
     const [formData, setFormData] = useState({
@@ -51,6 +53,8 @@ const CourseDataForm = () => {
   
   // Handle course deletion
   const handleDelete = async () => {
+    setDeleteError('');
+    setDeleteSuccess('');
     try {
       const token = localStorage.getItem('jwtToken');
       await axios.delete(`${api}/api/courses/Delete/${formData.courseName}/${formData.academicYear}`, {
@@ -58,7 +62,7 @@ const CourseDataForm = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-      setSuccess('Course deleted successfully!');
+      setDeleteSuccess('Course deleted successfully!');
 
       // Re-fetch courses after deletion
       const updatedResponse = await axios.get(`${api}/api/courses/name`, {
@@ -70,7 +74,7 @@ const CourseDataForm = () => {
       setTotalCourses(updatedResponse.data.length);
     } catch (err) {
       console.error('Error deleting course:', err);
-      setError('Failed to delete the course.');
+      setDeleteError(err.response.data);
     }
   };
   const handleSubmit = async (e) => {
@@ -212,7 +216,9 @@ const CourseDataForm = () => {
       <div className="w-full max-w-lg bg-white shadow-lg rounded-lg p-8 space-y-6">
         <h2 className="text-2xl font-semibold text-center text-green-600 mb-4">Delete Course </h2>
         
+        {deleteSuccess && <p className="text-green-500 text-sm text-center mb-4">{deleteSuccess}</p>}
 
+        {deleteError && <p className="text-red-500 text-sm text-center mb-4">{deleteError}</p>}
           <div className="flex-1">
             <label className="block text-lg font-medium text-gray-700 mb-2">Course Name</label>
             <input

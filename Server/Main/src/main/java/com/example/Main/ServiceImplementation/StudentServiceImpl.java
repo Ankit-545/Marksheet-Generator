@@ -45,4 +45,19 @@ public class StudentServiceImpl implements StudentService {
             studentRepository.save(existingStudent);
     }
 
+    @Override
+    public void delete(Student s) {
+        s.setMarks(null);
+        s.setCourse(null);
+        s.getCG().clear();
+        s.getCreditPoints().clear();
+        s.getGrandObtained().clear();
+        s.getGrandTotal().clear();
+        s.getMarksheet().clear();
+        s.getResult().clear();
+        s.getSem().clear();
+        s.getSGPI().clear();
+        studentRepository.delete(s);    
+    }
+
 }

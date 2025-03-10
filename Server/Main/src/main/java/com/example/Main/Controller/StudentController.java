@@ -1,16 +1,6 @@
 
 package com.example.Main.Controller;
 
-import com.example.Main.Model.Course;
-import com.example.Main.Model.Semester;
-import com.example.Main.Model.Student;
-import com.example.Main.Model.StudentMarks;
-import com.example.Main.Model.Subject;
-import com.example.Main.Model.Syllabus;
-import com.example.Main.Services.CourseService;
-import com.example.Main.Services.StudentMarksService;
-import com.example.Main.Services.StudentService;
-import com.example.Main.Services.SubjectService;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -38,6 +29,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
+
+import com.example.Main.Model.Course;
+import com.example.Main.Model.Semester;
+import com.example.Main.Model.Student;
+import com.example.Main.Model.StudentMarks;
+import com.example.Main.Model.Subject;
+import com.example.Main.Model.Syllabus;
+import com.example.Main.Services.CourseService;
+import com.example.Main.Services.StudentMarksService;
+import com.example.Main.Services.StudentService;
+import com.example.Main.Services.SubjectService;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -245,12 +247,13 @@ public class StudentController {
             return ResponseEntity.badRequest().body("Student Not Found");
     }
     // Deleting the list of the student 
-        @PutMapping("/delete/{courseName}/{academicYear}")
+        @DeleteMapping("/delete/{courseName}/{academicYear}")
     public ResponseEntity<?> DeleteStudents(
             @PathVariable String courseName,
             @PathVariable String academicYear,
             @RequestBody List<Student> students
             ) {
+                System.out.println("Enter in Method ");
        
         Course existingCourse = courseService.getCourseByNameAndAcademicYear(courseName, academicYear);
         if (existingCourse == null) {

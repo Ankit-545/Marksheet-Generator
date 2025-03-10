@@ -1,18 +1,27 @@
 package com.example.Main.Controller;
 
-import com.example.Main.Model.Course;
-import com.example.Main.Model.Semester;
-import com.example.Main.Model.Syllabus;
-import com.example.Main.Services.CourseService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.Main.Model.Course;
+import com.example.Main.Model.Semester;
+import com.example.Main.Model.Student;
+import com.example.Main.Model.Syllabus;
+import com.example.Main.Services.CourseService;
+import com.example.Main.Services.StudentService;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -21,10 +30,12 @@ public class CourseController {
 
     @Autowired
     private final CourseService courseService;
+    private final StudentService studentService ;
 
 
-    public CourseController(CourseService courseService ) {
+    public CourseController(CourseService courseService, StudentService studentService ) {
         this.courseService = courseService;
+        this.studentService = studentService;
     }
 
     
@@ -132,6 +143,10 @@ public class CourseController {
         return ResponseEntity.badRequest().body("A course with the name "+courseName+ " and academic year "+ academicYear +" does not exists.");
     }
     else{
+        List<Student> stud = studentService.getAllStudentsOf(existingCourse);
+        for(Student s : stud ){
+            studentService.delete(s);
+        }
         courseService.deleteCourse(existingCourse);
         return ResponseEntity.ok().body("Course Deleted Successfully");
         }

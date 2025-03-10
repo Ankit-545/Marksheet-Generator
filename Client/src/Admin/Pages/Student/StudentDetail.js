@@ -47,7 +47,7 @@ function StudentDetail() {
       );
       
       setServerResponse(response.data); // Set server response in state
-      alert(`Server Response: ${JSON.stringify(response.data)}`); // Show response data in alert
+      //alert(`Server Response: ${JSON.stringify(response.data)}`); // Show response data in alert
   
       alert('Data submitted successfully!');
     } catch (error) {
@@ -143,11 +143,7 @@ function StudentDetail() {
       </div>
 
       {/* Error Display */}
-      {error && (
-        <div className="mt-4">
-          <h3 className="text-red-600">Error: {error.message}</h3>
-        </div>
-      )}
+      
     </div>
   );
 }

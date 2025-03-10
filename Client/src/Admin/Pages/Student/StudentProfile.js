@@ -8,6 +8,8 @@ function StudentProfile() {
   const navigate = useNavigate();
   const { student, formData } = location.state || {}; // Get student and formData from state
   const [studentImage, setStudentImage] = useState(null); // State to store student image URL
+  const [isDeleting, setIsDeleting] = useState(false); // State to track if deletion is in progress
+  const token = localStorage.getItem("jwtToken");
 
   useEffect(() => {
     // If student data is available, fetch the student image from the API
@@ -38,6 +40,33 @@ function StudentProfile() {
   // Function to handle empty or undefined values and show '0'
   const getValueOrZero = (value) => {
     return value != null ? value : '0'; // Return the value if it's not null/undefined, else return '0'
+  };
+
+  // Function to delete student
+  const handleDelete = async () => {
+    if (window.confirm('Are you sure you want to delete this student?')) {
+      setIsDeleting(true); // Set deleting state to true
+      try {
+        const response = await axios.put(`${process.env.REACT_APP_API}/api/student/delete/${formData?.courseName}/${formData?.academicYear}/${student.pnr}`,{},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        if (response.status === 200) {
+          alert('Student deleted successfully!');
+          navigate(-1); // Redirect to students list or another page after deletion
+        } else {
+          alert(response.data);
+        }
+      } catch (error) {
+        console.error('Error deleting student:', error);
+        alert(error.response.data != "" ? error.response.data : "Failed to Delete Student ");
+      } finally {
+        setIsDeleting(false); // Reset deleting state
+      }
+    }
   };
 
   return (
@@ -135,16 +164,27 @@ function StudentProfile() {
         </table>
       </div>
 
-      {/* Back Button */}
-      <div className="text-center mt-4">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="py-1 px-5 text-white bg-gray-600 rounded-md hover:bg-gray-700"
-        >
-          Back
-        </button>
-      </div>
+      <div className="flex justify-between items-center mt-4">
+  {/* Delete Button on the Left */}
+  <button
+    type="button"
+    onClick={handleDelete}
+    disabled={isDeleting} // Disable the button when deletion is in progress
+    className={`py-1 px-5 text-white ${isDeleting ? 'bg-gray-400' : 'bg-red-600'} rounded-md hover:bg-red-700`}
+  >
+    {isDeleting ? 'Deleting...' : 'Delete Student'}
+  </button>
+
+  {/* Back Button on the Right */}
+  <button
+    type="button"
+    onClick={() => navigate(-1)}
+    className="py-1 px-8 text-white bg-gray-600 rounded-md hover:bg-gray-700"
+  >
+    Back
+  </button>
+</div>
+
     </div>
   );
 }
