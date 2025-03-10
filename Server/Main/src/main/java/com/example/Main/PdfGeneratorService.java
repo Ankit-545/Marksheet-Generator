@@ -69,7 +69,7 @@ public class PdfGeneratorService {
     mainTable.setBorder(Border.NO_BORDER);
 
        Image university = new Image(ImageDataFactory.create(universityBytes));
-        university.setWidth(80f);
+        university.setWidth(90f);
         university.setHeight(80f);
         mainTable.addCell(new Cell().add(university).setBorder(Border.NO_BORDER)); 
            Image college = new Image(ImageDataFactory.create(collegeBytes));
@@ -85,7 +85,7 @@ public class PdfGeneratorService {
         Image image = new Image(ImageDataFactory.create(imageBytes));
         image.setWidth(80f);
         image.setHeight(80f);
-        mainTable.addCell(new Cell().add(image).setBorder(Border.NO_BORDER)); // Add the image in the second column
+        mainTable.addCell(new Cell().add(image).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.RIGHT)); // Add the image in the second column
     } else {
         System.out.println("Image not found or not retrievable for PNR: " + student.getPnr());
         mainTable.addCell(new Cell().add(new Paragraph("No Image Available")));
@@ -107,7 +107,7 @@ public class PdfGeneratorService {
         .add(new Text(sem).setBold()))).setTextAlignment(TextAlignment.CENTER);             // Value in normal text
     
     studentTable.addCell(new Cell().add(new Paragraph()
-        .add(new Text("Month & Year of Examination: ").setBold())  // Key in bold
+        .add(new Text("Year of Examination: ").setBold())  // Key in bold
         .add(new Text(display).setBold()))).setTextAlignment(TextAlignment.CENTER);  // Value in normal text
 
     studentTable.addCell(new Cell().add(new Paragraph("PNR").setBold().setTextAlignment(TextAlignment.CENTER)));  // Key in bold
@@ -210,7 +210,7 @@ public class PdfGeneratorService {
     
     // Add marks table to the document
     document.add(marksTable);
- document.add(new Paragraph().setHeight(20f)); // 20f is the height of the space
+ document.add(new Paragraph().setHeight(15f)); // 20f is the height of the space
     // Step 6: Adding SGPI & Grade (same as before)
     Table resultTable = new Table(7);
     resultTable.setWidth(UnitValue.createPercentValue(100));
@@ -236,33 +236,45 @@ public class PdfGeneratorService {
     resultTable.addCell(new Cell().add(new Paragraph(" Final Grade: " +  finalGrade(check_cgpa(student))).setBold()));
 
     document.add(resultTable);
+     document.add(new Paragraph().setHeight(20f)); // 20f is the height of the space
     
     Table last = new Table(5);
      last.setWidth(UnitValue.createPercentValue(100)).setBorder(Border.NO_BORDER);
      
-     last.addCell(new Cell().add(new Paragraph("Place : "+ place).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER))
-     .add(new Paragraph("\nDate : "+ date).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER)));
+     last.addCell(new Cell().add(new Paragraph("")).setBorder(Border.NO_BORDER));
      
      Image seal = new Image(ImageDataFactory.create(collegeSeal));
-        seal.setWidth(80f);
-        seal.setHeight(80f);
-        last.addCell(new Cell().add(seal).setBorder(Border.NO_BORDER)); 
+        seal.setWidth(90f);
+        seal.setHeight(60f);
+        last.addCell(new Cell().add(seal).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.CENTER)); 
      
      Image  checked_by = new Image(ImageDataFactory.create(checkedBy));
-        checked_by.setWidth(80f);
-        checked_by.setHeight(80f);
-        last.addCell(new Cell().add(checked_by).setBorder(Border.NO_BORDER)); 
+        checked_by.setWidth(90f);
+        checked_by.setHeight(60f);
+        last.addCell(new Cell().add(checked_by).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.CENTER)); 
         
          Image Principal = new Image(ImageDataFactory.create(principal));
-        Principal.setWidth(80f);
-        Principal.setHeight(80f);
-        last.addCell(new Cell().add(Principal).setBorder(Border.NO_BORDER)); 
+        Principal.setWidth(90f);
+        Principal.setHeight(60f);
+        last.addCell(new Cell().add(Principal).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.CENTER)); 
         
         Image Board = new Image(ImageDataFactory.create(BOEE));
-        Board.setWidth(80f);
-        Board.setHeight(80f);
-        last.addCell(new Cell().add(Board).setBorder(Border.NO_BORDER)); 
-        document.add(last);
+        Board.setWidth(90f);
+        Board.setHeight(60f);
+        last.addCell(new Cell().add(Board).setBorder(Border.NO_BORDER).setTextAlignment(TextAlignment.CENTER)); 
+       
+        
+         last.addCell(new Cell().add(new Paragraph("Place : "+ place).setTextAlignment(TextAlignment.LEFT).setBorder(Border.NO_BORDER))
+     .add(new Paragraph("Date : "+ date).setTextAlignment(TextAlignment.LEFT)).setBorder(Border.NO_BORDER));
+         
+         last.addCell(new Cell().add(new Paragraph("Collge Seal").setBold().setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER));
+         last.addCell(new Cell().add(new Paragraph("Checked By").setBold().setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER));
+         last.addCell(new Cell().add(new Paragraph("Principal/Director/Dean").setBold().setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER));
+         last.addCell(new Cell().add(new Paragraph("Director BOEE").setBold().setTextAlignment(TextAlignment.CENTER)).setBorder(Border.NO_BORDER));
+     
+         last.addCell(new Cell(1,5).add(new Paragraph("F: Head of Failure, - : Not Applicable, @ : O.2020/04/(e),O.2020/04/(f),O.2020/04/(d), * : O.2020/04/(g),  ")).setBorder(Border.NO_BORDER));
+         
+          document.add(last);
     document.close();
     
      String uploadDirectory = "D:/studentMarksheet/";
@@ -276,7 +288,7 @@ public class PdfGeneratorService {
             }
 
     // Step 4: Define the full path for the PDF file
-    String filePath = uploadDirectory + student.getPnr() + "_ " + sem + ".pdf"; // Dynamic file name based on student PNR and semester
+    String filePath = uploadDirectory + student.getCourse().getName() +"_"+student.getPnr() + "_ " + sem + ".pdf"; // Dynamic file name based on student PNR and semester
     System.out.println("Saving PDF to: " + filePath);
 
     // Step 5: Write the PDF to the specified path

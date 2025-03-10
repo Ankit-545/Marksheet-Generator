@@ -87,7 +87,16 @@ public class StudentController {
                         .body("Student with PNR " + student.getPnr() + " already exists ");
             }
             student.setCourse(existingCourse);
+                    // Generate password: first 3 characters of the name + last 4 digits of PNR
+        String namePart = student.getName().length() >= 3 ? student.getName().substring(0, 3) : student.getName();
+        String pnrPart = student.getPnr().length() >= 4 ? student.getPnr().substring(student.getPnr().length() - 4) : student.getPnr();
+        String password = namePart + pnrPart;
+
+        // Set the password for the student
+        student.setPassword(password);
+
         }
+        
 
         studentService.saveStudent(students);
 
@@ -470,6 +479,25 @@ public class StudentController {
 
 
 
+    
+    // student Login 
+    @PostMapping("/login")
+    public ResponseEntity<?> studentLogin(@RequestBody Student s){
+       Student stud =  studentService.findByPnr(s.getPnr());
+       if (stud.getPnr().equals(s.getPnr())){
+           if(stud.getPassword().equals(s.getPassword())){
+               return ResponseEntity.ok().body(s);
+           }else{
+                 return ResponseEntity.badRequest().body("Password is invalid");
+           }
+           
+       }
+       else{
+           return ResponseEntity.badRequest().body("PNR is invalid");
+       }
+        
+  
+    }
 }
 
 

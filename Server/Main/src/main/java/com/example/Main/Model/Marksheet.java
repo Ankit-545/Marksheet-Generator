@@ -12,7 +12,7 @@ public class Marksheet {
   
   private String university ;
   
-  private String college ;
+  private String collegeName;
   
   private String collegeAddress ;
   
@@ -20,7 +20,7 @@ public class Marksheet {
   
   private String date ;
   
-  private String currentYear ;
+  private String examAppearYear ;
   
   private String sealUniversity ;
   
@@ -31,16 +31,6 @@ public class Marksheet {
   private String directorBOEE ;
   
   private List<String> pnr ;
-
-    public List<String> getPnr() {
-        return pnr;
-    }
-
-    public void setPnr(List<String> pnr) {
-        this.pnr = pnr;
-    }
-  
-  
 
     public String getUniversityLogo() {
         return universityLogo;
@@ -66,12 +56,12 @@ public class Marksheet {
         this.university = university;
     }
 
-    public String getCollege() {
-        return college;
+    public String getCollegeName() {
+        return collegeName;
     }
 
-    public void setCollege(String college) {
-        this.college = college;
+    public void setCollegeName(String collegeName) {
+        this.collegeName = collegeName;
     }
 
     public String getCollegeAddress() {
@@ -98,12 +88,12 @@ public class Marksheet {
         this.date = date;
     }
 
-    public String getCurrentYear() {
-        return currentYear;
+    public String getExamAppearYear() {
+        return examAppearYear;
     }
 
-    public void setCurrentYear(String currentYear) {
-        this.currentYear = currentYear;
+    public void setExamAppearYear(String examAppearYear) {
+        this.examAppearYear = examAppearYear;
     }
 
     public String getSealUniversity() {
@@ -138,11 +128,19 @@ public class Marksheet {
         this.directorBOEE = directorBOEE;
     }
 
+    public List<String> getPnr() {
+        return pnr;
+    }
+
+    public void setPnr(List<String> pnr) {
+        this.pnr = pnr;
+    }
+
     @Override
     public String toString() {
-        return "Marksheet{" + "universityLogo=" + universityLogo + ", collegeLogo=" + collegeLogo + ", university=" + university + ", college=" + college + ", collegeAddress=" + collegeAddress + ", place=" + place + ", date=" + date + ", currentYear=" + currentYear + ", sealUniversity=" + sealUniversity + ", checkedBy=" + checkedBy + ", principal=" + principal + ", directorBOEE=" + directorBOEE + '}';
+        return "Marksheet{" + "universityLogo=" + universityLogo + ", collegeLogo=" + collegeLogo + ", university=" + university + ", collegeName=" + collegeName + ", collegeAddress=" + collegeAddress + ", place=" + place + ", date=" + date + ", examAppearYear=" + examAppearYear + ", sealUniversity=" + sealUniversity + ", checkedBy=" + checkedBy + ", principal=" + principal + ", directorBOEE=" + directorBOEE + '}';
     }
-  
-  
+
+   
   
 }

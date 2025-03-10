@@ -108,4 +108,8 @@ public class Student {
 
     @Column(columnDefinition = "boolean DEFAULT true")
     private boolean isActive = true;
+    
+    private String password ;
+    
+    private String abc ;
 }

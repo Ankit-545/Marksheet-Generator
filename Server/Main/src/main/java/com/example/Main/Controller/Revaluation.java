@@ -500,7 +500,7 @@ public class Revaluation {
           System.out.println("result : "+Result);
           s.getResult().put(sem,Result);
           
-          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,marksheet.getUniversity() , marksheet.getCollege() , marksheet.getCollegeAddress() ,marksheet.getCurrentYear() , marksheet.getPlace() , marksheet.getDate() , universityLogo , collegeLogo , collegeSeal ,checkedBy , principal , BOEE );
+          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,marksheet.getUniversity() , marksheet.getCollegeName() , marksheet.getCollegeAddress() ,marksheet.getExamAppearYear() , marksheet.getPlace() , marksheet.getDate() , universityLogo , collegeLogo , collegeSeal ,checkedBy , principal , BOEE );
          
            File oldFile = new File(s.getMarksheet().get(sem));
         File newFile = new File("ATKT_" + s.getMarksheet().get(sem));

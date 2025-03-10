@@ -1,6 +1,34 @@
 
 package com.example.Main.Controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.example.Main.Calculate;
 import com.example.Main.Model.Course;
 import com.example.Main.Model.Marksheet;
@@ -17,37 +45,6 @@ import com.example.Main.Services.StudentMarksService;
 import com.example.Main.Services.StudentService;
 import com.example.Main.Services.SubjectService;
 import com.example.Main.Services.SyllabusService;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.Base64Utils;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -115,12 +112,15 @@ public ResponseEntity<?> setSemesterDates(
             @PathVariable String sem,
             @RequestBody Marksheet marksheet) throws IOException{
         
-        byte[] collegeLogo = Base64.getDecoder().decode(marksheet.getCollegeLogo());
-        byte[] universityLogo = Base64.getDecoder().decode(marksheet.getUniversityLogo());
-        byte[] checkedBy = Base64.getDecoder().decode(marksheet.getCheckedBy());
-        byte[] collegeSeal = Base64.getDecoder().decode(marksheet.getSealUniversity());
-        byte[] principal = Base64.getDecoder().decode(marksheet.getPrincipal());
-        byte[] BOEE = Base64.getDecoder().decode(marksheet.getDirectorBOEE());
+        
+  
+        
+       byte[] collegeLogo = decodeBase64Image(marksheet.getCollegeLogo());
+        byte[] universityLogo = decodeBase64Image(marksheet.getUniversityLogo());
+        byte[] checkedBy = decodeBase64Image(marksheet.getCheckedBy());
+        byte[] collegeSeal =decodeBase64Image(marksheet.getSealUniversity());
+        byte[] principal = decodeBase64Image(marksheet.getPrincipal());
+        byte[] BOEE =decodeBase64Image(marksheet.getDirectorBOEE());
         
         
     // Check if the course exists
@@ -501,7 +501,7 @@ public ResponseEntity<?> setSemesterDates(
           System.out.println("result : "+Result);
           s.getResult().put(sem,Result);
           
-          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,marksheet.getUniversity() , marksheet.getCollege() , marksheet.getCollegeAddress() ,marksheet.getCurrentYear() , marksheet.getPlace() , marksheet.getDate() , universityLogo , collegeLogo , collegeSeal ,checkedBy , principal , BOEE );
+          String pdf = pdfGeneratorService.generateMarksheetPdf(s,sem,marksheet.getUniversity() , marksheet.getCollegeName() , marksheet.getCollegeAddress() ,marksheet.getExamAppearYear() , marksheet.getPlace() , marksheet.getDate() , universityLogo , collegeLogo , collegeSeal ,checkedBy , principal , BOEE );
          s.getMarksheet().put(sem, pdf);
           
        }
@@ -660,6 +660,23 @@ public ResponseEntity<?> setSemesterDates(
         }
     }  
     
+    
+          // Helper function to remove the image prefix and decode
+    public static byte[] decodeBase64Image(String imageData) {
+        if (imageData != null) {
+            // Check and remove any of the common data:image prefixes
+            if (imageData.startsWith("data:image/jpeg;base64,")) {
+                imageData = imageData.replace("data:image/jpeg;base64,", "");
+            } else if (imageData.startsWith("data:image/jpg;base64,")) {
+                imageData = imageData.replace("data:image/jpg;base64,", "");
+            } else if (imageData.startsWith("data:image/png;base64,")) {
+                imageData = imageData.replace("data:image/png;base64,", "");
+            }
+            // Decode the cleaned Base64 string
+            return Base64.getDecoder().decode(imageData);
+        }
+        return null; // return null if the imageData is null or empty
+    }
     
 
     
