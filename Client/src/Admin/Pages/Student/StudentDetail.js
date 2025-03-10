@@ -22,6 +22,7 @@ function StudentDetail() {
         seatNo: student.seatNo,
         name: student.Name,
         academicYear: formData.academicYear,
+        abc : student.ABCNumber
         //sem: formData.semester,
       }));
 
@@ -37,22 +38,29 @@ function StudentDetail() {
       const token = localStorage.getItem('jwtToken');
       const response = await axios.post(
         `${api}/api/student/save/${formData.courseName}/${formData.academicYear}`,
-        payload,{
+        payload,
+        {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
-      setServerResponse(response.data);
-
-      console.log('Server Response:', response.data); // Log server response
+      
+      setServerResponse(response.data); // Set server response in state
+      alert(`Server Response: ${JSON.stringify(response.data)}`); // Show response data in alert
+  
       alert('Data submitted successfully!');
     } catch (error) {
       console.error('Error submitting data:', error); // Log error details
+      
+      // Show error response if it exists, otherwise just the error message
+      const errorMessage = error.response ? error.response.data : error.message;
+      alert(`${JSON.stringify(errorMessage)}`);
+      
       setError(error);
-      alert('Failed to submit data.');
     }
   };
+  
 
   return (
     <div className="container mx-auto p-4">

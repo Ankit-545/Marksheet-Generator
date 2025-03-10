@@ -56,24 +56,35 @@ function StudentDetailsPage() {
   };
 
   // Handle delete all students
-  const handleDeleteAllStudents = async () => {
-    try {
-      await axios.delete(`${process.env.REACT_APP_API}/api/student/Delete/${formData.courseName}/${formData.academicYear}/${formData.semester}`,  {
+  // Handle delete all students
+const handleDeleteAllStudents = async () => {
+  try {
+    // Create a payload that includes a list of student data (you can use studentId or other details)
+    const studentsToDelete = studentData.map(student => ({
+      studentId: student.id, // Assuming each student has an `id` field. Adjust according to your API.
+      pnr: student.pnr,       // Optional, depending on your backend requirements.
+      seatNo: student.seatNo, // Optional, depending on your backend requirements.
+    }));
+
+    const response = await axios.put(
+      `${process.env.REACT_APP_API}/api/student/Delete/${formData.courseName}/${formData.academicYear}`,
+      {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        data: { students: studentsToDelete }, // Send the student list in the body of the DELETE request
       }
+    );
 
-      );
-      // After successful deletion, clear the student data from state
-      setStudentData([]);
-      setFilteredStudents([]);
-      alert('All students deleted successfully');
-    } catch (err) {
-      console.error('Error deleting all students:', err);
-      alert('Failed to delete all students');
-    }
-  };
+    // After successful deletion, clear the student data from state
+    setStudentData([]);
+    setFilteredStudents([]);
+    alert('All students deleted successfully');
+  } catch (err) {
+    console.error('Error deleting all students:', err);
+    alert('Failed to delete all students');
+  }
+};
 
   // Handle search query change (searching across all fields)
   const handleSearchChange = (event) => {
