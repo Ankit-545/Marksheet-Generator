@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useFilterContext } from '../../../USER/component/FilterContext'; 
 
 const CourseDataForm = () => {
   const [year, setYear] = useState('');
@@ -11,6 +12,20 @@ const CourseDataForm = () => {
   const [courses, setCourses] = useState([]); // New state for courses
   const [totalCourses, setTotalCourses] = useState(0); // New state for total number of courses
   const api = process.env.REACT_APP_API;
+   const { selectedFilters } = useFilterContext(); 
+
+
+    const [formData, setFormData] = useState({
+       courseName: selectedFilters.course || '',
+       academicYear: selectedFilters.year || ''
+     });
+  
+     useEffect(() => {
+         setFormData({
+           courseName: selectedFilters.course || '',
+           academicYear: selectedFilters.year || ''
+         });
+       }, [selectedFilters]);
 
   // Set default year on component load
   useEffect(() => {
@@ -35,10 +50,10 @@ const CourseDataForm = () => {
   }, [api]);
   
   // Handle course deletion
-  const handleDelete = async (courseId) => {
+  const handleDelete = async () => {
     try {
       const token = localStorage.getItem('jwtToken');
-      await axios.delete(`${api}/api/courses/Delete`, {
+      await axios.delete(`${api}/api/courses/Delete/${formData.courseName}/${formData.academicYear}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -191,32 +206,42 @@ const CourseDataForm = () => {
 
       </div>
 
+      
+
       {/* Display All Courses Card */}
       <div className="w-full max-w-lg bg-white shadow-lg rounded-lg p-8 space-y-6">
-        <h2 className="text-2xl font-semibold text-center text-green-600 mb-4">Courses Available</h2>
-        <p className="text-lg text-center mb-4">Total Courses: {totalCourses}</p>
+        <h2 className="text-2xl font-semibold text-center text-green-600 mb-4">Delete Course </h2>
+        
 
-        <div className="space-y-4">
-          {courses.length > 0 ? (
-            courses.map((course, index) => (
-              <div key={index} className="flex justify-between items-center border p-4 rounded-md shadow-sm bg-gray-50">
-                <div>
-                  {/* Display course name */}
-                  <p className="text-lg font-semibold text-gray-700">{course}</p>
-                  <p className="text-gray-500">{course.courseCode}</p>
-                </div>
-                <button
-                  onClick={() => handleDelete(course.id)} // Delete course using its id
-                  className="ml-4 py-2 px-4 bg-red-600 text-white rounded-md hover:bg-red-800 focus:outline-none"
-                >
-                  Delete
-                </button>
-              </div>
-            ))
-          ) : (
-            <p className="text-gray-500 text-center">No courses available</p>
-          )}
-        </div>
+          <div className="flex-1">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Course Name</label>
+            <input
+              type="text"
+              value={formData.courseName}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block text-lg font-medium text-gray-700 mb-2">Academic Year</label>
+            <input
+              type="text"
+              value={formData.academicYear}
+              readOnly
+              className="block w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-600 bg-gray-200"
+            />
+          </div>
+          <div className="flex justify-center">
+    <button
+      type="submit"
+      disabled={loading}
+      onClick={handleDelete}
+      className={`w-full py-3 px-6 bg-red-600 text-white font-semibold rounded-md hover:bg-red-900 focus:outline-none focus:ring-2 focus:ring-red-500 text-lg ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+    >
+
+      {loading ? 'Deleting...' : 'Delete'}
+    </button>
+  </div>
       </div>
     </div>
   );

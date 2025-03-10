@@ -52,13 +52,14 @@ function UserAccess() {
       const filteredAdmins = admins.filter((user) =>
         user.firstName.toLowerCase().includes(query) ||
         user.lastName.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query)
+        user.email.toLowerCase().includes(query) 
       );
       
       const filteredRegularUsers = usersList.filter((user) =>
         user.firstName.toLowerCase().includes(query) ||
         user.lastName.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query)
+        user.email.toLowerCase().includes(query) ||
+        user.dept.toLowerCase().includes(query)
       );
       
       // Update the state with filtered users
