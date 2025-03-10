@@ -130,16 +130,14 @@ public ResponseEntity<?> setSemesterDates(
         return ResponseEntity.badRequest().body("A course with the specified name and academic year does not exist.");
     }
  
-    LocalDateTime startDate = LocalDateTime.now();
-    LocalDateTime endDate = LocalDateTime.now().minusDays(1);
+   
     List<Subject> sub  = new ArrayList<>();
    for ( Syllabus s: existingCourse.getSyllabus()){
        for (Semester ss : s.getSemesters()){
            System.out.println("ss.getName() : "+ss.getName());
            if (ss.getName().equals(sem)){
               sub.addAll(ss.getSubjects());
-             startDate = ss.getStartDate();
-             endDate = ss.getEndDate();
+            
             //  System.out.println("sub : "+sub);
                break;
            }
@@ -148,10 +146,9 @@ public ResponseEntity<?> setSemesterDates(
    }
    
         List<Student> students ;
-       LocalDateTime now = LocalDateTime.now();
-    if ((now.isEqual(startDate) || now.isAfter(startDate)) && 
-    (now.isEqual(endDate) || now.isBefore(endDate))) {
-    // Perform the operation
+     
+  
+    
 
         List<Student> student = studentService.getAllStudentsOf(existingCourse);
          students =  student.stream()
@@ -508,11 +505,9 @@ public ResponseEntity<?> setSemesterDates(
          s.getMarksheet().put(sem, pdf);
           
        }
-    }
-    else{
-    return ResponseEntity.badRequest().body("Permission Denied");
+    
   
-}
+
     
          
            return ResponseEntity.ok("ok"+ students);
