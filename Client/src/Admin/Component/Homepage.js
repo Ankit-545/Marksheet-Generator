@@ -19,7 +19,7 @@ function Homepage() {
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg transform transition-all duration-300 hover:bg-green-800 hover:scale-105 shadow-lg hover:shadow-xl">
   <NavLink
     to="/Admin/UserAcess"
-    className="text-white hover:text-white font-semibold py-2 px-12 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300"
   >
     <span>View Data</span>
    
@@ -37,7 +37,7 @@ function Homepage() {
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/CreateUser"
-    className="text-white hover:text-white font-semibold py-2 px-12 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300"
   >
             Create User
             </NavLink>
@@ -56,7 +56,7 @@ function Homepage() {
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/ShowStudentData"
-    className="text-white hover:text-white font-semibold py-2 px-12 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 "
   >
             View Student
             </NavLink>
@@ -73,7 +73,7 @@ function Homepage() {
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/StudentData"
-    className="text-white hover:text-white font-semibold py-2 px-12 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 "
   >
             Add Student
             </NavLink>
@@ -86,11 +86,11 @@ function Homepage() {
             <FaBook className="text-3xl text-black" />
             <h3 className="text-xl font-semibold text-black">Add Syllabus</h3>
           </div>
-          <p className="mt-2 text-gray-700">Add new syllabus content.</p><br></br>
+          <p className="mt-2 text-gray-700">Add new syllabus content.</p>
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/AddSyllabus"
-    className="text-white hover:text-white font-semibold py-2 px-12 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 "
   >
             Add Syllabus
             </NavLink>
@@ -107,7 +107,7 @@ function Homepage() {
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/ShowSyllabusData"
-    className="text-white hover:text-white font-semibold py-2 px-10 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 "
   >
             View Syllabus
             </NavLink>
@@ -120,11 +120,11 @@ function Homepage() {
             <FaChalkboardTeacher className="text-3xl text-black" />
             <h3 className="text-xl font-semibold text-black">Give Access to User</h3>
           </div>
-          <p className="mt-2 text-gray-700">Grant access to users.</p><br></br>
+          <p className="mt-2 text-gray-700">Grant access to users.</p>
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/GiveAccess"
-    className="text-white hover:text-white font-semibold py-2 px-12 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 "
   >
             Give Access
         </NavLink>
@@ -141,7 +141,7 @@ function Homepage() {
           <button className="mt-4 w-full py-1 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
           <NavLink
     to="/Admin/ComputeMarks"
-    className="text-white hover:text-white font-semibold py-2 px-4 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 hover:border-white"
+    className="text-white hover:text-white font-semibold py-2 px-20 border-2 border-transparent rounded-lg inline-flex items-center justify-center space-x-2 transform transition-all duration-300 "
   >
             Generate Marksheet
             </NavLink>
