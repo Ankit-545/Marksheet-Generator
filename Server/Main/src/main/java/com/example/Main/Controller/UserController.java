@@ -56,7 +56,11 @@ public class UserController {
         this.encoder = encoder;
     }
 
-    
+    @GetMapping("/")
+    public String home() {
+        System.out.println(encoder.encode("1234"));
+        return encoder.encode("1234");    
+    }
     
         // Endpoint to create a new course
     @PostMapping("/create/{course}/{academicYear}")

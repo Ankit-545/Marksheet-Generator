@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/send/**").permitAll()
                         .requestMatchers("/api/user/verify/**").permitAll()
                         .requestMatchers("/api/student/{pnr}/image").permitAll()
+                        .requestMatchers("/api/user/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(Customizer.withDefaults()); // for postman
